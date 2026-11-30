@@ -932,6 +932,8 @@ def replication_table(reports, r2_threshold):
     """
     rows = []
     for backend, scores in reports.items():
+        if scores.empty or "protocol" not in scores:
+            continue
         scores = scores[scores["protocol"].eq("unseen_algorithm")]
         for r in scores.itertuples():
             rows.append(
@@ -1030,7 +1032,10 @@ def write_replication_summary(output, compare, r2_threshold):
             missing.append(str(folder))
             continue
         backend = json.loads(provenance.read_text(encoding="utf-8"))["backend"]
-        reports[backend] = pd.read_csv(scores)
+        try:
+            reports[backend] = pd.read_csv(scores)
+        except pd.errors.EmptyDataError:
+            reports[backend] = pd.DataFrame()
         located[backend] = folder
     table = replication_table(reports, r2_threshold)
     lines = replication_lines(table, sorted(reports), r2_threshold)

@@ -1,0 +1,100 @@
+{
+  "backend": "Forte-1",
+  "reference_file": "dataset.csv",
+  "table_source": "dataset.csv",
+  "input_jobs": 106,
+  "selected_jobs": 10,
+  "configuration_count": 10,
+  "excluded_jobs": 96,
+  "campaign_jobs": {
+    "ionq-development-v1": 10
+  },
+  "period_jobs": {
+    "ionq-development-v1 / window 1": 10
+  },
+  "algorithm_jobs": {
+    "GHZ": 2,
+    "GROVER": 2,
+    "QFT": 3,
+    "RANDOM-VOLUMETRIC": 3
+  },
+  "exported_target_jobs": {
+    "hellinger_fidelity": 10,
+    "tvd_similarity": 10,
+    "dsr": 10,
+    "chance_corrected": 10
+  },
+  "algorithm_configs": {
+    "GHZ": 2,
+    "GROVER": 2,
+    "QFT": 3,
+    "RANDOM-VOLUMETRIC": 3
+  },
+  "metrics": [
+    "a.num_qubits",
+    "a.depth",
+    "a.size",
+    "a.ComplexityMetrics.gate_based_metrics.two_qubit_count",
+    "a.StructuralMetrics.volume",
+    "a.BehavioralMetrics.program_communication",
+    "a.quantum_specific.entanglement_ratio"
+  ],
+  "metric_coverage": {
+    "a.num_qubits": {
+      "available_jobs": 10,
+      "missing_jobs": 0
+    },
+    "a.depth": {
+      "available_jobs": 10,
+      "missing_jobs": 0
+    },
+    "a.size": {
+      "available_jobs": 10,
+      "missing_jobs": 0
+    },
+    "a.ComplexityMetrics.gate_based_metrics.two_qubit_count": {
+      "available_jobs": 10,
+      "missing_jobs": 0
+    },
+    "a.StructuralMetrics.volume": {
+      "available_jobs": 10,
+      "missing_jobs": 0
+    },
+    "a.BehavioralMetrics.program_communication": {
+      "available_jobs": 10,
+      "missing_jobs": 0
+    },
+    "a.quantum_specific.entanglement_ratio": {
+      "available_jobs": 9,
+      "missing_jobs": 1
+    }
+  },
+  "inputs": [
+    {
+      "file": "dataset.csv",
+      "sha256": "2520fc7425330a6846d383649dd20442f59000a121cf3da3af582fab29f65d92"
+    }
+  ],
+  "manifest_sha256": "2520fc7425330a6846d383649dd20442f59000a121cf3da3af582fab29f65d92",
+  "references_sha256": "2520fc7425330a6846d383649dd20442f59000a121cf3da3af582fab29f65d92",
+  "analysis_source_sha256": "7cfc95cdf9a5dcd5d15a2b66f312806337d8c404be0a76c7207516c19907620d",
+  "maximum_export_rate_rounding_correction": 0.0,
+  "timing_available": false,
+  "versions": {
+    "python": "3.11.14",
+    "statsmodels": "0.15.0",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6"
+  },
+  "holdout_fraction": 0.2,
+  "r2_threshold": 0.8,
+  "r2_bootstrap": {
+    "draws": 1000,
+    "seed": 11
+  },
+  "skill_baseline": "per-period mean success of the largest third of training configurations",
+  "backends_in_export": [
+    "Cepheus-1-108Q",
+    "Forte-1"
+  ]
+}

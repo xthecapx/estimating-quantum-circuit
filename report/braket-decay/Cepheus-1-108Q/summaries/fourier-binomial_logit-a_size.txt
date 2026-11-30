@@ -1,0 +1,20 @@
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:           ['y1', 'y2']   No. Observations:                   32
+Model:                            GLM   Df Residuals:                       27
+Model Family:                Binomial   Df Model:                            4
+Link Function:                  Logit   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -1318.9
+Date:                Mon, 30 Nov 2026   Deviance:                       2429.7
+Time:                        13:47:41   Pearson chi2:                 2.29e+03
+No. Iterations:                     6   Pseudo R-squ. (CS):              1.000
+Covariance Type:              cluster                                         
+========================================================================================
+                           coef    std err          t      P>|t|      [0.025      0.975]
+----------------------------------------------------------------------------------------
+intercept               -1.5600      0.607     -2.571      0.037      -2.995      -0.125
+x                       -0.9322      0.444     -2.097      0.074      -1.983       0.119
+period_1                 0.4726      0.422      1.120      0.299      -0.525       1.470
+algorithm_difference    -0.0651      0.565     -0.115      0.912      -1.400       1.270
+slope_difference        -0.5118      0.483     -1.060      0.324      -1.654       0.630
+========================================================================================

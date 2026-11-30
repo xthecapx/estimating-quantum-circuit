@@ -1,0 +1,28 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                success   R-squared:                       0.551
+Model:                            OLS   Adj. R-squared:                  0.485
+Method:                 Least Squares   F-statistic:                     6.670
+Date:                Mon, 30 Nov 2026   Prob (F-statistic):             0.0154
+Time:                        13:47:41   Log-Likelihood:                 15.798
+No. Observations:                  32   AIC:                            -21.60
+Df Residuals:                      27   BIC:                            -14.27
+Df Model:                           4                                         
+Covariance Type:              cluster                                         
+========================================================================================
+                           coef    std err          t      P>|t|      [0.025      0.975]
+----------------------------------------------------------------------------------------
+intercept                0.1911      0.093      2.060      0.078      -0.028       0.410
+x                       -0.1332      0.069     -1.920      0.096      -0.297       0.031
+period_1                 0.0736      0.069      1.067      0.321      -0.089       0.237
+algorithm_difference     0.0891      0.105      0.852      0.422      -0.158       0.336
+slope_difference        -0.0945      0.085     -1.114      0.302      -0.295       0.106
+==============================================================================
+Omnibus:                        4.215   Durbin-Watson:                   2.023
+Prob(Omnibus):                  0.122   Jarque-Bera (JB):                2.689
+Skew:                           0.576   Prob(JB):                        0.261
+Kurtosis:                       3.831   Cond. No.                         3.47
+==============================================================================
+
+Notes:
+[1] Standard Errors are robust to cluster correlation (CRV1)

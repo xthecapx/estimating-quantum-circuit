@@ -1,0 +1,1 @@
+role,algorithm_1,algorithm_2,metric,period,outcome,levels,metric_min,metric_max,profile_spearman,step_rate_spearman,slope_1,slope_2,slope_difference_2_minus_1,adjacent_intervals,both_decline,both_rise,opposite_direction,either_flat,gap_points,gap_ci_low,gap_ci_high,p_within_tolerance,p_match,primary

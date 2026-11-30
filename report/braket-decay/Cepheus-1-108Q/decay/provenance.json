@@ -1,0 +1,103 @@
+{
+  "backend": "Cepheus-1-108Q",
+  "reference_file": "dataset.csv",
+  "table_source": "dataset.csv",
+  "input_jobs": 106,
+  "selected_jobs": 96,
+  "configuration_count": 24,
+  "excluded_jobs": 10,
+  "campaign_jobs": {
+    "rigetti-development-v1": 96
+  },
+  "period_jobs": {
+    "rigetti-development-v1 / window 1": 48,
+    "rigetti-development-v1 / window 2": 48
+  },
+  "algorithm_jobs": {
+    "BERNSTEIN-VAZIRANI": 16,
+    "GHZ": 16,
+    "GROVER": 16,
+    "PHASE-ESTIMATION": 16,
+    "QFT": 16,
+    "RANDOM-VOLUMETRIC": 16
+  },
+  "exported_target_jobs": {
+    "hellinger_fidelity": 96,
+    "tvd_similarity": 96,
+    "dsr": 96,
+    "chance_corrected": 96
+  },
+  "algorithm_configs": {
+    "BERNSTEIN-VAZIRANI": 4,
+    "GHZ": 4,
+    "GROVER": 4,
+    "PHASE-ESTIMATION": 4,
+    "QFT": 4,
+    "RANDOM-VOLUMETRIC": 4
+  },
+  "metrics": [
+    "a.num_qubits",
+    "a.depth",
+    "a.size",
+    "a.ComplexityMetrics.gate_based_metrics.two_qubit_count",
+    "a.StructuralMetrics.volume",
+    "a.BehavioralMetrics.program_communication",
+    "a.quantum_specific.entanglement_ratio"
+  ],
+  "metric_coverage": {
+    "a.num_qubits": {
+      "available_jobs": 96,
+      "missing_jobs": 0
+    },
+    "a.depth": {
+      "available_jobs": 96,
+      "missing_jobs": 0
+    },
+    "a.size": {
+      "available_jobs": 96,
+      "missing_jobs": 0
+    },
+    "a.ComplexityMetrics.gate_based_metrics.two_qubit_count": {
+      "available_jobs": 96,
+      "missing_jobs": 0
+    },
+    "a.StructuralMetrics.volume": {
+      "available_jobs": 96,
+      "missing_jobs": 0
+    },
+    "a.BehavioralMetrics.program_communication": {
+      "available_jobs": 96,
+      "missing_jobs": 0
+    },
+    "a.quantum_specific.entanglement_ratio": {
+      "available_jobs": 88,
+      "missing_jobs": 8
+    }
+  },
+  "inputs": [
+    {
+      "file": "dataset.csv",
+      "sha256": "2520fc7425330a6846d383649dd20442f59000a121cf3da3af582fab29f65d92"
+    }
+  ],
+  "manifest_sha256": "2520fc7425330a6846d383649dd20442f59000a121cf3da3af582fab29f65d92",
+  "references_sha256": "2520fc7425330a6846d383649dd20442f59000a121cf3da3af582fab29f65d92",
+  "analysis_source_sha256": "7cfc95cdf9a5dcd5d15a2b66f312806337d8c404be0a76c7207516c19907620d",
+  "maximum_export_rate_rounding_correction": 5.000000000143778e-07,
+  "timing_available": false,
+  "versions": {
+    "python": "3.11.14",
+    "statsmodels": "0.15.0",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6"
+  },
+  "minimum_shared_levels": 3,
+  "group_tolerance_points": 5.0,
+  "gap_bootstrap": {
+    "draws": 1000,
+    "seed": 11,
+    "method": "jobs are resampled with replacement within each configuration at each resource level (algorithm \u00d7 level \u00d7 configuration \u00d7 period), so the set of configurations and levels stays fixed; deviations of a resampled configuration mean are scaled by sqrt(n/(n-1)) to offset the small number of repetitions, and a configuration with one job contributes no variation. This is not binomial shot resampling: it reflects job-to-job variation, which includes shot noise. Intervals are 2.5th to 97.5th percentiles"
+  },
+  "group_source_sha256": "34445cce697f03fde253db2f3c3f2d189838edc93f5f86eb382cf09a1b7ccaf7",
+  "decay_source_sha256": "e16244c92ca34fc2e054e09534818f29f5717d3a6413aa7515b6c83e288b1be3"
+}
