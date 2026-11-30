@@ -1,0 +1,87 @@
+{
+  "model_id": "qaqs-pooled-circuit_chip-20834c8-9ad4ac7de2e1",
+  "frozen_at": "2026-11-30T19:19:38.698232+00:00",
+  "manifest_sha256": "0d1ec2eac3ce741b5148819a6e90ad884f20b179a628fc3467ffe0de947211ca",
+  "predictions": [
+    {
+      "vendor": "ionq",
+      "config": "GHZ3",
+      "dsr": 0.9033790888985642,
+      "hellinger": 0.9769467,
+      "tvd": 0.031485606,
+      "success": 0.8949527136628803
+    },
+    {
+      "vendor": "ionq",
+      "config": "IV3-011",
+      "dsr": 0.7432528168618405,
+      "hellinger": 0.96418077,
+      "tvd": 0.057774257,
+      "success": 0.7942822965667067
+    },
+    {
+      "vendor": "ionq",
+      "config": "RV2-D4-S7",
+      "dsr": 0.7413861002246678,
+      "hellinger": 1.0,
+      "tvd": 0.0,
+      "success": 0.8575726405997934
+    },
+    {
+      "vendor": "ionq",
+      "config": "RV7-D14",
+      "dsr": 0.545320780096704,
+      "hellinger": 0.57506025,
+      "tvd": 0.41313753,
+      "success": 0.4101747762026339
+    },
+    {
+      "vendor": "rigetti",
+      "config": "BV5-PAIR",
+      "dsr": 0.5849742712886218,
+      "hellinger": 0.5952809,
+      "tvd": 0.39855713,
+      "success": 0.6479847738629394
+    },
+    {
+      "vendor": "rigetti",
+      "config": "GHZ3",
+      "dsr": 0.7100593262796303,
+      "hellinger": 0.87002444,
+      "tvd": 0.12964875,
+      "success": 0.8749290893809855
+    },
+    {
+      "vendor": "rigetti",
+      "config": "IV3-011",
+      "dsr": 0.39427470983685425,
+      "hellinger": 0.59128547,
+      "tvd": 0.40802497,
+      "success": 0.6611627877490966
+    },
+    {
+      "vendor": "rigetti",
+      "config": "RV2-D2",
+      "dsr": 0.8569681358138453,
+      "hellinger": 0.9422853,
+      "tvd": 0.053214945,
+      "success": 0.9171525548068254
+    },
+    {
+      "vendor": "rigetti",
+      "config": "RV2-D4-S7",
+      "dsr": 0.6836061380861174,
+      "hellinger": 0.92514807,
+      "tvd": 0.07084537,
+      "success": 0.8412799193546738
+    },
+    {
+      "vendor": "rigetti",
+      "config": "RV7-D14",
+      "dsr": 0.32131418812000806,
+      "hellinger": 0.26342186,
+      "tvd": 0.7258677,
+      "success": 0.2634194502425146
+    }
+  ]
+}
