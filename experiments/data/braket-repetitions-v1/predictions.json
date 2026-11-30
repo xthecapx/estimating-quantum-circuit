@@ -1,7 +1,7 @@
 {
-  "model_id": "qaqs-pooled-circuit_chip-20834c8-9ad4ac7de2e1",
-  "frozen_at": "2026-11-30T19:19:38.698232+00:00",
-  "manifest_sha256": "3a5a3a3692640b93e1ab3130d9352f80e5c87923fc3ab2cc9f8bedec7c681f79",
+  "model_id": "qaqs-pooled-circuit_chip-c69d69a-9ad4ac7de2e1",
+  "frozen_at": "2026-11-30T20:27:35.378785+00:00",
+  "manifest_sha256": "7475cfda004ef474a8c95e2f149bf62f9094e61b59363432d61de21dd3c50b31",
   "predictions": [
     {
       "vendor": "ionq",
@@ -10,6 +10,14 @@
       "hellinger": 0.9769467,
       "tvd": 0.031485606,
       "success": 0.8949527136628803
+    },
+    {
+      "vendor": "ionq",
+      "config": "RV7-D14",
+      "dsr": 0.545320780096704,
+      "hellinger": 0.57506025,
+      "tvd": 0.41313753,
+      "success": 0.4101747762026339
     },
     {
       "vendor": "ionq",
@@ -28,36 +36,12 @@
       "success": 0.8575726405997934
     },
     {
-      "vendor": "ionq",
-      "config": "RV7-D14",
-      "dsr": 0.545320780096704,
-      "hellinger": 0.57506025,
-      "tvd": 0.41313753,
-      "success": 0.4101747762026339
-    },
-    {
-      "vendor": "rigetti",
-      "config": "BV5-PAIR",
-      "dsr": 0.5849742712886218,
-      "hellinger": 0.5952809,
-      "tvd": 0.39855713,
-      "success": 0.6479847738629394
-    },
-    {
       "vendor": "rigetti",
       "config": "GHZ3",
       "dsr": 0.7100593262796303,
       "hellinger": 0.87002444,
       "tvd": 0.12964875,
       "success": 0.8749290893809855
-    },
-    {
-      "vendor": "rigetti",
-      "config": "IV3-011",
-      "dsr": 0.39427470983685425,
-      "hellinger": 0.59128547,
-      "tvd": 0.40802497,
-      "success": 0.6611627877490966
     },
     {
       "vendor": "rigetti",
@@ -69,11 +53,27 @@
     },
     {
       "vendor": "rigetti",
-      "config": "RV2-D4-S7",
-      "dsr": 0.6836061380861174,
-      "hellinger": 0.92514807,
-      "tvd": 0.07084537,
-      "success": 0.8412799193546738
+      "config": "BV10-ONES",
+      "dsr": 0.052514826740770924,
+      "hellinger": 0.085587256,
+      "tvd": 0.9461253,
+      "success": 0.02955091823245126
+    },
+    {
+      "vendor": "rigetti",
+      "config": "GHZ12",
+      "dsr": 0.10273019794228318,
+      "hellinger": 0.10719315,
+      "tvd": 0.8854523,
+      "success": 0.19009859701016174
+    },
+    {
+      "vendor": "rigetti",
+      "config": "PE-Z7",
+      "dsr": 0.09927190563038832,
+      "hellinger": 0.04841933,
+      "tvd": 0.9708234,
+      "success": 0.09842765561920051
     },
     {
       "vendor": "rigetti",
@@ -82,6 +82,134 @@
       "hellinger": 0.26342186,
       "tvd": 0.7258677,
       "success": 0.2634194502425146
+    },
+    {
+      "vendor": "rigetti",
+      "config": "RV8-D8",
+      "dsr": 0.3863002669105455,
+      "hellinger": 0.2711161,
+      "tvd": 0.7805715,
+      "success": 0.28121754612848204
+    },
+    {
+      "vendor": "rigetti",
+      "config": "SR8",
+      "dsr": 0.05628015400621911,
+      "hellinger": 0.08721698,
+      "tvd": 0.9812321,
+      "success": 0.045389327194059914
+    },
+    {
+      "vendor": "rigetti",
+      "config": "BV4-ONES",
+      "dsr": 0.30370798423667883,
+      "hellinger": 0.5728716,
+      "tvd": 0.4386569,
+      "success": 0.5453159568328144
+    },
+    {
+      "vendor": "rigetti",
+      "config": "BV5-PAIR",
+      "dsr": 0.5849742712886218,
+      "hellinger": 0.5952809,
+      "tvd": 0.39855713,
+      "success": 0.6479847738629394
+    },
+    {
+      "vendor": "rigetti",
+      "config": "BV7-ALT",
+      "dsr": 0.5931977677558428,
+      "hellinger": 0.3804921,
+      "tvd": 0.5601355,
+      "success": 0.46742931223034623
+    },
+    {
+      "vendor": "rigetti",
+      "config": "GHZ4",
+      "dsr": 0.47021545633575745,
+      "hellinger": 0.63745373,
+      "tvd": 0.329485,
+      "success": 0.8312789573595105
+    },
+    {
+      "vendor": "rigetti",
+      "config": "GHZ5",
+      "dsr": 0.48109011780273525,
+      "hellinger": 0.5988525,
+      "tvd": 0.41378802,
+      "success": 0.6826141376718106
+    },
+    {
+      "vendor": "rigetti",
+      "config": "GHZ7",
+      "dsr": 0.48794257907650385,
+      "hellinger": 0.17068698,
+      "tvd": 0.78725046,
+      "success": 0.2954771182110208
+    },
+    {
+      "vendor": "rigetti",
+      "config": "IV3-011",
+      "dsr": 0.39427470983685425,
+      "hellinger": 0.59128547,
+      "tvd": 0.40802497,
+      "success": 0.6611627877490966
+    },
+    {
+      "vendor": "rigetti",
+      "config": "M3-2",
+      "dsr": 0.45880350283240545,
+      "hellinger": 0.5766692,
+      "tvd": 0.4756877,
+      "success": 0.40029646952032344
+    },
+    {
+      "vendor": "rigetti",
+      "config": "PE-S5",
+      "dsr": 0.0,
+      "hellinger": 0.021853546,
+      "tvd": 0.9536689,
+      "success": 0.08973699748326468
+    },
+    {
+      "vendor": "rigetti",
+      "config": "PE-T4",
+      "dsr": 0.0,
+      "hellinger": 0.108215004,
+      "tvd": 0.79580253,
+      "success": 0.38219650498978697
+    },
+    {
+      "vendor": "rigetti",
+      "config": "RV2-D4-S7",
+      "dsr": 0.6836061380861174,
+      "hellinger": 0.92514807,
+      "tvd": 0.07084537,
+      "success": 0.8412799193546738
+    },
+    {
+      "vendor": "rigetti",
+      "config": "RV3-D9",
+      "dsr": 0.5498715742609612,
+      "hellinger": 0.5121529,
+      "tvd": 0.30172566,
+      "success": 0.6396888984912844
+    },
+    {
+      "vendor": "rigetti",
+      "config": "SP4-P4",
+      "dsr": 0.0,
+      "hellinger": 0.113822244,
+      "tvd": 0.78596663,
+      "success": 0.2543179315691368
+    },
+    {
+      "vendor": "rigetti",
+      "config": "SR5",
+      "dsr": 0.3224316306565413,
+      "hellinger": 0.09354831,
+      "tvd": 0.8210624,
+      "success": 0.29327320198891077
     }
   ]
 }

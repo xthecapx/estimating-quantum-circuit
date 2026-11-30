@@ -515,11 +515,11 @@ def test_dual_device_git_checkpoint_and_budget(tmp_path, monkeypatch, capsys):
     from experiments.ml_dataset import load_ml_dataset, TARGETS
     import pandas as pd
 
-    assert study.estimate(study.plan()) == study.Decimal("195.6016")
+    assert study.estimate(study.plan()) == study.Decimal("219.1280")
     with pytest.raises(ValueError, match="costs"):
-        study.check_budget(study.plan(), "179")
+        study.check_budget(study.plan(), "200")
     with pytest.raises(ValueError, match="costs"):
-        study.check_budget(study.plan(), "201")
+        study.check_budget(study.plan(), "226")
     rows = [
         r
         for r in study.plan()
@@ -836,3 +836,70 @@ def test_retarget_stage_updates_only_unsubmitted_buckets_and_preserves_predictio
     campaign.write_json(first_val / "journal.json", journal)
     with pytest.raises(ValueError, match="already submitted"):
         study.retarget_stage(root, "validation", old_buckets)
+
+
+def test_vendor_filter_submits_and_recovers_only_selected_vendor(tmp_path, monkeypatch):
+    import pandas as pd
+    from experiments import braket_study as study, dataset_features
+    from experiments.ml_dataset import TARGETS
+
+    rows = [r for r in study.plan() if (r["config"], r["stage"]) == ("IV3-011", "validation")]
+    monkeypatch.setattr(study, "plan", lambda: rows)
+    monkeypatch.setattr(dataset_features, "quantum_specific", lambda c: {"available": False})
+    root = tmp_path / "experiments" / "data" / study.CAMPAIGN
+    study.prepare(root, dict.fromkeys(study.DEVICES, "test-results"))
+    predictions = pd.DataFrame(
+        [{"vendor": v, "config": "IV3-011", **dict.fromkeys(TARGETS, 0.5)} for v in study.DEVICES]
+    )
+    study.freeze_predictions(root, predictions, "fixture-model")
+
+    class PerTaskFake(FakeAWS):
+        def __init__(self):
+            super().__init__()
+            self.by_arn = {}
+
+        def create(self, request):
+            super().create(request)
+            self.arn = f"arn:aws:braket:us-west-1:123456789012:quantum-task/{request['clientToken']}"
+            self.by_arn[self.arn] = request
+            return self.arn
+
+        def task(self, arn):
+            metadata = super().task(arn)
+            request = self.by_arn[arn]
+            metadata.update(
+                tags=request["tags"], outputS3Directory=request["outputS3KeyPrefix"] + "/task"
+            )
+            return metadata
+
+        def result(self, metadata):
+            request = self.by_arn[metadata["quantumTaskArn"]]
+            result = json.loads(super().result(metadata))
+            result["taskMetadata"]["id"] = metadata["quantumTaskArn"]
+            result["additionalMetadata"]["action"] = json.loads(request["action"])
+            return json.dumps(result)
+
+    rigetti = PerTaskFake()
+    ionq = PerTaskFake()
+    monkeypatch.setattr(study, "clients", lambda profile: {"rigetti": rigetti, "ionq": ionq})
+
+    study.main(
+        [
+            "--run-dir",
+            str(root),
+            "submit",
+            "--stage",
+            "validation",
+            "--vendor",
+            "rigetti",
+            "--available-usd",
+            "200",
+        ]
+    )
+    assert len(rigetti.requests) == 2
+    assert len(ionq.requests) == 0
+    assert (
+        study.recover_stage(root, {"rigetti": rigetti}, "validation", vendor="rigetti")
+        == {"completed": 2}
+    )
+    assert study.recover_stage(root, {"ionq": ionq}, "validation", vendor="ionq") == {"prepared": 1}

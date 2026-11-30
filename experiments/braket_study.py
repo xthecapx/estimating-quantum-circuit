@@ -34,12 +34,28 @@ VALIDATION = (
     ("bv", "BV5-PAIR", "new"),
     ("rv", "RV2-D4-S7", "new"),
     ("rv", "RV7-D14", "larger"),
+    ("ghz", "GHZ4", "new"),
+    ("ghz", "GHZ5", "new"),
+    ("ghz", "GHZ7", "new"),
+    ("bv", "BV4-ONES", "new"),
+    ("bv", "BV7-ALT", "new"),
+    ("qft", "SR5", "new"),
+    ("qft", "SP4-P4", "new"),
+    ("pe", "PE-T4", "new"),
+    ("pe", "PE-S5", "new"),
+    ("grover", "M3-2", "new"),
+    ("rv", "RV3-D9", "new"),
+    ("ghz", "GHZ12", "larger"),
+    ("bv", "BV10-ONES", "larger"),
+    ("qft", "SR8", "larger"),
+    ("pe", "PE-Z7", "larger"),
+    ("rv", "RV8-D8", "larger"),
 )
 # Fully measured circuits allow the same post-processing on both devices.
 IONQ_DEV = {"GHZ3", "GHZ10", "SR3", "SR6", "S3-1", "RV2-D2", "RV5-D10", "SR4", "RV4-D8", "H3-2"}
 IONQ_VAL = {"GHZ3", "IV3-011", "RV2-D4-S7", "RV7-D14"}
 STAGES = ("development-1", "development-2", "validation")
-CAP = Decimal("200")
+CAP = Decimal("225")
 CAMPAIGN = "braket-repetitions-v1"
 CAMPAIGN_DIR = PAPERS / "data" / CAMPAIGN
 IONQ_CHECK_KEY = "ionq-1-SR6-r1"
@@ -124,7 +140,7 @@ def check_budget(rows, available):
     available = Decimal(str(available))
     if not available.is_finite() or not estimate(rows) <= available <= CAP:
         raise ValueError(
-            f"Full plan costs USD {estimate(rows)}. Enter available QPU funds up to 200."
+            f"Full plan costs USD {estimate(rows)}. Enter available QPU funds up to {CAP}."
         )
 
 
@@ -338,8 +354,12 @@ def clients(profile):
     return {vendor: aws.AWSClient(profile, arn.split(":")[3]) for vendor, arn in DEVICES.items()}
 
 
-def preflight(root, connections, stage):
-    selected = (entry for entry in records(root) if entry[0]["stage"] == stage)
+def preflight(root, connections, stage, *, vendor=None):
+    selected = (
+        entry
+        for entry in records(root)
+        if entry[0]["stage"] == stage and (vendor is None or entry[0]["vendor"] == vendor)
+    )
     return _preflight_entries(selected, connections)
 
 
@@ -357,7 +377,7 @@ def _preflight_entries(entries, connections):
     return deferred
 
 
-def submit_stage(root, connections, stage, available, *, first_per_device=False):
+def submit_stage(root, connections, stage, available, *, first_per_device=False, vendor=None):
     if stage not in STAGES:
         raise ValueError("Unknown collection stage")
     with aws.locked(root):
@@ -372,7 +392,11 @@ def submit_stage(root, connections, stage, available, *, first_per_device=False)
                 raise ValueError(f"Recover the earlier stage first: {row['key']}")
         if stage == "validation":
             verify_predictions(root, entries)
-        stage_entries = [entry for entry in entries if entry[0]["stage"] == stage]
+        stage_entries = [
+            entry
+            for entry in entries
+            if entry[0]["stage"] == stage and (vendor is None or entry[0]["vendor"] == vendor)
+        ]
         if first_per_device:
             first = {}
             for entry in stage_entries:
@@ -395,11 +419,11 @@ def submit_stage(root, connections, stage, available, *, first_per_device=False)
         return deferred
 
 
-def recover_stage(root, connections, stage, reconciled=None):
+def recover_stage(root, connections, stage, reconciled=None, *, vendor=None):
     """One pass; an unknown submission may be reconciled with its console task ARN."""
     statuses = Counter()
     for row, path, _, journal in records(root):
-        if row["stage"] != stage:
+        if row["stage"] != stage or (vendor is not None and row["vendor"] != vendor):
             continue
         status = journal["status"]
         if status not in ("completed", "failed", "cancelled", "prepared"):
@@ -662,6 +686,7 @@ def main(argv=None):
     for name in ("preflight", "submit", "recover"):
         command = commands.add_parser(name)
         command.add_argument("--stage", choices=STAGES, required=True)
+        command.add_argument("--vendor", choices=tuple(DEVICES))
         command.add_argument("--profile")
         if name == "submit":
             command.add_argument("--available-usd", required=True)
@@ -729,18 +754,27 @@ def main(argv=None):
         print(validation_errors(root).to_string())
     else:
         connections = clients(args.profile)
+        selected_connections = (
+            {args.vendor: connections[args.vendor]} if args.vendor else connections
+        )
         if args.command == "preflight":
-            print({vendor: client.identity()["Account"] for vendor, client in connections.items()})
-            deferred = preflight(root, connections, args.stage)
+            print(
+                {
+                    vendor: client.identity()["Account"]
+                    for vendor, client in selected_connections.items()
+                }
+            )
+            deferred = preflight(root, selected_connections, args.stage, vendor=args.vendor)
             if not deferred:
                 print(f"Preflight passed for pending tasks in {args.stage}")
         elif args.command == "submit":
             while submit_stage(
                 root,
-                connections,
+                selected_connections,
                 args.stage,
                 args.available_usd,
                 first_per_device=args.first_per_device,
+                vendor=args.vendor,
             ):
                 if not args.wait_for_devices:
                     print("Rerun this submit stage to resume deferred tasks.")
@@ -751,7 +785,13 @@ def main(argv=None):
                 time.sleep(60)
         else:
             while True:
-                states = recover_stage(root, connections, args.stage, dict(args.task or []))
+                states = recover_stage(
+                    root,
+                    selected_connections,
+                    args.stage,
+                    dict(args.task or []),
+                    vendor=args.vendor,
+                )
                 print(states, flush=True)
                 if not args.wait or not (
                     set(states) - {"prepared", "completed", "failed", "cancelled"}
