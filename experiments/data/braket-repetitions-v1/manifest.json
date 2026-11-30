@@ -1567,18 +1567,18 @@
     "rigetti-2-RV3-D6-r2": "e60cc84b5cd1455c367c384cec329e9daa3d4a9cef2e1f13e58ca9a06ddf0519",
     "rigetti-2-SR6-r1": "87a2c8fec5425116b60687047d7980d2d63e766789772dcf2df4b0613e6d5b8c",
     "rigetti-2-SR3-r1": "6bcf1e984ba98a20302ef67b65df56490bf198084f8a3bf16bb3c5c2a1f49ce1",
-    "rigetti-3-RV7-D14-r1": "40ece7d25c9febe325fef9844beeb1ca91f9a15a16c02cfe6a478ea96c087b89",
-    "rigetti-3-RV7-D14-r2": "1c088d7032e729804659a437a1d39641c83a27f97545e29bf63f4efa75c81595",
-    "rigetti-3-BV5-PAIR-r2": "1f69e202f4ebddec2d447a83ba2b78d9238a1df15a80cf7aa8637c4e5f2ef43a",
-    "rigetti-3-GHZ3-r1": "eff0fee7f84e3f6c51b2f47615e056e069683b494e9e76b5b16bb6bd11519c3e",
-    "rigetti-3-BV5-PAIR-r1": "5ae37a240bb046a95802b1555cfb74c9f0b1b2cb0290e49cdee67bae66259274",
-    "rigetti-3-RV2-D2-r1": "8bc14cdf8b0e977e8939434aac1b997b75708ed53957a8b30f6cf786b83d93a1",
-    "rigetti-3-IV3-011-r2": "7df00dde3df65d941319f7f07f7a94c7c0c73ea0201a30660a5a439de24aa965",
-    "rigetti-3-IV3-011-r1": "fafa1873e31fe692a75ab2a971a73f270c7a9d73df381e7fc479e502ab4c690c",
-    "rigetti-3-RV2-D2-r2": "3cf7cce0503f632becedac3e0cfc5302e9b9ae1a9a5775392bec23c3b9518a2f",
-    "rigetti-3-RV2-D4-S7-r1": "cf894bc01d5e9e54c260c04ca2c9b79bab1ba868d86ef744730a488cdab8a874",
-    "rigetti-3-RV2-D4-S7-r2": "ef0886deae89a08457f3e36cc0abbbc34570c1bbb3042ae6d5c32a240391a210",
-    "rigetti-3-GHZ3-r2": "606fe4130710ffcdab5a527e15f6e304193b5a96965146a03f86fa96ff6d9e2d",
+    "rigetti-3-RV7-D14-r1": "53539c3d75316a6fd48c5174a74512c7fbd8ab7fe0f395607d22744fcbfc7dfa",
+    "rigetti-3-RV7-D14-r2": "7d602e436e849179c6990a2f6d1e36269c1ca32b2f23423840f46a42ccaf70c3",
+    "rigetti-3-BV5-PAIR-r2": "f195b8d0180ec508a2c32873be74f2bebcd9e7aacbdee3766ff8cd834e06c7a1",
+    "rigetti-3-GHZ3-r1": "b74264bcc8d39e539dbe787ad8ee595b1efe7e156e0d9c2f439a69b8e42560e9",
+    "rigetti-3-BV5-PAIR-r1": "b15e6567b5841a7b7b0557387f5fa774b2d30c5f21bb39883b310af0ee841a18",
+    "rigetti-3-RV2-D2-r1": "6329bf4e4a616cd87c32098c55af9b6c9b1855bd81775d5597e3c470002d6279",
+    "rigetti-3-IV3-011-r2": "99f6284bca38203476fd877557bcb14ce28b427c1333217a6d5f73426ca1fe04",
+    "rigetti-3-IV3-011-r1": "ba2db7f0f26bc6b4b4770a89bff01cae44d416c86362e327df87ac380ee6ec89",
+    "rigetti-3-RV2-D2-r2": "085608907c953e16d1be508d154188cb53926c90c9f06df75aecc78d4917d383",
+    "rigetti-3-RV2-D4-S7-r1": "19afb512b556a0a779e12e1715540ff89e2c4defa895723f21a05faaf02092f5",
+    "rigetti-3-RV2-D4-S7-r2": "7e9f1e65763484b3fd135f3d3ca0ce91ae3c4cee58215e02fb0af0a6a6aeabd4",
+    "rigetti-3-GHZ3-r2": "11d622d9b42d28693546570e1c6418139365b7516f74b91f499d2002daef140e",
     "ionq-1-RV5-D10-r1": "012cdc50f17d4c6f6217e749435aa38b59e5b89426104fbc5146cc7d4d1a654a",
     "ionq-1-RV4-D8-r1": "c6c0c17118b5dfe5032692eb8ffa77ae8c9f6444e9783b30c0e9216de993723b",
     "ionq-1-H3-2-r1": "e14eb3554a3b11db9a706acd930642032b967c8632fcf7a114541f62f112a953",
@@ -1589,9 +1589,15 @@
     "ionq-1-S3-1-r1": "c0eb37805f3f663151d62fc2e948ae7c8d53b782396194ac1d2b5feca3e892fa",
     "ionq-1-SR4-r1": "52f816f15a03afe30a0e027f8e69d61e9181aa3ecb2cb8ae7d16d4698731de29",
     "ionq-1-RV2-D2-r1": "cd08bfb0444219b796cb69a574d9bbe38406db003dcaf4e3b05cf476aa40ee73",
-    "ionq-3-IV3-011-r1": "e8d56c81aa1bc5c87d55326e574b62c1331bc2ca13d427649866754981537224",
-    "ionq-3-RV7-D14-r1": "e56dc4bd47a13d80dfd89dda13d737e99f2be7ef0656781106d35a2f453cf1ba",
-    "ionq-3-RV2-D4-S7-r1": "9a5f84e42faa89da9dbe8d7234fc65a986bc6567e1884b731acaa121b7a843a0",
-    "ionq-3-GHZ3-r1": "982e006e872e2fdbdab55e07c4ca8f1505a7d9ef6f1de747de831dfbd36400be"
+    "ionq-3-IV3-011-r1": "9752c721999716a0edc3faa33a255a7f0417952cafc24024a4c6b0300769c3fd",
+    "ionq-3-RV7-D14-r1": "7ef68cf161c099c529b5c11b59805d3e0ba19bfe8344d06d2a9bd8290681debc",
+    "ionq-3-RV2-D4-S7-r1": "d7aac4a9410ac95ef7bafbbb81adbe6315a05a9f624bdeec14ead76fa2ad4856",
+    "ionq-3-GHZ3-r1": "9546f9a562e4e3f539654bc7fe2c19ee671f78a2a01f682fa909229fbb36470a"
+  },
+  "stage_buckets": {
+    "validation": {
+      "rigetti": "amazon-braket-us-west-1-265556963705",
+      "ionq": "amazon-braket-us-east-1-265556963705"
+    }
   }
 }

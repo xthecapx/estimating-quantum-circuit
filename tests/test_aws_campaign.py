@@ -789,3 +789,50 @@ def test_standalone_sr8_chip_inventory(tmp_path, monkeypatch):
     assert report["archived_ibm_sr8_examples"]["ibm_fez"]["config"] == "SR8"
     assert not (tmp_path / "manifest.json").exists()
     assert row["key"] not in {r["key"] for r in study.plan()}
+
+
+def test_retarget_stage_updates_only_unsubmitted_buckets_and_preserves_predictions(
+    tmp_path, monkeypatch
+):
+    import pandas as pd
+    from experiments import braket_study as study, dataset_features
+    from experiments.ml_dataset import TARGETS
+
+    rows = [
+        r
+        for r in study.plan()
+        if (r["config"], r["stage"]) in (("GHZ3", "development-1"), ("IV3-011", "validation"))
+    ]
+    monkeypatch.setattr(study, "plan", lambda: rows)
+    monkeypatch.setattr(dataset_features, "quantum_specific", lambda c: {"available": False})
+    root = tmp_path / "experiments" / "data" / study.CAMPAIGN
+    old_buckets = {"rigetti": "old-rigetti-bucket", "ionq": "old-ionq-bucket"}
+    new_buckets = {"rigetti": "new-rigetti-bucket", "ionq": "new-ionq-bucket"}
+    study.prepare(root, old_buckets)
+    predictions = pd.DataFrame(
+        [{"vendor": v, "config": "IV3-011", **dict.fromkeys(TARGETS, 0.5)} for v in study.DEVICES]
+    )
+    study.freeze_predictions(root, predictions, "fixture-model")
+    before_hashes = {
+        r["key"]: {k: p["artifact_hashes"][k] for k in ("logical.qpy", "submitted.qpy", "action.json")}
+        for r, _, p, _ in study.records(root)
+    }
+
+    count = study.retarget_stage(root, "validation", new_buckets)
+    assert count == sum(r["stage"] == "validation" for r in rows)
+
+    for row, path, prepared, _ in study.records(root):
+        request = campaign.read_json(path / "request.json")
+        expected = new_buckets[row["vendor"]] if row["stage"] == "validation" else old_buckets[row["vendor"]]
+        assert request["outputS3Bucket"] == expected
+        for name in ("logical.qpy", "submitted.qpy", "action.json"):
+            assert prepared["artifact_hashes"][name] == before_hashes[row["key"]][name]
+    study.verify_predictions(root, list(study.records(root)))
+
+    # Already-submitted tasks cannot be retargeted.
+    first_val = next(path for r, path, _, _ in study.records(root) if r["stage"] == "validation")
+    journal = campaign.read_json(first_val / "journal.json")
+    journal["status"] = "completed"
+    campaign.write_json(first_val / "journal.json", journal)
+    with pytest.raises(ValueError, match="already submitted"):
+        study.retarget_stage(root, "validation", old_buckets)

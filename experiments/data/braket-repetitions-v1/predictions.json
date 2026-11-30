@@ -1,7 +1,7 @@
 {
   "model_id": "qaqs-pooled-circuit_chip-20834c8-9ad4ac7de2e1",
   "frozen_at": "2026-11-30T19:19:38.698232+00:00",
-  "manifest_sha256": "0d1ec2eac3ce741b5148819a6e90ad884f20b179a628fc3467ffe0de947211ca",
+  "manifest_sha256": "3a5a3a3692640b93e1ab3130d9352f80e5c87923fc3ab2cc9f8bedec7c681f79",
   "predictions": [
     {
       "vendor": "ionq",

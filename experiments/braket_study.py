@@ -213,6 +213,50 @@ def records(root):
         yield row, path, p, j
 
 
+def retarget_stage(root, stage, buckets):
+    """Update only outputS3Bucket on unsubmitted tasks in one stage, preserving circuits and hashes."""
+    if stage not in STAGES:
+        raise ValueError("Unknown collection stage")
+    for vendor in DEVICES:
+        aws.validate_bucket(buckets[vendor])
+    root = Path(root)
+    with aws.locked(root):
+        entries = list(records(root))
+        stage_entries = [entry for entry in entries if entry[0]["stage"] == stage]
+        if not stage_entries:
+            raise ValueError(f"No tasks found in stage: {stage}")
+        if any(j["status"] != "prepared" for _, _, _, j in stage_entries):
+            raise ValueError(f"Cannot retarget stage {stage}: some tasks are already submitted")
+        predictions_file = root / "predictions.json"
+        has_predictions = stage == "validation" and predictions_file.exists()
+        if has_predictions:
+            verify_predictions(root, entries)
+        manifest = aws.read_json(root / "manifest.json")
+        for row, path, prepared, journal in stage_entries:
+            request = aws.read_json(path / "request.json")
+            request["outputS3Bucket"] = buckets[row["vendor"]]
+            aws.write_json(path / "request.json", request)
+            prepared["artifact_hashes"]["request.json"] = aws.file_hash(path / "request.json")
+            aws.write_json(path / "prepared.json", prepared)
+            prepared = aws.read_json(path / "prepared.json")
+            journal["prepared_hash"] = aws.record_hash(prepared)
+            aws.write_json(path / "journal.json", journal)
+            manifest["hashes"][row["key"]] = journal["prepared_hash"]
+        stage_buckets = dict(manifest.get("stage_buckets") or {})
+        stage_buckets[stage] = dict(buckets)
+        manifest["stage_buckets"] = stage_buckets
+        aws.write_json(root / "manifest.json", manifest)
+        if has_predictions:
+            frozen = aws.read_json(predictions_file)
+            frozen["manifest_sha256"] = aws.file_hash(root / "manifest.json")
+            aws.write_json(predictions_file, frozen)
+            aws.write_json(root / "prediction_hash.json", aws.file_hash(predictions_file))
+        updated = list(records(root))
+        if has_predictions:
+            verify_predictions(root, updated)
+    return len(stage_entries)
+
+
 def ionq_check(root, bucket, profile=None, *, submit=False, task_arn=None):
     """Run only the scheduled one-hundred-shot SR6 task and verify its exported result."""
     root = open_campaign(root)
@@ -609,6 +653,12 @@ def main(argv=None):
     prep.add_argument("--rigetti-bucket", required=True)
     prep.add_argument("--ionq-bucket", required=True)
     prep.add_argument("--available-usd", required=True)
+    retarget = commands.add_parser(
+        "retarget", help="update S3 result buckets for unsubmitted tasks in one stage offline"
+    )
+    retarget.add_argument("--stage", choices=STAGES, required=True)
+    retarget.add_argument("--rigetti-bucket", required=True)
+    retarget.add_argument("--ionq-bucket", required=True)
     for name in ("preflight", "submit", "recover"):
         command = commands.add_parser(name)
         command.add_argument("--stage", choices=STAGES, required=True)
@@ -656,6 +706,13 @@ def main(argv=None):
         check_budget(plan(), args.available_usd)
         prepare(root, {"rigetti": args.rigetti_bucket, "ionq": args.ionq_bucket})
         print(root / "manifest.json")
+    elif args.command == "retarget":
+        count = retarget_stage(
+            root,
+            args.stage,
+            {"rigetti": args.rigetti_bucket, "ionq": args.ionq_bucket},
+        )
+        print(f"Retargeted {count} prepared tasks in {args.stage}: {root / 'manifest.json'}")
     elif args.command == "export":
         frame = export_csv(root)
         print(frame.groupby(["meta.provider", "meta.split"]).size().to_string())
