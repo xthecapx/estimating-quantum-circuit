@@ -13,6 +13,7 @@
   }
 
   let { label, icon, value, options, format = String, onchange, ...rest }: Props = $props();
+  const fieldName = $derived(label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
 
   function change(event: Event) {
     const index = (event.currentTarget as HTMLSelectElement).selectedIndex;
@@ -26,7 +27,7 @@
   {:else}
     {label}
   {/if}
-  <select aria-label={label} {...rest} onchange={change}>
+  <select name={fieldName} aria-label={label} {...rest} onchange={change}>
     {#each options as option, index (option)}
       <option value={index} selected={option === value}>{format(option)}</option>
     {/each}

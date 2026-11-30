@@ -15,6 +15,7 @@
     fmt,
     intervalChart,
     modelsFor,
+    orderChips,
     parityChart,
     transferLabel,
     type ChipRun,
@@ -43,9 +44,7 @@
     [...new Set(data?.scores.filter(s => s.target === target).map(s => s.regime) ?? [])],
   );
   const regime = $derived(availableRegimes.includes(choices.regime as ScoreRow["regime"]) ? choices.regime as ScoreRow["regime"] : "circuit_only");
-  const chips = $derived(
-    [...(data?.chips ?? [])].sort((a, b) => (a.qpu === b.qpu ? a.backend.localeCompare(b.backend) : a.qpu === "seen" ? -1 : 1)),
-  );
+  const chips = $derived(orderChips(data?.chips ?? []));
   const chip = $derived(chips.find((c) => c.backend === choices.chip) ?? chips[0]);
 
   /** Headline rows: every chip × every model that predicted it, `new` group. */
@@ -55,7 +54,7 @@
       modelsFor(c, data!.scores.filter(s => s.target === target && s.regime === regime)).map((scope) => ({
         chip: c,
         scope,
-        label: `${(CHIP_LABELS[c.backend] ?? c.backend).replace("IBM ", "")}\n${scope === c.backend ? "own model" : scope === "pooled" ? "pooled model" : scope === "provider_ibm" ? "IBM-only pool" : `${(CHIP_LABELS[scope] ?? scope).replace("IBM ", "")} model`}`,
+        label: `${CHIP_LABELS[c.backend] ?? c.backend}\n${scope === c.backend ? "own model" : scope === "pooled" ? "pooled model" : scope === "provider_ibm" ? "IBM-only pool" : `${(CHIP_LABELS[scope] ?? scope).replace("IBM ", "")} model`}`,
         score: findScore(data!.scores, { backend: c.backend, scope, target, regime, group }),
       })),
     );
@@ -83,9 +82,16 @@
 
   const verdictClass = (v?: string) => (v === "pass" ? "ok" : v === "fail" ? "bad" : "mid");
   const day = (iso?: string) => (iso ? iso.slice(0, 10) : "");
+  const points = (mae?: number | null) => (mae == null || !Number.isFinite(mae) ? "—" : `${(mae * 100).toFixed(1)} points`);
+  const chipBadge = (c: ChipRun): { text: string; warm: boolean } => {
+    if (c.qpu === "unseen") return { text: "unseen QPU", warm: true };
+    if (c.backend === "Forte-1") return { text: "7 train · 3 test", warm: true };
+    if (c.backend === "Cepheus-1-108Q") return { text: "72 train · 24 test", warm: false };
+    return { text: "seen QPU", warm: false };
+  };
 </script>
 
-<section class="surface prospective" aria-label="Model validation">
+<section class="prospective" aria-label="Model validation">
   {#if $resource.error}
     <p role="alert">The validation results could not be loaded. Reload to try again.</p>
   {:else if !reports["current"]}
@@ -122,20 +128,34 @@
     <div class="tiles" role="list">
       {#each chips as c (c.backend)}
         {@const h = headline(c)}
+        {@const s = h?.score}
+        {@const badge = chipBadge(c)}
+        {@const smallSample = (s?.configs ?? 0) < 5}
         <article class="tile" role="listitem">
           <p class="tile-chip">
-            {CHIP_LABELS[c.backend] ?? c.backend}
-            <span class="qpu" class:unseen={h?.score?.qpu === "unseen"}>{h?.score?.qpu === "unseen" ? "unseen QPU" : "seen QPU"}</span>
+            <span>{CHIP_LABELS[c.backend] ?? c.backend}</span>
+            <span class="qpu" class:unseen={badge.warm}>{badge.text}</span>
           </p>
-          <p class="tile-value">R² {fmt(h?.score?.r2)}</p>
-          <p class="tile-ci">{h?.score?.configs ?? 0} circuits · {h?.score?.jobs ?? 0} jobs</p>
-          <p class="tile-ci">95% CI [{fmt(h?.score?.r2CiLow)}, {fmt(h?.score?.r2CiHigh)}] · MAE {fmt(h?.score?.mae, 3)}</p>
-          <p class="tile-meta">
-            Held-out runs · {transferLabel(c, h?.scope ?? "")}<br />
-            <span class="verdict {verdictClass(h?.score?.h1Verdict)}">
-              {h?.score ? VERDICT_LABELS[h.score.h1Verdict] : "—"}
+          {#if smallSample}
+            <p class="tile-value">± {points(s?.mae)}</p>
+            <p class="tile-sub">typical error · {transferLabel(c, h?.scope ?? "")}</p>
+            <p class="tile-meta">
+              R² {fmt(s?.r2)} <span class="dim">(too few circuits for CI)</span><br />
+              {s?.configs ?? 0} circuits · {s?.jobs ?? 0} held-out jobs
+            </p>
+          {:else}
+            <p class="tile-value">R² {fmt(s?.r2)}</p>
+            <p class="tile-sub">MAE ± {points(s?.mae)} · {transferLabel(c, h?.scope ?? "")}</p>
+            <p class="tile-meta">
+              95% CI [{fmt(s?.r2CiLow)}, {fmt(s?.r2CiHigh)}]<br />
+              {s?.configs ?? 0} circuits · {s?.jobs ?? 0} held-out jobs
+            </p>
+          {/if}
+          <p class="tile-foot">
+            <span class="verdict {verdictClass(s?.h1Verdict)}">
+              {s ? VERDICT_LABELS[s.h1Verdict] : "—"}
             </span>
-            vs H1 ≥ {H1_THRESHOLD.toFixed(2)}
+            <span>vs H1 ≥ {H1_THRESHOLD.toFixed(2)}</span>
           </p>
         </article>
       {/each}
@@ -211,22 +231,26 @@
 
     <article class="card">
       <div class="card-head">
-        <h3>Predicted vs observed, per circuit</h3>
+        <div>
+          <h3>Predicted vs observed, per circuit</h3>
+          {#if chip}
+            <p class="note">
+              {CHIP_LABELS[chip.backend]} · {transferLabel(chip, scatterScope ?? "")}. Each marker is one circuit (mean of its
+              repetitions). On the diagonal = perfect prediction.
+            </p>
+          {/if}
+        </div>
         <div class="settings chip-select">
-        <Select
-          label="Chip"
-          value={chip?.backend ?? ""}
-          options={chips.map((c) => c.backend)}
-          format={(b) => `${CHIP_LABELS[b] ?? b}${chips.find((c) => c.backend === b)?.qpu === "unseen" ? " (unseen QPU)" : ""}`}
-          onchange={(b) => change({ chip: b })}
-        />
+          <Select
+            label="Chip"
+            value={chip?.backend ?? ""}
+            options={chips.map((c) => c.backend)}
+            format={(b) => `${CHIP_LABELS[b] ?? b}${chips.find((c) => c.backend === b)?.qpu === "unseen" ? " (unseen QPU)" : ""}`}
+            onchange={(b) => change({ chip: b })}
+          />
         </div>
       </div>
       {#if chip}
-        <p class="note">
-          {CHIP_LABELS[chip.backend]} · {transferLabel(chip, scatterScope ?? "")}. Each marker is one circuit (mean of its
-          repetitions). On the diagonal = perfect prediction.
-        </p>
         <EChart
           option={parityChart(scatterPoints, TARGET_LABELS[target] ?? target)}
           replace
@@ -260,24 +284,27 @@
 </section>
 
 <style>
-  .prospective { padding: clamp(12px, 2.3vw, 28px); display: grid; gap: 18px; min-width: 0; }
-  .lead h2 { font: 500 clamp(1.4rem, 2.6vw, 2.1rem) Georgia, serif; margin: 2px 0 8px; }
-  .intro-text { max-width: 760px; color: var(--muted); line-height: 1.55; }
+  .prospective { padding: 4px 0 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+  .lead h2 { font: 500 clamp(1.5rem, 2.8vw, 2.3rem) / 1.18 Georgia, serif; letter-spacing: -0.02em; margin: 2px 0 10px; }
+  .intro-text { max-width: 780px; color: var(--muted); line-height: 1.6; }
   .controls { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin: 0; }
   .controls :global(label) { flex: 1 1 200px; min-width: 0; }
   .controls :global(select) { width: 100%; min-width: 0; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
-  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fff; display: grid; gap: 3px; }
-  .tile-chip { font-weight: 650; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .tile-value { font-size: 1.9rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-  .tile-ci, .tile-meta { font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
-  .qpu { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: #e8efec; color: var(--ink); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr)); gap: 12px; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .tile-chip { font-weight: 650; font-size: 0.94rem; display: flex; justify-content: space-between; gap: 4px 8px; align-items: center; flex-wrap: wrap; }
+  .tile-value { font-size: 1.85rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 6px; }
+  .tile-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+  .tile-meta { font-size: 0.8rem; color: var(--ink); line-height: 1.5; margin: 6px 0 10px; }
+  .tile-foot { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: auto; }
+  .dim { color: var(--muted); }
+  .qpu { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: #e8efec; color: var(--ink); white-space: nowrap; }
   .qpu.unseen { background: #fdeee6; }
-  .verdict { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+  .verdict { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
   .verdict.ok { background: #dcfce7; color: #166534; }
   .verdict.bad { background: #fae5dc; color: #9a3412; }
   .verdict.mid { background: #eef1ee; color: #46524f; }
-  .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; background: #fff; display: grid; gap: 8px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; background: #fff; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .card h3 { font-size: 1rem; }
   .card-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
   .note { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }

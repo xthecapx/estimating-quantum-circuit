@@ -43,3 +43,11 @@
 </script>
 
 <div bind:this={node} {id} class={className} {style} role="img" aria-label={label}></div>
+
+<style>
+  div {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+</style>

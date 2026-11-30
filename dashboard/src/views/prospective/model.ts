@@ -103,6 +103,16 @@ export const CHIP_LABELS: Record<string, string> = {
   "Forte-1": "IonQ Forte-1",
 };
 
+export const CHIP_ORDER = ["ibm_fez", "ibm_kingston", "ibm_marrakesh", "Cepheus-1-108Q", "Forte-1"];
+
+export function orderChips(chips: ChipRun[]): ChipRun[] {
+  const rank = (id: string) => {
+    const i = CHIP_ORDER.indexOf(id);
+    return i === -1 ? CHIP_ORDER.length : i;
+  };
+  return [...chips].sort((a, b) => rank(a.backend) - rank(b.backend) || a.backend.localeCompare(b.backend));
+}
+
 export const VERDICT_LABELS: Record<Verdict, string> = {
   pass: "Pass",
   fail: "Fail",
@@ -174,7 +184,8 @@ export function intervalChart(
   const highs = rows.map((r) => r.score?.r2CiHigh ?? null);
   const all = [...lows, ...highs, ...rows.map((r) => r.score?.r2 ?? null), ...rows.map((r) => r.score?.trainingR2 ?? null)]
     .filter((v): v is number => v != null && Number.isFinite(v));
-  const min = Math.min(0, Math.floor((Math.min(...all, 0.5) - 0.05) * 10) / 10);
+  const rawMin = Math.min(...all, 0.5) - 0.05;
+  const min = rawMin >= 0 ? 0 : Math.floor(rawMin);
   return {
     grid: { top: 22, left: 4, right: 16, bottom: 40, containLabel: true },
     tooltip: {
@@ -209,7 +220,7 @@ export function intervalChart(
       inverse: true,
       axisTick: { show: false },
       axisLine: { lineStyle: { color: palette.edge } },
-      axisLabel: { color: palette.ink, fontSize: 11, lineHeight: 14, width: 110, overflow: "truncate" },
+      axisLabel: { color: palette.ink, fontSize: 11, lineHeight: 14, width: 145, overflow: "truncate" },
     },
     series: [
       {
@@ -312,6 +323,7 @@ export function parityChart(points: PointRow[], targetLabel: string): EChartsCor
         name: GROUP_LABELS[g],
         symbol: GROUP_SYMBOL[g],
         symbolSize: g === "anchor" ? 9 : 11,
+        clip: false,
         itemStyle: { color: GROUP_COLOR[g], opacity: 0.9, borderColor: "#fff", borderWidth: 1.5 },
         data: points
           .filter((p) => p.group === g)

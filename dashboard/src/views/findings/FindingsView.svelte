@@ -219,7 +219,7 @@
         {@const chipOnly = c.backend === "Cepheus-1-108Q" ? scoreFor(c.backend, c.backend, "circuit_only") : undefined}
         <article class="tile" role="listitem">
           <p class="tile-chip">
-            {chipName(c.backend)}
+            <span>{chipName(c.backend)}</span>
             {#if c.qpu === "unseen"}
               <span class="tag warm">never trained on</span>
             {:else if c.backend === "Forte-1"}
@@ -560,6 +560,7 @@
   .findings {
     padding: 4px 0 18px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
     min-width: 0;
   }
@@ -597,7 +598,7 @@
   }
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
     gap: 12px;
   }
   .tile {
@@ -605,14 +606,17 @@
     border-radius: 10px;
     padding: 14px 16px;
     background: #fff;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 2px;
-    align-content: start;
+    min-width: 0;
   }
   .tile-chip {
     font-weight: 650;
+    font-size: 0.94rem;
     display: flex;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 4px 8px;
     align-items: center;
     flex-wrap: wrap;
   }
@@ -621,11 +625,12 @@
     font-weight: 650;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
-    margin-top: 4px;
+    margin-top: 6px;
   }
   .tile-sub {
     font-size: 0.8rem;
     color: var(--muted);
+    line-height: 1.4;
   }
   .tile-meta {
     font-size: 0.8rem;
@@ -637,9 +642,12 @@
     font-size: 0.76rem;
     color: var(--muted);
     border-top: 1px solid var(--line);
-    padding-top: 6px;
-    margin-top: 6px;
+    padding-top: 8px;
+    margin-top: auto;
     line-height: 1.45;
+  }
+  .tile-meta:has(+ .tile-extra) {
+    margin-bottom: 10px;
   }
   .dim {
     color: var(--muted);
@@ -653,6 +661,7 @@
     border-radius: 4px;
     background: #e8efec;
     color: var(--ink);
+    white-space: nowrap;
   }
   .tag.warm {
     background: #fdeee6;
@@ -664,6 +673,7 @@
     min-width: 0;
     background: #fff;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .card h3,

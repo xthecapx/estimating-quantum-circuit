@@ -7,7 +7,8 @@
 import { palette, type EChartsCoreOption } from "../../lib/charts/echarts";
 import { algorithmName } from "../../lib/domain/catalog";
 import type { EstimationSnapshot } from "../estimation/model";
-import type { ChipRun, PointRow, ScoreRow } from "../prospective/model";
+import { CHIP_ORDER, orderChips, type ChipRun, type PointRow, type ScoreRow } from "../prospective/model";
+export { CHIP_ORDER, orderChips };
 
 export interface ComparisonRow {
   target: string;
@@ -77,16 +78,7 @@ export const CHIPS: Record<string, string> = {
   "Cepheus-1-108Q": "Rigetti Cepheus-1-108Q",
   "Forte-1": "IonQ Forte-1",
 };
-export const CHIP_ORDER = ["ibm_fez", "ibm_kingston", "ibm_marrakesh", "Cepheus-1-108Q", "Forte-1"];
 export const chipName = (id: string) => CHIPS[id] ?? id;
-
-export function orderChips(chips: ChipRun[]): ChipRun[] {
-  const rank = (id: string) => {
-    const i = CHIP_ORDER.indexOf(id);
-    return i === -1 ? CHIP_ORDER.length : i;
-  };
-  return [...chips].sort((a, b) => rank(a.backend) - rank(b.backend) || a.backend.localeCompare(b.backend));
-}
 
 /**
  * Pick the recommended validation model for a chip based solely on training design:
