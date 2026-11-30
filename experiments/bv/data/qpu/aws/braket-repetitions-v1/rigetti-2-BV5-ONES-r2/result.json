@@ -1,0 +1,91 @@
+{
+  "counts": {
+    "10101": 139,
+    "01110": 11,
+    "00111": 74,
+    "00000": 24,
+    "01111": 34,
+    "10001": 28,
+    "00101": 71,
+    "11011": 18,
+    "10011": 32,
+    "10000": 16,
+    "10111": 158,
+    "01101": 33,
+    "00011": 20,
+    "11101": 52,
+    "11100": 10,
+    "10010": 11,
+    "11111": 67,
+    "10110": 23,
+    "11001": 11,
+    "11110": 14,
+    "00110": 13,
+    "00100": 19,
+    "01100": 5,
+    "01011": 18,
+    "11010": 10,
+    "01010": 6,
+    "10100": 30,
+    "01001": 16,
+    "00010": 15,
+    "00001": 31,
+    "01000": 9,
+    "11000": 6
+  },
+  "shots": 1024,
+  "success_rate": 0.0654296875,
+  "success_interval_95_wilson": [
+    0.051849408955957264,
+    0.08225829572726125
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 32,
+      "success_rate": 0.06543,
+      "dsr": 0.0,
+      "peak_mismatch": true,
+      "hellinger_fidelity": 0.06543,
+      "tvd": 0.93457,
+      "tvd_fidelity": 0.06543,
+      "chance_baseline": 0.03125,
+      "chance_corrected_success": 0.035282,
+      "coarse_tvd": 0.93457,
+      "coarse_tvd_similarity": 0.06543,
+      "coarse_hellinger_distance": 0.862675,
+      "coarse_hellinger_fidelity": 0.06543
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.9345703125,
+      "tvd_interval": [
+        0.9120786836808383,
+        0.9529013347303127
+      ],
+      "success_rate": 0.0654296875,
+      "success_interval": [
+        0.04709866526968736,
+        0.08792131631916161
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "unresolved",
+      "normalized_entropy": 0.8772535231417052,
+      "gap_standard_error": 0.016819781940418256,
+      "rank_pvalue": 0.29625812475500335,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:127214192355:quantum-task/145ce121-ea9d-436d-b135-b9a7dbeb4715",
+  "recovered_at": "2026-11-30T16:16:16.139140+00:00",
+  "raw_result_sha256": "c247d36eb4b5ece1311de6a8396239a408ded7666c6f6f287e2d8805d432a771"
+}

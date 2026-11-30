@@ -1,0 +1,64 @@
+{
+  "counts": {
+    "011": 403,
+    "100": 62,
+    "010": 71,
+    "101": 96,
+    "110": 80,
+    "000": 97,
+    "111": 128,
+    "001": 87
+  },
+  "shots": 1024,
+  "success_rate": 0.3935546875,
+  "success_interval_95_wilson": [
+    0.36408343177389935,
+    0.4238216015080576
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 8,
+      "success_rate": 0.393555,
+      "dsr": 0.517891,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.625608,
+      "tvd": 0.551758,
+      "tvd_fidelity": 0.448242,
+      "chance_baseline": 0.125,
+      "chance_corrected_success": 0.30692,
+      "coarse_tvd": 0.606445,
+      "coarse_tvd_similarity": 0.393555,
+      "coarse_hellinger_distance": 0.610459,
+      "coarse_hellinger_fidelity": 0.393555
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.5517578125,
+      "tvd_interval": [
+        0.436766381146452,
+        0.6869627142187031
+      ],
+      "success_rate": null,
+      "success_interval": null,
+      "model_status": "not_applicable",
+      "rank_status": "verified",
+      "normalized_entropy": 0.8827315059515625,
+      "gap_standard_error": 0.0208798896622186,
+      "rank_pvalue": 3.889631820840906e-34,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "conservative_tvd_bounds_from_simultaneous_bonferroni_binomial_intervals",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:127214192355:quantum-task/fbfdca66-3d3d-475d-97e1-b6ff17926e00",
+  "recovered_at": "2026-11-30T16:15:56.297631+00:00",
+  "raw_result_sha256": "b5dd054370b98e4b1d7b93625be8c7db1430283ced675d9adabcab483fe709a6"
+}
