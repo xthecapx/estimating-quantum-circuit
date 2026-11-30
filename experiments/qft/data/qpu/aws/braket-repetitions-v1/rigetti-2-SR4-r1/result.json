@@ -1,0 +1,75 @@
+{
+  "counts": {
+    "0101": 24,
+    "0110": 394,
+    "1110": 112,
+    "0010": 31,
+    "1011": 32,
+    "0100": 102,
+    "1111": 35,
+    "1100": 79,
+    "1000": 56,
+    "0011": 13,
+    "0111": 25,
+    "0000": 27,
+    "1010": 44,
+    "0001": 11,
+    "1001": 12,
+    "1101": 27
+  },
+  "shots": 1024,
+  "success_rate": 0.384765625,
+  "success_interval_95_wilson": [
+    0.35544890505561255,
+    0.4149436997817354
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 16,
+      "success_rate": 0.384766,
+      "dsr": 0.557312,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.384766,
+      "tvd": 0.615234,
+      "tvd_fidelity": 0.384766,
+      "chance_baseline": 0.0625,
+      "chance_corrected_success": 0.34375,
+      "coarse_tvd": 0.615234,
+      "coarse_tvd_similarity": 0.384766,
+      "coarse_hellinger_distance": 0.616202,
+      "coarse_hellinger_fidelity": 0.384766
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.615234375,
+      "tvd_interval": [
+        0.5751120885946313,
+        0.6542701769089603
+      ],
+      "success_rate": 0.384765625,
+      "success_interval": [
+        0.3457298230910398,
+        0.4248879114053687
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "verified",
+      "normalized_entropy": 0.7888895180122846,
+      "gap_standard_error": 0.02021130148401733,
+      "rank_pvalue": 8.24922829734529e-38,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:127214192355:quantum-task/f3853dcc-950f-454f-97fd-7755c6082443",
+  "recovered_at": "2026-11-30T16:15:57.027689+00:00",
+  "raw_result_sha256": "96b99a3cb2b95c192180dab10bef59f6e3a03b036d0c8b87f7f51493e9a1764d"
+}

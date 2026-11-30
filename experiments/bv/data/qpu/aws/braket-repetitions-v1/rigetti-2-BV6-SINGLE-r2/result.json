@@ -1,0 +1,84 @@
+{
+  "counts": {
+    "100000": 617,
+    "100001": 128,
+    "100011": 37,
+    "000000": 112,
+    "101000": 7,
+    "010011": 1,
+    "110100": 1,
+    "000001": 16,
+    "100010": 14,
+    "000111": 1,
+    "110000": 43,
+    "110001": 10,
+    "100111": 5,
+    "001000": 1,
+    "100100": 7,
+    "000100": 1,
+    "000010": 3,
+    "010100": 1,
+    "100101": 2,
+    "000011": 6,
+    "101100": 2,
+    "101001": 4,
+    "010000": 2,
+    "100110": 2,
+    "111000": 1
+  },
+  "shots": 1024,
+  "success_rate": 0.6025390625,
+  "success_interval_95_wilson": [
+    0.5722359087995897,
+    0.632075756387516
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 25,
+      "success_rate": 0.602539,
+      "dsr": 0.656376,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.602539,
+      "tvd": 0.397461,
+      "tvd_fidelity": 0.602539,
+      "chance_baseline": 0.015625,
+      "chance_corrected_success": 0.59623,
+      "coarse_tvd": 0.397461,
+      "coarse_tvd_similarity": 0.602539,
+      "coarse_hellinger_distance": 0.473039,
+      "coarse_hellinger_fidelity": 0.602539
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.3974609375,
+      "tvd_interval": [
+        0.3581380659302379,
+        0.43775050458509646
+      ],
+      "success_rate": 0.6025390625,
+      "success_interval": [
+        0.5622494954149035,
+        0.6418619340697621
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "verified",
+      "normalized_entropy": 0.35786888134220085,
+      "gap_standard_error": 0.022085936257220985,
+      "rank_pvalue": 1.4117159045098788e-77,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:127214192355:quantum-task/13f0d06c-87ae-4133-ad09-335aaa7d937d",
+  "recovered_at": "2026-11-30T16:15:54.988720+00:00",
+  "raw_result_sha256": "368bf6127c57d31e1272c8b5824443dc84d2b28991c5ee40819cd8be3c73bb52"
+}
