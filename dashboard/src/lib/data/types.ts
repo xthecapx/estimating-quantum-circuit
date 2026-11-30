@@ -84,7 +84,15 @@ export interface CalibrationRecord {
   measurements: Measurement[];
 }
 
+export interface PooledTrainingRow {
+  label: string;
+  providers: string[];
+  jobs: number;
+  r2: Record<string, number | null>;
+}
+
 export interface IndexData {
+  pooledTrainingComparison?: PooledTrainingRow[];
   decayReports?: Record<string, string>;
   estimationReports?: Record<string, string>;
   findingsEstimationReports?: Record<string, string>;

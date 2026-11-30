@@ -142,11 +142,7 @@
               Predict the billed QPU time, in IBM resource units, of a job
               before submitting it. One model for every chip.
             </p>
-          {:else if section === "validation"}
-            <p class="intro">
-              The pre-registered test: predictions were committed before the
-              jobs ran on three IBM chips, including one the models never saw.
-            </p>
+
           {:else if section === "footprint"}
             <p class="intro">
               Which circuit metrics earned a place in the footprint? Explore the
@@ -188,6 +184,7 @@
           {:else if section === "estimation" || section === "footprint"}
             <EstimationView
               footprintOnly={section === "footprint"}
+              pooledComparison={index?.pooledTrainingComparison ?? []}
               {explorer}
               reports={index?.estimationReports ?? {}}
               choices={$dashboard.estimation}

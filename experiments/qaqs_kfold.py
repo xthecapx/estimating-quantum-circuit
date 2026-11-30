@@ -165,7 +165,8 @@ def assign_config_folds(
     """
     size_col = "b.two_qubit_gates" if "b.two_qubit_gates" in frame.columns else "a.num_qubits"
     cfg = (
-        frame.assign(_size=pd.to_numeric(frame[size_col], errors="coerce"))
+        frame[["meta.config_id", "meta.algorithm", size_col]]
+        .assign(_size=pd.to_numeric(frame[size_col], errors="coerce"))
         .groupby("meta.config_id")
         .agg(algorithm=("meta.algorithm", "first"), size=("_size", "median"))
         .reset_index()

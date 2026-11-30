@@ -4,24 +4,24 @@ Dataset `2fdcc81e9ec2` · chips: Cepheus-1-108Q, Forte-1, ibm_fez, ibm_kingston 
 
 | Campaign role | Jobs | Use |
 |---|---:|---|
-| train | 2452 | everything in this report |
+| train | 2488 | everything in this report |
 | validation | 252 | prospective validation only; never trained on |
 | exploratory | 20 | one-off studies; never trained on |
 
 Scopes: `Cepheus-1-108Q`, `Forte-1`, `ibm_fez`, `ibm_kingston`, `provider_ibm`, `pooled`.
 
-Braket export `1d98a858767b` contributes 43 training jobs. The export reserves 15 jobs for testing.
+Braket export `2520fc742533` contributes 79 training jobs. The export reserves 27 jobs for testing.
 
 ## Verdicts
 
 | Scope | `dsr` | `hellinger` | `tvd` | `success` | `success_adj` |
 |---|---|---|---|---|---|
-| `Cepheus-1-108Q` | FAIL (0.27) | INCONCLUSIVE (0.62) | FAIL (0.45) | FAIL (0.51) | FAIL (0.48) |
+| `Cepheus-1-108Q` | FAIL (0.32) | INCONCLUSIVE (0.66) | FAIL (0.53) | FAIL (0.57) | FAIL (0.38) |
 | `Forte-1` | — | — | — | — | — |
 | `ibm_fez` | FAIL (0.40) | INCONCLUSIVE (0.76) | INCONCLUSIVE (0.78) | FAIL (0.69) | INCONCLUSIVE (0.70) |
 | `ibm_kingston` | FAIL (0.51) | PASS (0.87) | PASS (0.87) | INCONCLUSIVE (0.83) | INCONCLUSIVE (0.85) |
 | `provider_ibm` | FAIL (0.39) | INCONCLUSIVE (0.75) | INCONCLUSIVE (0.76) | FAIL (0.70) | INCONCLUSIVE (0.74) |
-| `pooled` | FAIL (0.36) | FAIL (0.73) | FAIL (0.73) | FAIL (0.65) | INCONCLUSIVE (0.70) |
+| `pooled` | FAIL (0.40) | FAIL (0.72) | FAIL (0.72) | FAIL (0.64) | FAIL (0.69) |
 
 ## Validation tests
 
@@ -42,15 +42,15 @@ Unseen-circuit validation. PASS needs the whole 95% interval at or above 0.80.
 - **Config-mean R².** Observed and predicted averaged over the repeats of a circuit: the score with repeat-to-repeat noise removed.
 - **Size baseline.** Same model class on four counts only (two-qubit gates, depth, width, measurements). **Gain** is footprint minus baseline, paired bootstrap over configurations.
 
-### `Cepheus-1-108Q` · 36 jobs, 18 configurations
+### `Cepheus-1-108Q` · 72 jobs, 18 configurations
 
 | Target | R² ± sd [95% CI] | H1 | MAE | Ceiling | Config-mean R² | Size baseline R² | Gain over size [95% CI] |
 |---|---:|:---:|---:|---:|---:|---:|---:|
-| Differential Success Rate (`dsr`) | 0.275 ± 0.115 [-1.18, 0.72] | FAIL | 0.2183 | 0.950 | 0.278 [-1.03, 0.75] | -0.127 | +0.399 [-0.44, 0.92] |
-| Hellinger Fidelity (`hellinger`) | 0.622 ± 0.051 [0.13, 0.83] | INCONCLUSIVE | 0.1588 | 0.995 | 0.622 [0.12, 0.84] | -0.109 | +0.749 [0.44, 1.13] |
-| Total Variation Distance (`tvd`) | 0.453 ± 0.113 [-0.25, 0.76] | FAIL | 0.1901 | 0.993 | 0.454 [-0.27, 0.75] | -0.106 | +0.509 [-0.18, 0.92] |
-| Success Rate (`success`) | 0.510 ± 0.110 [-0.26, 0.75] | FAIL | 0.1864 | 0.994 | 0.511 [-0.21, 0.76] | -0.092 | +0.524 [-0.01, 0.88] |
-| Chance-Corrected Success (`success_adj`) | 0.482 ± 0.143 [-0.50, 0.78] | FAIL | 0.1841 | 0.993 | 0.483 [-0.47, 0.78] | -0.104 | +0.455 [-0.28, 0.90] |
+| Differential Success Rate (`dsr`) | 0.316 ± 0.130 [-0.43, 0.65] | FAIL | 0.2402 | 0.862 | 0.342 [-0.34, 0.68] | 0.270 | -0.053 [-0.60, 0.31] |
+| Hellinger Fidelity (`hellinger`) | 0.655 ± 0.107 [0.34, 0.83] | INCONCLUSIVE | 0.1613 | 0.944 | 0.676 [0.35, 0.84] | 0.618 | +0.077 [-0.10, 0.35] |
+| Total Variation Distance (`tvd`) | 0.529 ± 0.068 [0.05, 0.75] | FAIL | 0.1936 | 0.944 | 0.546 [0.03, 0.76] | 0.521 | -0.014 [-0.33, 0.31] |
+| Success Rate (`success`) | 0.568 ± 0.109 [0.02, 0.79] | FAIL | 0.1909 | 0.941 | 0.587 [0.04, 0.79] | 0.486 | +0.016 [-0.42, 0.37] |
+| Chance-Corrected Success (`success_adj`) | 0.379 ± 0.142 [-0.25, 0.68] | FAIL | 0.2212 | 0.928 | 0.395 [-0.29, 0.71] | 0.395 | -0.124 [-0.46, 0.26] |
 
 ### `Forte-1` · 7 jobs, 7 configurations
 
@@ -58,9 +58,9 @@ Unseen-circuit validation. PASS needs the whole 95% interval at or above 0.80.
 |---|---:|:---:|---:|---:|---:|---:|---:|
 | `dsr` | WAITING FOR DATA: 7 jobs, need 20 | | | | | | |
 | `hellinger` | WAITING FOR DATA: 7 jobs, need 20 | | | | | | |
+| `tvd` | WAITING FOR DATA: 7 jobs, need 20 | | | | | | |
 | `success` | WAITING FOR DATA: 7 jobs, need 20 | | | | | | |
 | `success_adj` | WAITING FOR DATA: 7 jobs, need 20 | | | | | | |
-| `tvd` | WAITING FOR DATA: 7 jobs, need 20 | | | | | | |
 
 ### `ibm_fez` · 1236 jobs, 189 configurations
 
@@ -92,15 +92,15 @@ Unseen-circuit validation. PASS needs the whole 95% interval at or above 0.80.
 | Success Rate (`success`) | 0.703 ± 0.013 [0.60, 0.78] | FAIL | 0.0699 | 0.826 | 0.815 [0.71, 0.88] | 0.683 | +0.016 [-0.01, 0.05] |
 | Chance-Corrected Success (`success_adj`) | 0.737 ± 0.011 [0.58, 0.84] | INCONCLUSIVE | 0.0814 | 0.879 | 0.805 [0.67, 0.89] | 0.718 | +0.034 [-0.01, 0.09] |
 
-### `pooled` · 2452 jobs, 189 configurations
+### `pooled` · 2488 jobs, 189 configurations
 
 | Target | R² ± sd [95% CI] | H1 | MAE | Ceiling | Config-mean R² | Size baseline R² | Gain over size [95% CI] |
 |---|---:|:---:|---:|---:|---:|---:|---:|
-| Differential Success Rate (`dsr`) | 0.360 ± 0.029 [0.21, 0.49] | FAIL | 0.1201 | 0.666 | 0.441 [0.27, 0.59] | 0.287 | +0.019 [-0.08, 0.11] |
-| Hellinger Fidelity (`hellinger`) | 0.729 ± 0.005 [0.66, 0.79] | FAIL | 0.0709 | 0.814 | 0.748 [0.67, 0.83] | 0.707 | +0.012 [-0.02, 0.04] |
-| Total Variation Distance (`tvd`) | 0.729 ± 0.003 [0.66, 0.79] | FAIL | 0.0707 | 0.820 | 0.731 [0.64, 0.83] | 0.706 | +0.017 [-0.01, 0.05] |
-| Success Rate (`success`) | 0.650 ± 0.021 [0.55, 0.73] | FAIL | 0.0762 | 0.840 | 0.642 [0.52, 0.77] | 0.657 | +0.012 [-0.03, 0.05] |
-| Chance-Corrected Success (`success_adj`) | 0.696 ± 0.013 [0.53, 0.80] | INCONCLUSIVE | 0.0878 | 0.884 | 0.655 [0.50, 0.80] | 0.702 | -0.019 [-0.15, 0.07] |
+| Differential Success Rate (`dsr`) | 0.397 ± 0.011 [0.25, 0.52] | FAIL | 0.1231 | 0.684 | 0.481 [0.31, 0.62] | 0.327 | +0.073 [0.00, 0.14] |
+| Hellinger Fidelity (`hellinger`) | 0.720 ± 0.010 [0.66, 0.78] | FAIL | 0.0739 | 0.824 | 0.747 [0.66, 0.84] | 0.719 | +0.006 [-0.03, 0.04] |
+| Total Variation Distance (`tvd`) | 0.721 ± 0.017 [0.66, 0.78] | FAIL | 0.0745 | 0.829 | 0.735 [0.63, 0.84] | 0.714 | -0.012 [-0.06, 0.03] |
+| Success Rate (`success`) | 0.642 ± 0.026 [0.54, 0.72] | FAIL | 0.0810 | 0.847 | 0.663 [0.54, 0.79] | 0.662 | -0.015 [-0.05, 0.03] |
+| Chance-Corrected Success (`success_adj`) | 0.686 ± 0.037 [0.55, 0.78] | FAIL | 0.0938 | 0.886 | 0.687 [0.55, 0.81] | 0.701 | +0.023 [-0.02, 0.07] |
 
 ### What each group of circuits contributes
 
@@ -108,11 +108,11 @@ R² of the same out-of-fold predictions on subsets. `all jobs` includes the comp
 
 | Scope | Target | Headline | Core 6 | Random volumetric | Composite anchor | All jobs |
 |---|---|---:|---:|---:|---:|---:|
-| `Cepheus-1-108Q` | `dsr` | 0.275 | 0.047 | 0.707 | — | 0.275 |
-| `Cepheus-1-108Q` | `hellinger` | 0.622 | 0.637 | 0.476 | — | 0.622 |
-| `Cepheus-1-108Q` | `tvd` | 0.453 | 0.392 | 0.430 | — | 0.453 |
-| `Cepheus-1-108Q` | `success` | 0.510 | 0.389 | 0.664 | — | 0.510 |
-| `Cepheus-1-108Q` | `success_adj` | 0.482 | 0.335 | 0.623 | — | 0.482 |
+| `Cepheus-1-108Q` | `dsr` | 0.316 | 0.155 | 0.434 | — | 0.316 |
+| `Cepheus-1-108Q` | `hellinger` | 0.655 | 0.603 | 0.664 | — | 0.655 |
+| `Cepheus-1-108Q` | `tvd` | 0.529 | 0.493 | 0.414 | — | 0.529 |
+| `Cepheus-1-108Q` | `success` | 0.568 | 0.478 | 0.629 | — | 0.568 |
+| `Cepheus-1-108Q` | `success_adj` | 0.379 | 0.215 | 0.464 | — | 0.379 |
 | `ibm_fez` | `dsr` | 0.403 | 0.404 | 0.221 | -10.180 | 0.615 |
 | `ibm_fez` | `hellinger` | 0.757 | 0.737 | 0.870 | 0.437 | 0.785 |
 | `ibm_fez` | `tvd` | 0.775 | 0.759 | 0.872 | 0.523 | 0.801 |
@@ -128,11 +128,11 @@ R² of the same out-of-fold predictions on subsets. `all jobs` includes the comp
 | `provider_ibm` | `tvd` | 0.759 | 0.744 | 0.849 | 0.416 | 0.798 |
 | `provider_ibm` | `success` | 0.703 | 0.684 | 0.794 | -0.354 | 0.809 |
 | `provider_ibm` | `success_adj` | 0.737 | 0.507 | 0.816 | -2.481 | 0.737 |
-| `pooled` | `dsr` | 0.360 | 0.361 | 0.100 | -11.800 | 0.635 |
-| `pooled` | `hellinger` | 0.729 | 0.722 | 0.748 | 0.342 | 0.772 |
-| `pooled` | `tvd` | 0.729 | 0.722 | 0.753 | 0.385 | 0.771 |
-| `pooled` | `success` | 0.650 | 0.638 | 0.696 | -0.123 | 0.773 |
-| `pooled` | `success_adj` | 0.696 | 0.463 | 0.704 | -2.269 | 0.696 |
+| `pooled` | `dsr` | 0.397 | 0.403 | 0.088 | -24.676 | 0.640 |
+| `pooled` | `hellinger` | 0.720 | 0.717 | 0.710 | 0.392 | 0.764 |
+| `pooled` | `tvd` | 0.721 | 0.719 | 0.712 | 0.378 | 0.762 |
+| `pooled` | `success` | 0.642 | 0.628 | 0.701 | -0.428 | 0.757 |
+| `pooled` | `success_adj` | 0.686 | 0.490 | 0.672 | -5.600 | 0.686 |
 
 ### Per algorithm (`success`)
 
@@ -140,12 +140,12 @@ R² inside one algorithm is a harder test: the spread to explain is only that al
 
 | Scope | Algorithm | Configs | Observed mean ± sd | R² [95% CI] | MAE | Ceiling |
 |---|---|---:|---:|---:|---:|---:|
-| `Cepheus-1-108Q` | BERNSTEIN-VAZIRANI | 3 | 0.25 ± 0.32 | -0.014 | 0.2294 | 0.998 |
-| `Cepheus-1-108Q` | GHZ | 3 | 0.48 ± 0.35 | 0.586 | 0.1784 | 0.970 |
-| `Cepheus-1-108Q` | GROVER | 3 | 0.48 ± 0.36 | 0.419 | 0.2154 | 0.997 |
-| `Cepheus-1-108Q` | PHASE-ESTIMATION | 3 | 0.29 ± 0.22 | 0.667 | 0.0964 | 0.990 |
-| `Cepheus-1-108Q` | QFT | 3 | 0.18 ± 0.15 | -2.400 | 0.1983 | 0.999 |
-| `Cepheus-1-108Q` | RANDOM-VOLUMETRIC | 3 | 0.62 ± 0.46 | 0.664 | 0.2157 | 0.999 |
+| `Cepheus-1-108Q` | BERNSTEIN-VAZIRANI | 3 | 0.25 ± 0.30 | 0.138 | 0.2141 | 0.999 |
+| `Cepheus-1-108Q` | GHZ | 3 | 0.49 ± 0.33 | 0.352 | 0.2307 | 0.988 |
+| `Cepheus-1-108Q` | GROVER | 3 | 0.48 ± 0.33 | 0.450 | 0.2150 | 0.996 |
+| `Cepheus-1-108Q` | PHASE-ESTIMATION | 3 | 0.28 ± 0.20 | 0.463 | 0.1237 | 0.984 |
+| `Cepheus-1-108Q` | QFT | 3 | 0.26 ± 0.30 | 0.653 | 0.1392 | 0.523 |
+| `Cepheus-1-108Q` | RANDOM-VOLUMETRIC | 3 | 0.64 ± 0.45 | 0.629 | 0.2228 | 0.993 |
 | `ibm_fez` | BERNSTEIN-VAZIRANI | 39 | 0.78 ± 0.21 | 0.738 [0.56, 0.89] | 0.0527 | 0.749 |
 | `ibm_fez` | GHZ | 15 | 0.84 ± 0.09 | 0.370 [-0.58, 0.89] | 0.0426 | 0.934 |
 | `ibm_fez` | GROVER | 29 | 0.64 ± 0.28 | 0.739 [0.45, 0.91] | 0.0768 | 0.794 |
@@ -170,14 +170,14 @@ R² inside one algorithm is a harder test: the spread to explain is only that al
 | `provider_ibm` | RANDOM-VOLUMETRIC | 15 | 0.65 ± 0.25 | 0.794 [0.62, 0.87] | 0.0850 | 0.916 |
 | `provider_ibm` | SHOR | 13 | 0.15 ± 0.10 | -0.354 [-2.82, 0.58] | 0.0808 | 0.867 |
 | `provider_ibm` | VTP | 30 | 0.79 ± 0.16 | 0.359 [0.18, 0.51] | 0.0781 | 0.365 |
-| `pooled` | BERNSTEIN-VAZIRANI | 39 | 0.76 ± 0.21 | 0.682 [0.53, 0.82] | 0.0641 | 0.814 |
-| `pooled` | GHZ | 15 | 0.84 ± 0.12 | 0.554 [0.34, 0.85] | 0.0430 | 0.954 |
-| `pooled` | GROVER | 29 | 0.65 ± 0.28 | 0.748 [0.46, 0.90] | 0.0742 | 0.878 |
-| `pooled` | PHASE-ESTIMATION | 21 | 0.74 ± 0.20 | 0.524 [0.25, 0.70] | 0.0873 | 0.872 |
-| `pooled` | QFT | 27 | 0.77 ± 0.20 | 0.492 [-0.30, 0.75] | 0.0916 | 0.914 |
-| `pooled` | RANDOM-VOLUMETRIC | 15 | 0.65 ± 0.26 | 0.696 [0.39, 0.83] | 0.0944 | 0.923 |
-| `pooled` | SHOR | 13 | 0.15 ± 0.10 | -0.123 [-1.16, 0.44] | 0.0760 | 0.867 |
-| `pooled` | VTP | 30 | 0.79 ± 0.16 | 0.326 [0.15, 0.48] | 0.0808 | 0.365 |
+| `pooled` | BERNSTEIN-VAZIRANI | 39 | 0.75 ± 0.22 | 0.705 [0.58, 0.82] | 0.0650 | 0.830 |
+| `pooled` | GHZ | 15 | 0.83 ± 0.14 | 0.658 [0.40, 0.83] | 0.0461 | 0.969 |
+| `pooled` | GROVER | 29 | 0.65 ± 0.28 | 0.721 [0.42, 0.88] | 0.0802 | 0.881 |
+| `pooled` | PHASE-ESTIMATION | 21 | 0.73 ± 0.21 | 0.525 [0.27, 0.70] | 0.0962 | 0.887 |
+| `pooled` | QFT | 27 | 0.77 ± 0.21 | 0.474 [-0.23, 0.73] | 0.1014 | 0.894 |
+| `pooled` | RANDOM-VOLUMETRIC | 15 | 0.65 ± 0.26 | 0.701 [0.38, 0.86] | 0.0943 | 0.929 |
+| `pooled` | SHOR | 13 | 0.15 ± 0.10 | -0.428 [-1.43, 0.12] | 0.0869 | 0.867 |
+| `pooled` | VTP | 30 | 0.79 ± 0.16 | 0.280 [0.09, 0.45] | 0.0855 | 0.365 |
 
 ### Targets with a point mass at the floor
 
@@ -185,15 +185,16 @@ Two-stage model (is the job above the floor, then how far) on the same footprint
 
 | Scope | Target | Jobs at floor | Procedure R² | Two-stage R² | Procedure MAE | Two-stage MAE |
 |---|---|---:|---:|---:|---:|---:|
-| `Cepheus-1-108Q` | `dsr` | 55.6% | 0.275 | -0.127 | 0.2183 | 0.3461 |
-| `Cepheus-1-108Q` | `hellinger` | 13.9% | 0.622 | -0.109 | 0.1588 | 0.3259 |
-| `Cepheus-1-108Q` | `success` | 5.6% | 0.510 | -0.092 | 0.1864 | 0.3101 |
-| `Cepheus-1-108Q` | `success_adj` | 27.8% | 0.482 | -0.105 | 0.1841 | 0.3147 |
+| `Cepheus-1-108Q` | `dsr` | 52.8% | 0.316 | 0.208 | 0.2402 | 0.2760 |
+| `Cepheus-1-108Q` | `hellinger` | 13.9% | 0.655 | 0.573 | 0.1613 | 0.1711 |
+| `Cepheus-1-108Q` | `success` | 6.9% | 0.568 | 0.525 | 0.1909 | 0.1951 |
+| `Cepheus-1-108Q` | `success_adj` | 26.4% | 0.379 | 0.350 | 0.2212 | 0.2285 |
 | `ibm_fez` | `dsr` | 5.4% | 0.403 | 0.400 | 0.1212 | 0.1156 |
 | `ibm_fez` | `success_adj` | 6.7% | 0.696 | 0.726 | 0.0833 | 0.0826 |
 | `ibm_kingston` | `success_adj` | 6.2% | 0.853 | 0.864 | 0.0597 | 0.0575 |
 | `provider_ibm` | `success_adj` | 6.5% | 0.737 | 0.753 | 0.0814 | 0.0811 |
-| `pooled` | `success_adj` | 6.8% | 0.696 | 0.730 | 0.0878 | 0.0865 |
+| `pooled` | `dsr` | 5.3% | 0.397 | 0.396 | 0.1231 | 0.1197 |
+| `pooled` | `success_adj` | 7.0% | 0.686 | 0.719 | 0.0938 | 0.0895 |
 
 ## H2 · Generalization to unseen configurations (`success`)
 
@@ -201,11 +202,11 @@ The held-out circuits are larger than any trained one, or from an algorithm abse
 
 | Scope | Protocol | Task | nTrain / nTest | R² [95% CI] | MAE |
 |---|---|---|---:|---:|---:|
-| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> QFT | 24 / 6 | -2.197 | 0.1986 |
-| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> PHASE-ESTIMATION | 24 / 6 | -0.089 | 0.1949 |
-| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> GROVER | 24 / 6 | -0.311 | 0.2884 |
-| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> BERNSTEIN-VAZIRANI | 24 / 6 | -0.119 | 0.3131 |
-| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> GHZ | 24 / 6 | -0.314 | 0.3208 |
+| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> QFT | 48 / 12 | 0.177 | 0.2068 |
+| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> PHASE-ESTIMATION | 48 / 12 | -0.131 | 0.1648 |
+| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> GROVER | 48 / 12 | -0.328 | 0.3390 |
+| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> BERNSTEIN-VAZIRANI | 48 / 12 | 0.839 | 0.1000 |
+| `Cepheus-1-108Q` | leave_algorithm_out | Zero-shot · Core 5 -> GHZ | 48 / 12 | 0.482 | 0.1988 |
 | `ibm_fez` | scaling_extrapolation | Scaling · Fourier (QFT/PHASE-ESTIMATION) | 232 / 72 | -0.288 [-1.71, 0.16] | 0.2070 |
 | `ibm_fez` | scaling_extrapolation | Scaling · Fourier (QFT/PHASE-ESTIMATION) · M2 prior alone | 0 / 72 | -0.131 [-1.82, 0.38] | 0.1967 |
 | `ibm_fez` | scaling_extrapolation | Scaling · Fourier (QFT/PHASE-ESTIMATION) · M2 prior + residual | 232 / 72 | 0.528 [0.05, 0.72] | 0.1215 |
@@ -263,13 +264,13 @@ The held-out circuits are larger than any trained one, or from an algorithm abse
 | `pooled` | scaling_extrapolation | Scaling · Entanglement (VTP/GHZ) | 412 / 144 | 0.042 [-0.15, 0.13] | 0.0875 |
 | `pooled` | scaling_extrapolation | Scaling · Entanglement (VTP/GHZ) · M2 prior alone | 0 / 72 | -0.609 [-1.14, -0.50] | 0.1342 |
 | `pooled` | scaling_extrapolation | Scaling · Entanglement (VTP/GHZ) · M2 prior + residual | 412 / 144 | 0.055 [-0.20, 0.31] | 0.0746 |
-| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> QFT | 1713 / 340 | 0.358 [-0.59, 0.62] | 0.1255 |
-| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> PHASE-ESTIMATION | 1787 / 266 | 0.495 [0.26, 0.70] | 0.0970 |
-| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> GROVER | 1670 / 383 | -0.043 [-0.43, 0.18] | 0.2066 |
-| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> BERNSTEIN-VAZIRANI | 1553 / 500 | -0.093 [-0.67, 0.13] | 0.1905 |
-| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> VTP | 1685 / 368 | 0.200 [0.02, 0.37] | 0.0868 |
-| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> GHZ | 1857 / 196 | -0.343 [-2.28, 0.22] | 0.1165 |
-| `pooled` | composite_anchor | Zero-shot composite · Core 6 -> SHOR | 2053 / 203 | -5.079 [-14.93, -2.08] | 0.2067 |
+| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> QFT | 1737 / 346 | 0.351 [-0.58, 0.62] | 0.1305 |
+| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> PHASE-ESTIMATION | 1811 / 272 | 0.492 [0.27, 0.66] | 0.1040 |
+| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> GROVER | 1694 / 389 | 0.083 [-0.30, 0.29] | 0.1889 |
+| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> BERNSTEIN-VAZIRANI | 1577 / 506 | -0.082 [-0.79, 0.22] | 0.1907 |
+| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> VTP | 1715 / 368 | -0.631 [-1.28, -0.13] | 0.1475 |
+| `pooled` | leave_algorithm_out | Zero-shot · Core 5 -> GHZ | 1881 / 202 | 0.158 [-1.43, 0.49] | 0.1073 |
+| `pooled` | composite_anchor | Zero-shot composite · Core 6 -> SHOR | 2083 / 203 | -6.098 [-17.39, -2.96] | 0.2270 |
 
 ## H3 · Hardware context and transfer (`success`)
 
@@ -279,9 +280,14 @@ Judge calibration regimes on the **calibration-cycle** column: there the test wi
 
 | Scope | Regime | Features | Unseen-circuit R² ± sd | Calibration-cycle R² [95% CI] | Calibration-cycle MAE |
 |---|---|---:|---:|---:|---:|
-| `Cepheus-1-108Q` | Circuit footprint only (a.* + b.*) | 4 | 0.510 ± 0.110 | — | — |
-| `Cepheus-1-108Q` | Size baseline (2Q gates, depth, width, measurements) | 1 | -0.092 ± 0.035 | — | — |
-| `Cepheus-1-108Q` | Footprint, two-stage (floor / above floor) | 4 | -0.092 ± 0.035 | — | — |
+| `Cepheus-1-108Q` | Circuit footprint only (a.* + b.*) | 5 | 0.568 ± 0.109 | -0.008 [-0.34, -0.00] | 0.3208 |
+| `Cepheus-1-108Q` | Size baseline (2Q gates, depth, width, measurements) | 1 | 0.486 ± 0.055 | -0.008 [-0.34, -0.00] | 0.3208 |
+| `Cepheus-1-108Q` | Device calibration only (cal.*, one value per snapshot) | 4 | -0.088 ± 0.013 | — | — |
+| `Cepheus-1-108Q` | Layout calibration only (c.*, qubits the circuit uses) | 1 | -0.088 ± 0.013 | -0.008 [-0.34, -0.00] | 0.3208 |
+| `Cepheus-1-108Q` | Footprint + device calibration (cal.*) | 9 | 0.520 ± 0.029 | -0.008 [-0.34, -0.00] | 0.3208 |
+| `Cepheus-1-108Q` | Footprint + layout calibration (c.*) | 6 | 0.557 ± 0.109 | -0.008 [-0.34, -0.00] | 0.3208 |
+| `Cepheus-1-108Q` | Footprint + collection-window id (control) | 6 | 0.530 ± 0.018 | — | — |
+| `Cepheus-1-108Q` | Footprint, two-stage (floor / above floor) | 5 | 0.525 ± 0.034 | — | — |
 | `ibm_fez` | Circuit footprint only (a.* + b.*) | 7 | 0.691 ± 0.016 | 0.649 [0.53, 0.76] | 0.0855 |
 | `ibm_fez` | Size baseline (2Q gates, depth, width, measurements) | 4 | 0.700 ± 0.007 | 0.654 [0.54, 0.77] | 0.0864 |
 | `ibm_fez` | Device calibration only (cal.*, one value per snapshot) | 7 | 0.037 ± 0.005 | -0.183 [-0.34, -0.03] | 0.2085 |
@@ -304,15 +310,16 @@ Judge calibration regimes on the **calibration-cycle** column: there the test wi
 | `provider_ibm` | Footprint + layout calibration (c.*) | 14 | 0.808 ± 0.007 | — | — |
 | `provider_ibm` | Footprint + collection-window id (control) | 8 | 0.776 ± 0.005 | — | — |
 | `provider_ibm` | Footprint + chip id (one model for all chips) | 9 | 0.736 ± 0.009 | — | — |
-| `pooled` | Circuit footprint only (a.* + b.*) | 6 | 0.650 ± 0.021 | — | — |
-| `pooled` | Size baseline (2Q gates, depth, width, measurements) | 4 | 0.657 ± 0.008 | — | — |
-| `pooled` | Device calibration only (cal.*, one value per snapshot) | 7 | 0.006 ± 0.005 | — | — |
-| `pooled` | Layout calibration only (c.*, qubits the circuit uses) | 7 | 0.567 ± 0.005 | — | — |
-| `pooled` | Footprint + device calibration (cal.*) | 13 | 0.745 ± 0.004 | — | — |
-| `pooled` | Footprint + layout calibration (c.*) | 13 | 0.782 ± 0.008 | — | — |
-| `pooled` | Footprint + collection-window id (control) | 7 | 0.740 ± 0.003 | — | — |
-| `pooled` | Footprint + chip id (one model for all chips) | 10 | 0.734 ± 0.009 | — | — |
+| `pooled` | Circuit footprint only (a.* + b.*) | 6 | 0.642 ± 0.026 | — | — |
+| `pooled` | Size baseline (2Q gates, depth, width, measurements) | 4 | 0.662 ± 0.007 | — | — |
+| `pooled` | Device calibration only (cal.*, one value per snapshot) | 7 | 0.034 ± 0.004 | — | — |
+| `pooled` | Layout calibration only (c.*, qubits the circuit uses) | 7 | 0.553 ± 0.001 | — | — |
+| `pooled` | Footprint + device calibration (cal.*) | 13 | 0.734 ± 0.005 | — | — |
+| `pooled` | Footprint + layout calibration (c.*) | 13 | 0.770 ± 0.018 | — | — |
+| `pooled` | Footprint + collection-window id (control) | 7 | 0.735 ± 0.013 | — | — |
+| `pooled` | Footprint + chip id (one model for all chips) | 10 | 0.723 ± 0.003 | — | — |
 
+- `Cepheus-1-108Q` calibration-cycle split: 36 training jobs (1 calibration snapshots), 36 test jobs (1 snapshots); 18 of 18 test configurations also trained; strictly later than training: yes.
 - `ibm_fez` calibration-cycle split: 787 training jobs (16 calibration snapshots), 410 test jobs (6 snapshots); 171 of 176 test configurations also trained; strictly later than training: yes.
 - `ibm_kingston` calibration-cycle split: 782 training jobs (3 calibration snapshots), 352 test jobs (3 snapshots); 176 of 176 test configurations also trained; strictly later than training: yes.
 
@@ -322,17 +329,19 @@ Model trained on the source chip with the footprint chosen there, scored on ever
 
 | Source | Target | Regime | Same provider | R² [95% CI] | MAE |
 |---|---|---|:---:|---:|---:|
-| `Cepheus-1-108Q` | `Cepheus-1-108Q` | Circuit Footprint Only | yes | -0.177 [-0.82, -0.09] | 0.3211 |
-| `Cepheus-1-108Q` | `ibm_fez` | Circuit Footprint Only | no | -2.316 [-3.32, -1.66] | 0.3823 |
-| `Cepheus-1-108Q` | `ibm_kingston` | Circuit Footprint Only | no | -3.986 [-6.20, -2.77] | 0.4040 |
-| `ibm_fez` | `Cepheus-1-108Q` | Circuit Footprint Only | no | -0.913 [-4.06, -0.16] | 0.4132 |
+| `Cepheus-1-108Q` | `Cepheus-1-108Q` | Circuit Footprint Only | yes | 0.631 [0.17, 0.83] | 0.1748 |
+| `Cepheus-1-108Q` | `Cepheus-1-108Q` | Device Calibration Only | yes | -0.176 [-0.66, -0.09] | 0.3356 |
+| `Cepheus-1-108Q` | `Cepheus-1-108Q` | Mixed (Footprint + Layout Calibration) | yes | 0.649 [0.25, 0.82] | 0.1732 |
+| `Cepheus-1-108Q` | `ibm_fez` | Circuit Footprint Only | no | -3.669 [-5.06, -2.59] | 0.4319 |
+| `Cepheus-1-108Q` | `ibm_kingston` | Circuit Footprint Only | no | -6.558 [-9.67, -4.61] | 0.4791 |
+| `ibm_fez` | `Cepheus-1-108Q` | Circuit Footprint Only | no | -0.760 [-2.96, -0.13] | 0.4060 |
 | `ibm_fez` | `ibm_fez` | Circuit Footprint Only | yes | 0.702 [0.59, 0.80] | 0.0731 |
 | `ibm_fez` | `ibm_fez` | Device Calibration Only | yes | 0.053 [-0.04, 0.12] | 0.1763 |
 | `ibm_fez` | `ibm_fez` | Mixed (Footprint + Layout Calibration) | yes | 0.808 [0.70, 0.88] | 0.0567 |
 | `ibm_fez` | `ibm_kingston` | Circuit Footprint Only | yes | 0.661 [0.52, 0.75] | 0.0811 |
 | `ibm_fez` | `ibm_kingston` | Device Calibration Only | yes | -0.800 [-1.43, -0.49] | 0.2272 |
 | `ibm_fez` | `ibm_kingston` | Mixed (Footprint + Layout Calibration) | yes | 0.416 [0.16, 0.61] | 0.0898 |
-| `ibm_kingston` | `Cepheus-1-108Q` | Circuit Footprint Only | no | -1.160 [-4.96, -0.24] | 0.4275 |
+| `ibm_kingston` | `Cepheus-1-108Q` | Circuit Footprint Only | no | -0.957 [-3.65, -0.18] | 0.4162 |
 | `ibm_kingston` | `ibm_fez` | Circuit Footprint Only | yes | 0.618 [0.53, 0.70] | 0.0810 |
 | `ibm_kingston` | `ibm_fez` | Device Calibration Only | yes | -0.657 [-1.01, -0.44] | 0.2250 |
 | `ibm_kingston` | `ibm_fez` | Mixed (Footprint + Layout Calibration) | yes | 0.630 [0.54, 0.72] | 0.0783 |
@@ -344,10 +353,10 @@ Model trained on the source chip with the footprint chosen there, scored on ever
 
 | Held-out provider | Trained on | Regime | nTrain / nTest | R² [95% CI] | MAE |
 |---|---|---|---:|---:|---:|
-| `ibm` | ionq, rigetti | Circuit footprint only (a.* + b.*) | 43 / 2206 | -2.995 [-4.48, -2.10] | 0.3746 |
-| `ibm` | ionq, rigetti | Size baseline (2Q gates, depth, width, measurements) | 43 / 2206 | -2.873 [-4.26, -2.00] | 0.3619 |
-| `rigetti` | ibm, ionq | Circuit footprint only (a.* + b.*) | 2416 / 36 | -0.990 [-4.54, -0.13] | 0.4147 |
-| `rigetti` | ibm, ionq | Size baseline (2Q gates, depth, width, measurements) | 2416 / 36 | -0.782 [-4.00, -0.05] | 0.3752 |
+| `ibm` | ionq, rigetti | Circuit footprint only (a.* + b.*) | 79 / 2206 | -3.839 [-5.53, -2.78] | 0.4115 |
+| `ibm` | ionq, rigetti | Size baseline (2Q gates, depth, width, measurements) | 79 / 2206 | -3.846 [-5.55, -2.73] | 0.4061 |
+| `rigetti` | ibm, ionq | Circuit footprint only (a.* + b.*) | 2416 / 72 | -0.805 [-3.20, -0.07] | 0.4043 |
+| `rigetti` | ibm, ionq | Size baseline (2Q gates, depth, width, measurements) | 2416 / 72 | -0.609 [-3.14, 0.03] | 0.3642 |
 
 ## H4 · Paradigm circuits vs random-volumetric circuits (`success`)
 
@@ -355,7 +364,11 @@ Forward rows test on paradigm circuits, reverse rows on random-volumetric (RV) c
 
 | Scope | Regime | nTrain | nTest | R² [95% CI] | MAE |
 |---|---|---:|---:|---:|---:|
-| `Cepheus-1-108Q` | Reverse · paradigm-trained, tested on RV | 24 | 6 | -0.569 | 0.5065 |
+| `Cepheus-1-108Q` | Random Volumetric Only (RV) | 12 | 60 | -0.901 [-3.29, -0.19] | 0.3697 |
+| `Cepheus-1-108Q` | Paradigm Algorithms Only (6 Core) | 48 | 60 | 0.463 [0.11, 0.62] | 0.1882 |
+| `Cepheus-1-108Q` | Combined (RV + 6 Core) | 60 | 60 | 0.409 [-0.59, 0.74] | 0.1828 |
+| `Cepheus-1-108Q` | Paradigm Only, size-matched to RV | 12 | 60 | -0.259 [-0.97, 0.18] | 0.2530 |
+| `Cepheus-1-108Q` | Reverse · paradigm-trained, tested on RV | 49 | 12 | 0.512 | 0.2779 |
 | `ibm_fez` | Random Volumetric Only (RV) | 98 | 1052 | 0.262 [0.10, 0.40] | 0.1415 |
 | `ibm_fez` | Paradigm Algorithms Only (6 Core) | 841 | 1052 | 0.692 [0.58, 0.79] | 0.0737 |
 | `ibm_fez` | Combined (RV + 6 Core) | 939 | 1052 | 0.701 [0.60, 0.80] | 0.0722 |
@@ -374,17 +387,20 @@ Forward rows test on paradigm circuits, reverse rows on random-volumetric (RV) c
 | `provider_ibm` | Paradigm Only, size-matched to RV | 188 | 2018 | 0.385 [0.21, 0.49] | 0.1066 |
 | `provider_ibm` | Reverse · paradigm-trained, tested on RV | 1614 | 188 | 0.654 [0.17, 0.80] | 0.1143 |
 | `provider_ibm` | Reverse · RV-trained, tested on unseen RV | 150 | 188 | 0.829 [0.69, 0.88] | 0.0765 |
-| `pooled` | Random Volumetric Only (RV) | 196 | 2053 | -0.407 [-0.77, -0.15] | 0.1939 |
-| `pooled` | Paradigm Algorithms Only (6 Core) | 1642 | 2053 | 0.688 [0.58, 0.76] | 0.0732 |
-| `pooled` | Combined (RV + 6 Core) | 1838 | 2053 | 0.680 [0.57, 0.76] | 0.0743 |
-| `pooled` | Paradigm Only, size-matched to RV | 196 | 2053 | 0.304 [0.18, 0.44] | 0.1137 |
-| `pooled` | Reverse · paradigm-trained, tested on RV | 1642 | 196 | 0.592 [0.16, 0.74] | 0.1189 |
-| `pooled` | Reverse · RV-trained, tested on unseen RV | 156 | 196 | 0.701 [0.39, 0.83] | 0.0990 |
+| `pooled` | Random Volumetric Only (RV) | 202 | 2083 | -0.714 [-1.13, -0.42] | 0.2251 |
+| `pooled` | Paradigm Algorithms Only (6 Core) | 1666 | 2083 | 0.695 [0.60, 0.77] | 0.0750 |
+| `pooled` | Combined (RV + 6 Core) | 1868 | 2083 | 0.681 [0.58, 0.76] | 0.0759 |
+| `pooled` | Paradigm Only, size-matched to RV | 202 | 2083 | 0.258 [0.10, 0.38] | 0.1235 |
+| `pooled` | Reverse · paradigm-trained, tested on RV | 1666 | 202 | 0.529 [0.24, 0.69] | 0.1276 |
+| `pooled` | Reverse · RV-trained, tested on unseen RV | 161 | 202 | 0.580 [0.12, 0.81] | 0.1150 |
 
 Two intervals that overlap do not show two regimes are equal, and two that do not overlap are not the test either. The comparison is the paired difference on the same test jobs:
 
 | Scope | Question | R²(a) − R²(b) [95% CI] | Verdict |
 |---|---|---:|---|
+| `Cepheus-1-108Q` | Same training size: do paradigm circuits predict paradigm circuits better than RV circuits do? (`paradigm_matched` − `random_only`) | +0.753 [-0.26, 3.27] | no difference shown |
+| `Cepheus-1-108Q` | Do RV circuits add anything once paradigm circuits are in training? (`combined` − `paradigm_only`) | -0.054 [-0.70, 0.24] | no difference shown |
+| `Cepheus-1-108Q` | Do paradigm circuits add anything once RV circuits are in training? (`combined` − `random_only`) | +1.310 [0.51, 3.47] | first is better |
 | `ibm_fez` | Same training size: do paradigm circuits predict paradigm circuits better than RV circuits do? (`paradigm_matched` − `random_only`) | +0.089 [-0.05, 0.24] | no difference shown |
 | `ibm_fez` | Do RV circuits add anything once paradigm circuits are in training? (`combined` − `paradigm_only`) | +0.009 [-0.00, 0.02] | no difference shown |
 | `ibm_fez` | Do paradigm circuits add anything once RV circuits are in training? (`combined` − `random_only`) | +0.439 [0.32, 0.60] | first is better |
@@ -397,10 +413,10 @@ Two intervals that overlap do not show two regimes are equal, and two that do no
 | `provider_ibm` | Do RV circuits add anything once paradigm circuits are in training? (`combined` − `paradigm_only`) | -0.007 [-0.02, 0.01] | no difference shown |
 | `provider_ibm` | Do paradigm circuits add anything once RV circuits are in training? (`combined` − `random_only`) | +0.389 [0.29, 0.52] | first is better |
 | `provider_ibm` | Reverse: do RV circuits predict RV circuits better than paradigm circuits do? (`reverse_random_cv` − `reverse_paradigm`) | +0.175 [0.04, 0.51] | first is better |
-| `pooled` | Same training size: do paradigm circuits predict paradigm circuits better than RV circuits do? (`paradigm_matched` − `random_only`) | +0.724 [0.41, 1.10] | first is better |
-| `pooled` | Do RV circuits add anything once paradigm circuits are in training? (`combined` − `paradigm_only`) | -0.008 [-0.03, 0.01] | no difference shown |
-| `pooled` | Do paradigm circuits add anything once RV circuits are in training? (`combined` − `random_only`) | +1.087 [0.84, 1.43] | first is better |
-| `pooled` | Reverse: do RV circuits predict RV circuits better than paradigm circuits do? (`reverse_random_cv` − `reverse_paradigm`) | +0.109 [-0.04, 0.38] | no difference shown |
+| `pooled` | Same training size: do paradigm circuits predict paradigm circuits better than RV circuits do? (`paradigm_matched` − `random_only`) | +0.961 [0.61, 1.42] | first is better |
+| `pooled` | Do RV circuits add anything once paradigm circuits are in training? (`combined` − `paradigm_only`) | -0.014 [-0.04, 0.01] | no difference shown |
+| `pooled` | Do paradigm circuits add anything once RV circuits are in training? (`combined` − `random_only`) | +1.395 [1.11, 1.82] | first is better |
+| `pooled` | Reverse: do RV circuits predict RV circuits better than paradigm circuits do? (`reverse_random_cv` − `reverse_paradigm`) | +0.051 [-0.40, 0.44] | no difference shown |
 
 ## The footprint
 
@@ -408,28 +424,27 @@ A feature belongs to the footprint only if the selection procedure picks it in a
 
 | Feature | Category | Stable in (scope × target) | Mean selection frequency |
 |---|---|---:|---:|
-| `b.ComplexityMetrics.standardized_metrics.circuit_volume` | ISA Compiled | 18 / 25 | 0.98 |
+| `b.ComplexityMetrics.standardized_metrics.circuit_volume` | ISA Compiled | 18 / 25 | 0.99 |
 | `b.ComplexityMetrics.standardized_metrics.gate_density` | ISA Compiled | 11 / 25 | 0.92 |
-| `a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio` |  | 8 / 25 | 0.86 |
-| `a.quantum_specific.magic` | Quantum Specific | 6 / 25 | 0.91 |
+| `a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio` |  | 8 / 25 | 0.87 |
+| `a.quantum_specific.magic` | Quantum Specific | 7 / 25 | 0.90 |
 | `b.ComplexityMetrics.entanglement_metrics.entangling_width` | ISA Compiled | 4 / 25 | 0.95 |
-| `b.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio` | ISA Compiled | 3 / 25 | 0.98 |
+| `b.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio` | ISA Compiled | 3 / 25 | 0.96 |
 | `b.StructuralMetrics.effort` | ISA Compiled | 3 / 25 | 0.80 |
+| `a.StructuralMetrics.avg_dens` | Logical Structural | 1 / 25 | 0.87 |
 | `a.StructuralMetrics.difficulty` | Logical Structural | 1 / 25 | 0.87 |
 | `b.StructuralMetrics.vocabulary` | ISA Compiled | 1 / 25 | 0.87 |
-| `a.StructuralMetrics.avg_dens` | Logical Structural | 1 / 25 | 0.83 |
-| `a.StructuralMetrics.volume` | Logical Structural | 1 / 25 | 0.83 |
 | `a.StructuralMetrics.effort` | Logical Structural | 1 / 25 | 0.80 |
 
 Footprint size is the smallest k whose selection score is within 0.0015 R² of the best k. The ablation R² in `footprint_ablation.csv` is a selection score, not accuracy.
 
 | Scope | Target | k deployed | k across folds (min–median–max) | Stable features |
 |---|---|---:|---:|---:|
-| `Cepheus-1-108Q` | `dsr` | 5 | 4–5–5 | 0 |
-| `Cepheus-1-108Q` | `hellinger` | 5 | 4–5–5 | 1 |
-| `Cepheus-1-108Q` | `tvd` | 5 | 4–5–5 | 0 |
-| `Cepheus-1-108Q` | `success` | 5 | 2–5–5 | 1 |
-| `Cepheus-1-108Q` | `success_adj` | 5 | 4–5–5 | 0 |
+| `Cepheus-1-108Q` | `dsr` | 5 | 3–5–7 | 0 |
+| `Cepheus-1-108Q` | `hellinger` | 6 | 4–5–8 | 0 |
+| `Cepheus-1-108Q` | `tvd` | 6 | 4–5–9 | 0 |
+| `Cepheus-1-108Q` | `success` | 4 | 2–5–7 | 1 |
+| `Cepheus-1-108Q` | `success_adj` | 5 | 2–5–6 | 0 |
 | `ibm_fez` | `dsr` | 6 | 6–8–10 | 5 |
 | `ibm_fez` | `hellinger` | 10 | 3–6–10 | 3 |
 | `ibm_fez` | `tvd` | 10 | 3–7–10 | 3 |
@@ -445,11 +460,11 @@ Footprint size is the smallest k whose selection score is within 0.0015 R² of t
 | `provider_ibm` | `tvd` | 8 | 5–7–10 | 1 |
 | `provider_ibm` | `success` | 10 | 5–7–10 | 1 |
 | `provider_ibm` | `success_adj` | 7 | 5–7–10 | 1 |
-| `pooled` | `dsr` | 10 | 5–7–10 | 4 |
-| `pooled` | `hellinger` | 10 | 5–7–10 | 3 |
-| `pooled` | `tvd` | 7 | 5–7–10 | 1 |
-| `pooled` | `success` | 10 | 5–7–10 | 1 |
-| `pooled` | `success_adj` | 7 | 5–7–10 | 1 |
+| `pooled` | `dsr` | 10 | 5–7–10 | 5 |
+| `pooled` | `hellinger` | 8 | 5–5–8 | 3 |
+| `pooled` | `tvd` | 7 | 5–6–10 | 1 |
+| `pooled` | `success` | 6 | 5–6–10 | 1 |
+| `pooled` | `success_adj` | 6 | 5–8–10 | 1 |
 
 ## Saved models
 
@@ -457,11 +472,16 @@ Each model is fitted on all eligible jobs in its scope.
 
 | Scope | Target | Regime | Model | Features | Procedure R² | MAE | Artifact |
 |---|---|---|---|---:|---:|---:|---|
-| `Cepheus-1-108Q` | `dsr` | `circuit_only` | KNN | 5 | 0.275 | 0.2183 | `models/Cepheus-1-108Q_dsr_circuit_only.joblib` |
-| `Cepheus-1-108Q` | `hellinger` | `circuit_only` | LR | 5 | 0.622 | 0.1588 | `models/Cepheus-1-108Q_hellinger_circuit_only.joblib` |
-| `Cepheus-1-108Q` | `tvd` | `circuit_only` | SVR | 5 | 0.453 | 0.1901 | `models/Cepheus-1-108Q_tvd_circuit_only.joblib` |
-| `Cepheus-1-108Q` | `success` | `circuit_only` | LR | 5 | 0.510 | 0.1864 | `models/Cepheus-1-108Q_success_circuit_only.joblib` |
-| `Cepheus-1-108Q` | `success_adj` | `circuit_only` | SVR | 5 | 0.482 | 0.1841 | `models/Cepheus-1-108Q_success_adj_circuit_only.joblib` |
+| `Cepheus-1-108Q` | `dsr` | `circuit_only` | LightGBM | 5 | 0.316 | 0.2402 | `models/Cepheus-1-108Q_dsr_circuit_only.joblib` |
+| `Cepheus-1-108Q` | `dsr` | `mixed_submit` | LightGBM | 6 | 0.215 | 0.2549 | `models/Cepheus-1-108Q_dsr_mixed_submit.joblib` |
+| `Cepheus-1-108Q` | `hellinger` | `circuit_only` | LightGBM | 6 | 0.655 | 0.1613 | `models/Cepheus-1-108Q_hellinger_circuit_only.joblib` |
+| `Cepheus-1-108Q` | `hellinger` | `mixed_submit` | LightGBM | 7 | 0.553 | 0.1726 | `models/Cepheus-1-108Q_hellinger_mixed_submit.joblib` |
+| `Cepheus-1-108Q` | `tvd` | `circuit_only` | LightGBM | 6 | 0.529 | 0.1936 | `models/Cepheus-1-108Q_tvd_circuit_only.joblib` |
+| `Cepheus-1-108Q` | `tvd` | `mixed_submit` | LightGBM | 7 | 0.383 | 0.2111 | `models/Cepheus-1-108Q_tvd_mixed_submit.joblib` |
+| `Cepheus-1-108Q` | `success` | `circuit_only` | LR | 4 | 0.568 | 0.1909 | `models/Cepheus-1-108Q_success_circuit_only.joblib` |
+| `Cepheus-1-108Q` | `success` | `mixed_submit` | LR | 5 | 0.557 | 0.1925 | `models/Cepheus-1-108Q_success_mixed_submit.joblib` |
+| `Cepheus-1-108Q` | `success_adj` | `circuit_only` | SVR | 5 | 0.379 | 0.2212 | `models/Cepheus-1-108Q_success_adj_circuit_only.joblib` |
+| `Cepheus-1-108Q` | `success_adj` | `mixed_submit` | SVR | 6 | 0.363 | 0.2305 | `models/Cepheus-1-108Q_success_adj_mixed_submit.joblib` |
 | `ibm_fez` | `dsr` | `circuit_only` | XGBoost | 6 | 0.403 | 0.1212 | `models/ibm_fez_dsr_circuit_only.joblib` |
 | `ibm_fez` | `dsr` | `mixed_submit` | LightGBM | 13 | 0.655 | 0.0903 | `models/ibm_fez_dsr_mixed_submit.joblib` |
 | `ibm_fez` | `hellinger` | `circuit_only` | XGBoost | 10 | 0.757 | 0.0677 | `models/ibm_fez_hellinger_circuit_only.joblib` |
@@ -497,19 +517,19 @@ Each model is fitted on all eligible jobs in its scope.
 | `provider_ibm` | `success_adj` | `circuit_chip` | RF | 9 | 0.765 | 0.0751 | `models/provider_ibm_success_adj_circuit_chip.joblib` |
 | `provider_ibm` | `success_adj` | `circuit_only` | RF | 7 | 0.737 | 0.0814 | `models/provider_ibm_success_adj_circuit_only.joblib` |
 | `provider_ibm` | `success_adj` | `mixed_submit` | SVR | 14 | 0.823 | 0.0651 | `models/provider_ibm_success_adj_mixed_submit.joblib` |
-| `pooled` | `dsr` | `circuit_chip` | XGBoost | 14 | 0.445 | 0.1100 | `models/pooled_dsr_circuit_chip.joblib` |
-| `pooled` | `dsr` | `circuit_only` | LightGBM | 10 | 0.360 | 0.1201 | `models/pooled_dsr_circuit_only.joblib` |
-| `pooled` | `dsr` | `mixed_submit` | LightGBM | 17 | 0.595 | 0.0945 | `models/pooled_dsr_mixed_submit.joblib` |
-| `pooled` | `hellinger` | `circuit_chip` | XGBoost | 14 | 0.782 | 0.0608 | `models/pooled_hellinger_circuit_chip.joblib` |
-| `pooled` | `hellinger` | `circuit_only` | LightGBM | 10 | 0.729 | 0.0709 | `models/pooled_hellinger_circuit_only.joblib` |
-| `pooled` | `hellinger` | `mixed_submit` | XGBoost | 17 | 0.851 | 0.0515 | `models/pooled_hellinger_mixed_submit.joblib` |
-| `pooled` | `tvd` | `circuit_chip` | XGBoost | 11 | 0.786 | 0.0595 | `models/pooled_tvd_circuit_chip.joblib` |
-| `pooled` | `tvd` | `circuit_only` | LightGBM | 7 | 0.729 | 0.0707 | `models/pooled_tvd_circuit_only.joblib` |
-| `pooled` | `tvd` | `mixed_submit` | LightGBM | 14 | 0.850 | 0.0517 | `models/pooled_tvd_mixed_submit.joblib` |
-| `pooled` | `success` | `circuit_chip` | XGBoost | 14 | 0.734 | 0.0661 | `models/pooled_success_circuit_chip.joblib` |
-| `pooled` | `success` | `circuit_only` | XGBoost | 10 | 0.650 | 0.0762 | `models/pooled_success_circuit_only.joblib` |
-| `pooled` | `success` | `mixed_submit` | LightGBM | 17 | 0.782 | 0.0606 | `models/pooled_success_mixed_submit.joblib` |
-| `pooled` | `success_adj` | `circuit_chip` | SVR | 11 | 0.756 | 0.0775 | `models/pooled_success_adj_circuit_chip.joblib` |
-| `pooled` | `success_adj` | `circuit_only` | XGBoost | 7 | 0.696 | 0.0878 | `models/pooled_success_adj_circuit_only.joblib` |
-| `pooled` | `success_adj` | `mixed_submit` | XGBoost | 14 | 0.785 | 0.0716 | `models/pooled_success_adj_mixed_submit.joblib` |
+| `pooled` | `dsr` | `circuit_chip` | RF | 14 | 0.459 | 0.1106 | `models/pooled_dsr_circuit_chip.joblib` |
+| `pooled` | `dsr` | `circuit_only` | RF | 10 | 0.397 | 0.1231 | `models/pooled_dsr_circuit_only.joblib` |
+| `pooled` | `dsr` | `mixed_submit` | LightGBM | 17 | 0.607 | 0.0976 | `models/pooled_dsr_mixed_submit.joblib` |
+| `pooled` | `hellinger` | `circuit_chip` | XGBoost | 12 | 0.783 | 0.0625 | `models/pooled_hellinger_circuit_chip.joblib` |
+| `pooled` | `hellinger` | `circuit_only` | XGBoost | 8 | 0.720 | 0.0739 | `models/pooled_hellinger_circuit_only.joblib` |
+| `pooled` | `hellinger` | `mixed_submit` | XGBoost | 15 | 0.841 | 0.0551 | `models/pooled_hellinger_mixed_submit.joblib` |
+| `pooled` | `tvd` | `circuit_chip` | LightGBM | 11 | 0.768 | 0.0636 | `models/pooled_tvd_circuit_chip.joblib` |
+| `pooled` | `tvd` | `circuit_only` | XGBoost | 7 | 0.721 | 0.0745 | `models/pooled_tvd_circuit_only.joblib` |
+| `pooled` | `tvd` | `mixed_submit` | XGBoost | 14 | 0.826 | 0.0560 | `models/pooled_tvd_mixed_submit.joblib` |
+| `pooled` | `success` | `circuit_chip` | LightGBM | 10 | 0.723 | 0.0687 | `models/pooled_success_circuit_chip.joblib` |
+| `pooled` | `success` | `circuit_only` | LightGBM | 6 | 0.642 | 0.0810 | `models/pooled_success_circuit_only.joblib` |
+| `pooled` | `success` | `mixed_submit` | LightGBM | 13 | 0.770 | 0.0638 | `models/pooled_success_mixed_submit.joblib` |
+| `pooled` | `success_adj` | `circuit_chip` | SVR | 10 | 0.753 | 0.0821 | `models/pooled_success_adj_circuit_chip.joblib` |
+| `pooled` | `success_adj` | `circuit_only` | LightGBM | 6 | 0.686 | 0.0938 | `models/pooled_success_adj_circuit_only.joblib` |
+| `pooled` | `success_adj` | `mixed_submit` | SVR | 13 | 0.788 | 0.0744 | `models/pooled_success_adj_mixed_submit.joblib` |
 

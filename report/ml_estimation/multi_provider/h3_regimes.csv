@@ -1,18 +1,43 @@
 scope,target,regime,label,features,unseen_circuit_r2,unseen_circuit_r2_sd,unseen_circuit_mae,calibration_cycle_r2,calibration_cycle_r2_ci_low,calibration_cycle_r2_ci_high,calibration_cycle_mae
-Cepheus-1-108Q,dsr,circuit_only,Circuit footprint only (a.* + b.*),4,0.2747866706890999,0.11494331799252704,0.21828858490618072,,,,
-Cepheus-1-108Q,dsr,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,-0.1272462881902756,0.06641181428818936,0.3460941713097225,,,,
-Cepheus-1-108Q,dsr,hurdle,"Footprint, two-stage (floor / above floor)",4,-0.12725693010218123,0.0664719478281436,0.34608093373410354,,,,
-Cepheus-1-108Q,hellinger,circuit_only,Circuit footprint only (a.* + b.*),4,0.6216790752147344,0.05053158751108229,0.15884851827194327,,,,
-Cepheus-1-108Q,hellinger,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,-0.10933887663484702,0.056255194636953526,0.32586685901678386,,,,
-Cepheus-1-108Q,hellinger,hurdle,"Footprint, two-stage (floor / above floor)",4,-0.10933887663484702,0.056255194636953526,0.32586685901678386,,,,
-Cepheus-1-108Q,tvd,circuit_only,Circuit footprint only (a.* + b.*),4,0.4532690936455028,0.11290883397583784,0.19012342196771,,,,
-Cepheus-1-108Q,tvd,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,-0.10633523079734597,0.049414011880972185,0.3154755452888283,,,,
-Cepheus-1-108Q,success,circuit_only,Circuit footprint only (a.* + b.*),4,0.5099196014975994,0.1098331958259312,0.1863632384537085,,,,
-Cepheus-1-108Q,success,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,-0.09219655212573745,0.0351980863349254,0.31008066520973804,,,,
-Cepheus-1-108Q,success,hurdle,"Footprint, two-stage (floor / above floor)",4,-0.09219655212573745,0.0351980863349254,0.31008066520973804,,,,
-Cepheus-1-108Q,success_adj,circuit_only,Circuit footprint only (a.* + b.*),4,0.48193237249881354,0.1427583038669842,0.18405227363045062,,,,
-Cepheus-1-108Q,success_adj,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,-0.10394159793962714,0.05060988343884746,0.31470649022000774,,,,
-Cepheus-1-108Q,success_adj,hurdle,"Footprint, two-stage (floor / above floor)",4,-0.10489690982035678,0.05112070786416588,0.31466819009733177,,,,
+Cepheus-1-108Q,dsr,circuit_only,Circuit footprint only (a.* + b.*),5,0.3155561032968201,0.12972025676596532,0.24015200300176287,-0.018820902959125085,-0.420149877697961,-0.00017898300813100625,0.3685201082915148
+Cepheus-1-108Q,dsr,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,0.27042358443398995,0.05897563934427863,0.2606268295764489,-0.018820902959125085,-0.420149877697961,-0.00017898300813100625,0.3685201082915148
+Cepheus-1-108Q,dsr,hardware_only,"Device calibration only (cal.*, one value per snapshot)",4,-0.09041558190720471,0.03359404141313307,0.3685084138347476,,,,
+Cepheus-1-108Q,dsr,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",1,-0.09041558190720471,0.03359404141313307,0.3685084138347476,-0.018820902959125085,-0.420149877697961,-0.00017898300813100625,0.3685201082915148
+Cepheus-1-108Q,dsr,mixed_device,Footprint + device calibration (cal.*),9,0.3136568780873006,0.05254800511389863,0.23340031034877182,-0.018820902959125085,-0.420149877697961,-0.00017898300813100625,0.3685201082915148
+Cepheus-1-108Q,dsr,mixed_submit,Footprint + layout calibration (c.*),6,0.21538188883829568,0.20460915990111622,0.25486584572894494,-0.018820902959125085,-0.420149877697961,-0.00017898300813100625,0.3685201082915148
+Cepheus-1-108Q,dsr,circuit_window,Footprint + collection-window id (control),6,0.3136159449138035,0.06236674303262594,0.23318080251624376,,,,
+Cepheus-1-108Q,dsr,hurdle,"Footprint, two-stage (floor / above floor)",5,0.20752034256147764,0.037318752468663945,0.2759993915644822,,,,
+Cepheus-1-108Q,hellinger,circuit_only,Circuit footprint only (a.* + b.*),5,0.6553667367037023,0.10727259070541985,0.16134309014543957,-0.006684565435482126,-0.35921247714392035,-0.00015985040223304197,0.3399700956350419
+Cepheus-1-108Q,hellinger,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,0.6182658078571964,0.022565545939581388,0.17671053074966367,-0.006684565435482126,-0.35921247714392035,-0.00015985040223304197,0.3399700956350419
+Cepheus-1-108Q,hellinger,hardware_only,"Device calibration only (cal.*, one value per snapshot)",4,-0.09820028690713523,0.03483428966453496,0.3392752431784194,,,,
+Cepheus-1-108Q,hellinger,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",1,-0.09820028690713523,0.03483428966453496,0.3392752431784194,-0.006684565435482126,-0.35921247714392035,-0.00015985040223304197,0.3399700956350419
+Cepheus-1-108Q,hellinger,mixed_device,Footprint + device calibration (cal.*),9,0.5802042498369162,0.038637764041325455,0.1734450004464415,-0.006684565435482126,-0.35921247714392035,-0.00015985040223304197,0.3399700956350419
+Cepheus-1-108Q,hellinger,mixed_submit,Footprint + layout calibration (c.*),6,0.5533179336414481,0.08847546588956215,0.17255875642824844,-0.006684565435482126,-0.35921247714392035,-0.00015985040223304197,0.3399700956350419
+Cepheus-1-108Q,hellinger,circuit_window,Footprint + collection-window id (control),6,0.5616901400745519,0.05214532253275775,0.17470967987106245,,,,
+Cepheus-1-108Q,hellinger,hurdle,"Footprint, two-stage (floor / above floor)",5,0.5729867428560914,0.046517018912963226,0.1711427542072964,,,,
+Cepheus-1-108Q,tvd,circuit_only,Circuit footprint only (a.* + b.*),5,0.5289646611577582,0.06796339421238412,0.19360662556088495,-0.00675239686724205,-0.3377024890815567,-7.523559001091948e-05,0.33601596598182204
+Cepheus-1-108Q,tvd,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,0.52063475095271,0.044684532781275835,0.20203114447424142,-0.00675239686724205,-0.3377024890815567,-7.523559001091948e-05,0.33601596598182204
+Cepheus-1-108Q,tvd,hardware_only,"Device calibration only (cal.*, one value per snapshot)",4,-0.09513018862114857,0.027296390968829815,0.3338346008380373,,,,
+Cepheus-1-108Q,tvd,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",1,-0.09513018862114857,0.027296390968829815,0.3338346008380373,-0.00675239686724205,-0.3377024890815567,-7.523559001091948e-05,0.33601596598182204
+Cepheus-1-108Q,tvd,mixed_device,Footprint + device calibration (cal.*),9,0.5179985820929055,0.09082305468539209,0.18877439563296236,-0.00675239686724205,-0.3377024890815567,-7.523559001091948e-05,0.33601596598182204
+Cepheus-1-108Q,tvd,mixed_submit,Footprint + layout calibration (c.*),6,0.38342780752979994,0.1694849378424066,0.21111248860199006,-0.00675239686724205,-0.3377024890815567,-7.523559001091948e-05,0.33601596598182204
+Cepheus-1-108Q,tvd,circuit_window,Footprint + collection-window id (control),6,0.5089498702763439,0.10004343524726798,0.19164424954051587,,,,
+Cepheus-1-108Q,success,circuit_only,Circuit footprint only (a.* + b.*),5,0.5678365111219614,0.10856211553981117,0.19093995649057535,-0.008461696718102596,-0.33697774214134896,-0.00011883931370317346,0.32080083333333326
+Cepheus-1-108Q,success,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,0.4858322391970232,0.05546055384024947,0.20783372332632635,-0.008461696718102596,-0.33697774214134896,-0.00011883931370317346,0.32080083333333326
+Cepheus-1-108Q,success,hardware_only,"Device calibration only (cal.*, one value per snapshot)",4,-0.08750352039570686,0.012856899866380838,0.3247815734597985,,,,
+Cepheus-1-108Q,success,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",1,-0.08750352039570686,0.012856899866380838,0.3247815734597985,-0.008461696718102596,-0.33697774214134896,-0.00011883931370317346,0.32080083333333326
+Cepheus-1-108Q,success,mixed_device,Footprint + device calibration (cal.*),9,0.5199983543918116,0.02870771549774373,0.1952296964869383,-0.008461696718102596,-0.33697774214134896,-0.00011883931370317346,0.32080083333333326
+Cepheus-1-108Q,success,mixed_submit,Footprint + layout calibration (c.*),6,0.5570539991813699,0.10869279075295767,0.19247659557527674,-0.008461696718102596,-0.33697774214134896,-0.00011883931370317346,0.32080083333333326
+Cepheus-1-108Q,success,circuit_window,Footprint + collection-window id (control),6,0.5302528998876906,0.018290297734034247,0.19388147472764047,,,,
+Cepheus-1-108Q,success,hurdle,"Footprint, two-stage (floor / above floor)",5,0.524540613528509,0.03400505834168009,0.19506308726376478,,,,
+Cepheus-1-108Q,success_adj,circuit_only,Circuit footprint only (a.* + b.*),4,0.37904008283966956,0.14199219455903095,0.2211874860541553,-0.009537483609486808,-0.3532721986579317,-2.9490721249781217e-05,0.33469423644005764
+Cepheus-1-108Q,success_adj,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",1,0.39476901735174974,0.06439157705819755,0.22537870930957363,-0.009537483609486808,-0.3532721986579317,-2.9490721249781217e-05,0.33469423644005764
+Cepheus-1-108Q,success_adj,hardware_only,"Device calibration only (cal.*, one value per snapshot)",4,-0.08874292561846382,0.027055123091789916,0.3374175924483677,,,,
+Cepheus-1-108Q,success_adj,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",1,-0.08874292561846382,0.027055123091789916,0.3374175924483677,-0.009537483609486808,-0.3532721986579317,-2.9490721249781217e-05,0.33469423644005764
+Cepheus-1-108Q,success_adj,mixed_device,Footprint + device calibration (cal.*),8,0.35062157000015465,0.0620768143002789,0.2256460742227612,-0.009537483609486808,-0.3532721986579317,-2.9490721249781217e-05,0.33469423644005764
+Cepheus-1-108Q,success_adj,mixed_submit,Footprint + layout calibration (c.*),5,0.3634782063578467,0.0936056275595117,0.2304782604721893,-0.009537483609486808,-0.3532721986579317,-2.9490721249781217e-05,0.33469423644005764
+Cepheus-1-108Q,success_adj,circuit_window,Footprint + collection-window id (control),5,0.35150071928889703,0.03266730650363915,0.22357133341327315,,,,
+Cepheus-1-108Q,success_adj,hurdle,"Footprint, two-stage (floor / above floor)",4,0.34957469347177,0.05718487725954447,0.2284594455239446,,,,
 ibm_fez,dsr,circuit_only,Circuit footprint only (a.* + b.*),7,0.4030008704593806,0.012367543655134577,0.12115497774698843,0.28903765088808775,0.1455755412160106,0.4226251651775277,0.1426237091010526
 ibm_fez,dsr,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.3734532240917336,0.018657742303513178,0.13333568722183403,0.28153823695693225,0.13768280401066743,0.42667448992422496,0.14147536066602684
 ibm_fez,dsr,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.06898275513725143,0.004518577046586264,0.18774681667801488,-0.04377958088451894,-0.10338919886819008,0.0004343999517058979,0.233587287667265
@@ -127,44 +152,45 @@ provider_ibm,success_adj,mixed_submit,Footprint + layout calibration (c.*),13,0.
 provider_ibm,success_adj,circuit_window,Footprint + collection-window id (control),7,0.7923834993194637,0.005617135088956308,0.07217489955702604,,,,
 provider_ibm,success_adj,circuit_chip,Footprint + chip id (one model for all chips),8,0.7645681641087432,0.011789498517614452,0.07511291776611569,,,,
 provider_ibm,success_adj,hurdle,"Footprint, two-stage (floor / above floor)",6,0.7533676320668189,0.0037620593760287167,0.081128392534894,,,,
-pooled,dsr,circuit_only,Circuit footprint only (a.* + b.*),6,0.3598824243558374,0.028664013606794415,0.12014070991814198,,,,
-pooled,dsr,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.2869880811337733,0.01196977742547524,0.1361712346007705,,,,
-pooled,dsr,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.009580109531818723,0.0075594078194436065,0.19147494736705614,,,,
-pooled,dsr,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.43817629626479687,0.007875242497224214,0.12095159747964342,,,,
-pooled,dsr,mixed_device,Footprint + device calibration (cal.*),13,0.5007539635634438,0.02242437556158545,0.10689712339469926,,,,
-pooled,dsr,mixed_submit,Footprint + layout calibration (c.*),13,0.594796908655356,0.010065453607962852,0.09453592280258653,,,,
-pooled,dsr,circuit_window,Footprint + collection-window id (control),7,0.48965886734404956,0.018764949790896934,0.10752399647407745,,,,
-pooled,dsr,circuit_chip,Footprint + chip id (one model for all chips),10,0.44537314752560425,0.005340129479542125,0.11001659857529204,,,,
-pooled,hellinger,circuit_only,Circuit footprint only (a.* + b.*),7,0.7291084855773885,0.004918968718068898,0.07086149025544163,,,,
-pooled,hellinger,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.7067054419595564,0.008108975407482552,0.07604888290550466,,,,
-pooled,hellinger,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.05253714348594429,0.005506919677480987,0.17327777456776824,,,,
-pooled,hellinger,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.6656444255159505,0.005103297100991625,0.08632820132103124,,,,
-pooled,hellinger,mixed_device,Footprint + device calibration (cal.*),14,0.8152563576471415,0.005781783394740269,0.05712120442920449,,,,
-pooled,hellinger,mixed_submit,Footprint + layout calibration (c.*),14,0.8510511082720762,0.0013431839720054514,0.05150671497871376,,,,
-pooled,hellinger,circuit_window,Footprint + collection-window id (control),8,0.8152113547221526,0.0054240121622558726,0.05732590069292801,,,,
-pooled,hellinger,circuit_chip,Footprint + chip id (one model for all chips),11,0.7817707584355716,0.015383348980365957,0.06077100064785045,,,,
-pooled,tvd,circuit_only,Circuit footprint only (a.* + b.*),7,0.7287550609655039,0.003111066204156781,0.07066767482471371,,,,
-pooled,tvd,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.705665450904343,0.00451470293943805,0.07684258457386382,,,,
-pooled,tvd,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.05307674847529387,0.0042245926945163785,0.17395702881129482,,,,
-pooled,tvd,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.6715222765048307,0.006394123609123585,0.08537075223363734,,,,
-pooled,tvd,mixed_device,Footprint + device calibration (cal.*),14,0.816771359189096,0.0069545937824082036,0.056021397736379173,,,,
-pooled,tvd,mixed_submit,Footprint + layout calibration (c.*),14,0.8496016245982885,0.006509469448841988,0.05165504453211431,,,,
-pooled,tvd,circuit_window,Footprint + collection-window id (control),8,0.8134098261462502,0.004083228806038278,0.0573331005820642,,,,
-pooled,tvd,circuit_chip,Footprint + chip id (one model for all chips),11,0.7857938363628701,0.011408239814010806,0.05949253657303483,,,,
-pooled,success,circuit_only,Circuit footprint only (a.* + b.*),6,0.6504559307001482,0.02120872690421009,0.0762487241661229,,,,
-pooled,success,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.6565914867091571,0.008029981547151685,0.08217195164385503,,,,
-pooled,success,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.005595501240545013,0.005247733107923705,0.17588164984590113,,,,
-pooled,success,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.5665120392431091,0.00474504653499528,0.09891243969749379,,,,
-pooled,success,mixed_device,Footprint + device calibration (cal.*),13,0.744745516367669,0.004492816802286004,0.06540439149373083,,,,
-pooled,success,mixed_submit,Footprint + layout calibration (c.*),13,0.7816776042823189,0.008478873151129687,0.060572658311097795,,,,
-pooled,success,circuit_window,Footprint + collection-window id (control),7,0.7395171458994146,0.0030163406443567717,0.06697746820448484,,,,
-pooled,success,circuit_chip,Footprint + chip id (one model for all chips),10,0.7340680225762277,0.008617438025329766,0.06612484871876871,,,,
-pooled,success_adj,circuit_only,Circuit footprint only (a.* + b.*),6,0.6956191595254307,0.012877638840834945,0.08776761382113252,,,,
-pooled,success_adj,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.7024322344906245,0.0035967179525742406,0.09487154894841426,,,,
-pooled,success_adj,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.1897360185338394,0.00477942340588532,0.19919329175476463,,,,
-pooled,success_adj,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.6076327156221756,0.004753853863741703,0.11974338843110682,,,,
-pooled,success_adj,mixed_device,Footprint + device calibration (cal.*),13,0.7748377909362073,0.0018941598126893959,0.07671607855221255,,,,
-pooled,success_adj,mixed_submit,Footprint + layout calibration (c.*),13,0.7853686344968533,0.01225343335293223,0.0716488049356609,,,,
-pooled,success_adj,circuit_window,Footprint + collection-window id (control),7,0.7691808251864286,0.007044411803102788,0.07855683843113925,,,,
-pooled,success_adj,circuit_chip,Footprint + chip id (one model for all chips),10,0.755805849375605,0.007033010248445768,0.07750078716579324,,,,
-pooled,success_adj,hurdle,"Footprint, two-stage (floor / above floor)",6,0.7297217755759178,0.004648640549792592,0.08651264445565887,,,,
+pooled,dsr,circuit_only,Circuit footprint only (a.* + b.*),7,0.39712411346723026,0.01077124656874607,0.12307420562295401,,,,
+pooled,dsr,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.32739336925803564,0.008766347808566766,0.1379481132865706,,,,
+pooled,dsr,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.046547021508485255,0.0074883362079593285,0.19455131395050093,,,,
+pooled,dsr,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.4403197698408214,0.007977317883125763,0.12575717231313424,,,,
+pooled,dsr,mixed_device,Footprint + device calibration (cal.*),14,0.5238164111245261,0.014164707631616019,0.10772256388280747,,,,
+pooled,dsr,mixed_submit,Footprint + layout calibration (c.*),14,0.6073625585657572,0.0127806705441031,0.09757574995398666,,,,
+pooled,dsr,circuit_window,Footprint + collection-window id (control),8,0.5015061274059992,0.01589234141214151,0.11059773378153921,,,,
+pooled,dsr,circuit_chip,Footprint + chip id (one model for all chips),11,0.45852839503314485,0.008915253400408439,0.11059826007610253,,,,
+pooled,dsr,hurdle,"Footprint, two-stage (floor / above floor)",7,0.3962164960584425,0.011532313575725565,0.11970236113557146,,,,
+pooled,hellinger,circuit_only,Circuit footprint only (a.* + b.*),5,0.7199431294516708,0.010488624313265221,0.07387943884892212,,,,
+pooled,hellinger,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.7194594859374588,0.007459221868823388,0.07740690173669532,,,,
+pooled,hellinger,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.07738157735575413,0.005512086955296663,0.17613979632500476,,,,
+pooled,hellinger,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.6441648764441231,0.005015111066208977,0.09105517302818955,,,,
+pooled,hellinger,mixed_device,Footprint + device calibration (cal.*),12,0.8042081631246948,0.008274689275230358,0.0602859900301304,,,,
+pooled,hellinger,mixed_submit,Footprint + layout calibration (c.*),12,0.8410518783110015,0.007446013902483259,0.0550522577532613,,,,
+pooled,hellinger,circuit_window,Footprint + collection-window id (control),6,0.7999823007330017,0.005929919598782759,0.06122797496728467,,,,
+pooled,hellinger,circuit_chip,Footprint + chip id (one model for all chips),9,0.7829447303972548,0.010850923235903425,0.06249093064721225,,,,
+pooled,tvd,circuit_only,Circuit footprint only (a.* + b.*),6,0.7212591266002546,0.01745777236689638,0.07445062924050037,,,,
+pooled,tvd,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.7139791272776227,0.00381954771340392,0.07861665268410371,,,,
+pooled,tvd,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.07925411131593563,0.004384942393141907,0.17669368423408424,,,,
+pooled,tvd,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.6509896720839932,0.0018018468584437425,0.08981084912392495,,,,
+pooled,tvd,mixed_device,Footprint + device calibration (cal.*),13,0.7926864167850683,0.011521764919327234,0.06145929281533091,,,,
+pooled,tvd,mixed_submit,Footprint + layout calibration (c.*),13,0.8257143496664526,0.015635400867564115,0.05595157211200582,,,,
+pooled,tvd,circuit_window,Footprint + collection-window id (control),7,0.7849656967758024,0.01733933621736124,0.061923858005434235,,,,
+pooled,tvd,circuit_chip,Footprint + chip id (one model for all chips),10,0.7676921986715278,0.02471832099914007,0.06363764280481111,,,,
+pooled,success,circuit_only,Circuit footprint only (a.* + b.*),6,0.6420094824719084,0.025747487197770924,0.08103006639847087,,,,
+pooled,success,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.6623633966838347,0.0065013682843779825,0.08390987363395502,,,,
+pooled,success,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.03389844168447279,0.0043495653540672205,0.17846422897953299,,,,
+pooled,success,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.5532050232787769,0.0010242707905437046,0.10343007320562018,,,,
+pooled,success,mixed_device,Footprint + device calibration (cal.*),13,0.7335907599492743,0.005374602083024252,0.06889505847916712,,,,
+pooled,success,mixed_submit,Footprint + layout calibration (c.*),13,0.7703946059820012,0.018215727132893884,0.0637638312080112,,,,
+pooled,success,circuit_window,Footprint + collection-window id (control),7,0.7349064982868502,0.013361322160889649,0.06875682351272004,,,,
+pooled,success,circuit_chip,Footprint + chip id (one model for all chips),10,0.7233937961336604,0.0034949240767374267,0.0686765236735912,,,,
+pooled,success_adj,circuit_only,Circuit footprint only (a.* + b.*),7,0.6864754677249788,0.03725295388918003,0.09378652050006542,,,,
+pooled,success_adj,size_baseline,"Size baseline (2Q gates, depth, width, measurements)",4,0.7007521360947327,0.003946879522515758,0.09692183554009683,,,,
+pooled,success_adj,hardware_only,"Device calibration only (cal.*, one value per snapshot)",7,0.19617095252738506,0.005113795270267243,0.20146751300454188,,,,
+pooled,success_adj,layout_only,"Layout calibration only (c.*, qubits the circuit uses)",7,0.5991601413266027,0.005241077274554734,0.12299521501971777,,,,
+pooled,success_adj,mixed_device,Footprint + device calibration (cal.*),14,0.7564774233105993,0.0029822435185463173,0.08140610142818994,,,,
+pooled,success_adj,mixed_submit,Footprint + layout calibration (c.*),14,0.7884265347101813,0.005030189182808004,0.0744278444026868,,,,
+pooled,success_adj,circuit_window,Footprint + collection-window id (control),8,0.7562148873879533,0.002478633565732202,0.08189049218252546,,,,
+pooled,success_adj,circuit_chip,Footprint + chip id (one model for all chips),11,0.7530377236020597,0.012120204309886917,0.0820776171086889,,,,
+pooled,success_adj,hurdle,"Footprint, two-stage (floor / above floor)",7,0.7185355132221042,0.004650384344695619,0.08947547119680521,,,,

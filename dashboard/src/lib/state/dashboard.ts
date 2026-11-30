@@ -42,12 +42,12 @@ function choicesFromUrl(url: UrlState) {
       scope: url.backend || "",
     },
     estimation: {
-      scope: url.estScope || "pooled", target: url.estTarget || "",
+      scope: url.estScope || "pooled", target: url.estTarget || "success",
       split: url.estSplit === "cv" ? "cv" : "holdout", view: url.estView || "h1",
     },
     prospective: {
       target: url.valTarget || "success", chip: url.valChip || "",
-      regime: url.valRegime === "mixed_submit" ? "mixed_submit" : "circuit_only",
+      regime: url.valRegime || "circuit_only",
     },
     cost: {
       split: url.costSplit === "unseen_circuit" ? "unseen_circuit" : "new_run",

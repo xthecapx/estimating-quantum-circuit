@@ -124,6 +124,10 @@ export interface FootprintAblationRow {
 }
 
 export interface TargetReport {
+  developmentValidation?: Record<string, {
+    backend: string; period: string; jobs: number; configs: number; seenConfigs: number;
+    r2: number | null; mae: number; inputCoverage: number;
+  }[]>;
   foldCount?: number;
   key: string;
   column: string;
@@ -195,7 +199,7 @@ export interface EstimationSnapshot {
 export const SCOPE_LABELS: Record<string, string> = {
   "Cepheus-1-108Q": "Rigetti Cepheus-1-108Q",
   "Forte-1": "IonQ Forte-1",
-  provider_ibm: "IBM (both chips)",
+  provider_ibm: "IBM-only pool (Fez and Kingston)",
   ibm_fez: "IBM Fez (ibm_fez)",
   ibm_kingston: "IBM Kingston (ibm_kingston)",
   pooled: "All QPUs Pooled (Cross-chip)",
@@ -206,6 +210,7 @@ export const TARGET_LABELS: Record<string, string> = {
   hellinger: "Hellinger Fidelity (HF)",
   tvd: "Total Variation Distance (TVD)",
   success: "Success Rate",
+  success_adj: "Chance-Corrected Success",
 };
 
 export const VIEW_LABELS: Record<string, string> = {

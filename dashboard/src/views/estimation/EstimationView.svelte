@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { PooledTrainingRow } from "../../lib/data/types";
   import type { EstimationChoices } from "../../lib/state/dashboard";
   import { estimationData } from "../../lib/data/load";
   import FootprintEvidence from "./FootprintEvidence.svelte";
@@ -26,16 +27,20 @@
   let {
     explorer,
     footprintOnly = false,
+    pooledComparison,
     reports,
     choices,
     onchange,
   }: {
     explorer: Explorer;
     footprintOnly?: boolean;
+    pooledComparison: PooledTrainingRow[];
     reports: Record<string, string>;
     choices: EstimationChoices;
     onchange: (v: EstimationChoices) => void;
   } = $props();
+
+  const providerNames: Record<string, string> = { ibm: "IBM", ionq: "IonQ", rigetti: "Rigetti" };
 
   const availableScopes = $derived.by(() => {
     const keys = Object.keys(reports);
@@ -122,7 +127,7 @@
 <section class="surface estimation" aria-label={footprintOnly ? "Footprint selection experiment" : "Model training results"}>
   {#if !footprintOnly}<p class="training-banner" role="note">
     <strong>Training results.</strong> Cross-validation measures how well the models predict held-out circuit configurations.
-    For the earlier frozen IBM models, see <a href="#section=validation">Model validation</a>.
+    For scores on reserved hardware runs, see <a href="#section=validation">Model validation</a>.
   </p>{/if}
   <div class="settings controls">
     {#if availableScopes.length}
@@ -226,6 +231,25 @@
     </div>{/if}
 
     {#if viewMode === "h1"}
+      {#if split === "cv" && pooledComparison.length && (activeScope === "pooled" || activeScope === "provider_ibm")}
+        <article class="card">
+          <h3>How did the pooled training score change?</h3>
+          <p class="note">Each R² scores {report.label.toLowerCase()} on held-out circuit configurations from the providers in that row.</p>
+          <div class="scroll"><table aria-label="Pooled training comparison">
+            <thead><tr><th scope="col">Training pool</th><th scope="col">Providers</th><th scope="col">Training jobs</th><th scope="col">CV R²</th></tr></thead>
+            <tbody>
+              {#each pooledComparison as row}
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  <td>{row.providers.map(p => providerNames[p] ?? p).join(", ")}</td>
+                  <td>{row.jobs.toLocaleString("en-US")}</td>
+                  <td>{fmt(row.r2[targetKey], 4)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table></div>
+        </article>
+      {/if}
       <div class="two-col">
         <article class="card">
           <h3>Model leaderboard ({SPLIT_LABELS[split]})</h3>

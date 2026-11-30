@@ -23,7 +23,7 @@ export interface ScoreRow {
   scope: string;
   transfer: string;
   target: string;
-  regime: "circuit_only" | "mixed_submit";
+  regime: "circuit_only" | "mixed_submit" | "circuit_chip";
   model: string | null;
   group: Group | "all";
   jobs: number;
@@ -35,7 +35,8 @@ export interface ScoreRow {
   rmse: number | null;
   spearmanRho: number | null;
   h1Verdict: Verdict;
-  /** Unseen-circuit validation (repeated grouped K-fold on training data) of the same frozen model. */
+  /** Unseen-circuit validation (repeated grouped K-fold on training data) of the current model. */
+  inputCoverage?: number;
   trainingR2: number | null;
   trainingMae: number | null;
 }
@@ -71,6 +72,7 @@ export const TARGET_LABELS: Record<string, string> = {
   hellinger: "Hellinger fidelity",
   tvd: "Total variation distance",
   dsr: "Differential success rate (DSR)",
+  success_adj: "Chance-corrected success",
 };
 
 export const GROUP_LABELS: Record<Group, string> = {
@@ -80,21 +82,25 @@ export const GROUP_LABELS: Record<Group, string> = {
 };
 
 export const GROUP_HELP: Record<Group, string> = {
-  anchor: "Circuits already in the training data, run in a new calibration cycle. Isolates calibration drift.",
-  new: "Circuits never executed before, within the measured size range. The pre-registered H1 test.",
-  extrapolation: "Circuits with more two-qubit gates than any measured one. Tests scaling (H2).",
+  anchor: "Configurations present in this model’s training data, evaluated on reserved jobs.",
+  new: "Configurations absent from this model’s training data, within the logical-qubit range for that algorithm.",
+  extrapolation: "Unseen configurations with more logical qubits than this model trained on for the same algorithm.",
 };
 
 export const REGIME_LABELS: Record<string, string> = {
   circuit_only: "Circuit footprint only",
   mixed_submit: "Footprint + calibration",
+  circuit_chip: "Footprint + chip identity",
 };
 
 export const CHIP_LABELS: Record<string, string> = {
   ibm_fez: "IBM Fez",
   ibm_kingston: "IBM Kingston",
   ibm_marrakesh: "IBM Marrakesh",
-  pooled: "Pooled (Fez + Kingston)",
+  pooled: "Pooled (all training chips)",
+  provider_ibm: "IBM-only pool",
+  "Cepheus-1-108Q": "Rigetti Cepheus-1-108Q",
+  "Forte-1": "IonQ Forte-1",
 };
 
 export const VERDICT_LABELS: Record<Verdict, string> = {
@@ -156,7 +162,7 @@ export function fmt(value: number | null | undefined, digits = 2): string {
 
 /**
  * Dot-and-interval chart: one row per chip/model; prospective R² with its 95% CI (blue),
- * and the unseen-circuit validation R² of the same frozen model (orange diamond) for reference.
+ * and the unseen-circuit validation R² of the current model (orange diamond) for reference.
  * One x-axis (R²), threshold line at 0.80.
  */
 export function intervalChart(
@@ -180,7 +186,7 @@ export function intervalChart(
         if (!s) return "";
         return (
           `<b>${rows[p.dataIndex].label}</b><br/>` +
-          `New-run R² ${fmt(s.r2, 3)} [${fmt(s.r2CiLow)}, ${fmt(s.r2CiHigh)}] · MAE ${fmt(s.mae, 3)}<br/>` +
+          `Held-out R² ${fmt(s.r2, 3)} [${fmt(s.r2CiLow)}, ${fmt(s.r2CiHigh)}] · MAE ${fmt(s.mae, 3)}<br/>` +
           `Training-data validation R² ${fmt(s.trainingR2, 3)}<br/>` +
           `${s.configs} circuits / ${s.jobs} jobs · ${VERDICT_LABELS[s.h1Verdict]}`
         );
@@ -234,7 +240,7 @@ export function intervalChart(
       },
       {
         type: "scatter",
-        name: "New-run R²",
+        name: "Held-out R²",
         symbolSize: 11,
         itemStyle: { color: SERIES.prospective, borderColor: "#fff", borderWidth: 2 },
         data: rows.map((r) => r.score?.r2 ?? null),
@@ -251,7 +257,7 @@ export function intervalChart(
   };
 }
 
-/** Observed vs pre-registered prediction, one marker per configuration; shape and color by group. */
+/** Observed vs current prediction, one marker per configuration; shape and color by group. */
 export function parityChart(points: PointRow[], targetLabel: string): EChartsCoreOption {
   const groups: Group[] = ["anchor", "new", "extrapolation"];
   return {

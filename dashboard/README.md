@@ -105,7 +105,7 @@ Export reads local journals and their `artifacts/.../prepared.json` files; it do
 
 For collecting and recovering new QPU results, follow the [IBM Fez experiment plan](../docs/ibm_fez_dataset_plan.md) and the [campaign driver](../experiments/run_campaign.sh). Those operations have their own IBM credentials and usage requirements. They are separate from running the dashboard.
 
-### Refresh Model training and Footprint
+### Refresh model training, footprint and development validation
 
 After exporting the IBM tables and `braket-repetitions-v1/dataset.csv`, run these commands from the repository root with the project’s ML dependencies installed.
 
@@ -116,7 +116,7 @@ python3 dashboard/build.py
 npm run build --prefix dashboard
 ```
 
-The trainer reads IBM training campaigns and Braket rows marked `train`. It groups folds by circuit configuration across chips and keeps each chip’s collection windows separate. Training snapshots are in `dashboard/experiments/training/`. Fitted models and score tables are in `report/ml_estimation/multi_provider/`.
+The trainer reads IBM training campaigns and Braket rows marked `train`. It groups folds by circuit configuration across chips and keeps each chip’s collection windows separate. After fitting, it scores the saved predictors on reserved jobs for Model validation. Each row identifies the test chip and window and counts configurations previously seen by that model. The validation table and plots use these latest fitted models. Known configurations are identified from each model’s training scope. Larger configurations exceed that scope’s logical-qubit range for the same algorithm. Training snapshots are in `dashboard/experiments/training/`. Fitted models and score tables are in `report/ml_estimation/multi_provider/`.
 
 ## Verification during development
 

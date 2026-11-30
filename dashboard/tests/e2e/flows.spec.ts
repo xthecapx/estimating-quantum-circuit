@@ -355,7 +355,7 @@ test("footprint tab traces metric selection, subset scores and model results @na
   const errors = await openApp(page, "#section=range");
   await selectSection(page, "Footprint", true);
   const panel = page.getByRole("region", { name: "Footprint selection experiment" });
-  await panel.getByLabel("Chip / Scope").selectOption({ label: "IBM (both chips)" });
+  await panel.getByLabel("Chip / Scope").selectOption({ label: "IBM-only pool (Fez and Kingston)" });
   await panel.getByLabel("Target quality metric").selectOption({ label: "Success Rate" });
   const selected = panel.getByRole("region", { name: "Selected footprint" });
   await expect(selected.getByRole("button")).toHaveCount(10);
@@ -546,6 +546,20 @@ test("Run details shows all tested settings and preserves the overview question 
   await expect(page.getByLabel("Minimum success rate")).toHaveValue("73");
 });
 
+test("pooled training compares the same metric across rounds @narrow", async ({ page }) => {
+  await openApp(page, "#section=estimation");
+  const table = page.getByRole("table", { name: "Pooled training comparison" });
+  const row = (name: string) => table.getByRole("row").filter({ has: page.getByRole("rowheader", { name }) });
+  await expect(row("Previous pooled training")).toContainText("0.7032");
+  await expect(row("IBM-only rerun")).toContainText("0.7032");
+  await expect(row("Expanded pool")).toContainText("0.6505");
+  await page.getByLabel("Target quality metric").selectOption({ label: "Hellinger Fidelity (HF) · R² 0.73" });
+  await page.getByLabel("Chip / Scope").selectOption({ label: "IBM-only pool (Fez and Kingston)" });
+  await expect(page.getByLabel("Target quality metric").locator("option:checked")).toContainText("Hellinger");
+  await expect(row("Previous pooled training")).toContainText("0.7548");
+  await expect(row("Expanded pool")).toContainText("0.7291");
+});
+
 test("Model training shows Rigetti results and IonQ training coverage @narrow", async ({ page }) => {
   const errors = await openApp(page, "#section=estimation");
   const scope = page.getByLabel("Chip / Scope");
@@ -557,6 +571,20 @@ test("Model training shows Rigetti results and IonQ training coverage @narrow", 
   await scope.selectOption({ label: "All QPUs Pooled (Cross-chip)" });
   await page.getByLabel("Thesis view").selectOption({ label: "H3 · Hardware Boundary & Cross-Chip Transfer" });
   await expect(page.getByRole("table", { name: "Leave-one-provider-out scores" })).toContainText("rigetti");
+  expect(errors).toEqual([]);
+});
+
+test("validation table uses current models for all providers even from old links @narrow", async ({ page }) => {
+  const errors = await openApp(page, "#section=validation&vv=history&vt=success");
+  const table = page.getByRole("table", { name: "Known, new and larger circuits" });
+  await expect(table.getByRole("row", { name: /Rigetti Cepheus-1-108Q.*pooled model/ })).toContainText("12 jobs");
+  await expect(table.getByRole("row", { name: /IonQ Forte-1.*pooled model/ })).toContainText("3 jobs");
+  await expect(table.getByRole("row", { name: /IBM Fez trained on this chip/ })).toContainText("0.69");
+  await expect(page.getByLabel("Evaluation", { exact: true })).toHaveCount(0);
+  await page.getByLabel("Chip", { exact: true }).selectOption({ label: "IonQ Forte-1" });
+  await expect(page.getByRole("img", { name: "Current prediction against observed value per circuit" }).locator("svg")).toBeVisible();
+  await page.reload();
+  await expect(table.getByRole("row", { name: /Rigetti Cepheus-1-108Q.*pooled model/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -576,7 +604,7 @@ test("report tabs share the pooled export and load other reports on demand", asy
   await page.getByRole("tab", { name: "Execution cost" }).click();
   await expect(page.getByRole("heading", { name: "What will a job cost before it runs?" })).toBeVisible();
   await page.getByRole("tab", { name: "Model validation" }).click();
-  await expect(page.getByRole("heading", { name: "How well do frozen QAQS models predict new QPU runs?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How well do the latest models predict held-out runs?" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -779,7 +807,7 @@ test("findings is the landing page and explains the result in plain terms @narro
   await expect(panel.getByText("Waiting for data")).toBeVisible();
   await panel.getByLabel("Quality measure").selectOption({ label: "Hellinger fidelity" });
   await expect(panel.getByText(/Hellinger fidelity: how close/)).toBeVisible();
-  await panel.getByRole("button", { name: "Pre-registered test" }).click();
+  await panel.getByRole("button", { name: "Model validation" }).click();
   const navigation = await openNavigation(page);
   await expect(navigation.getByRole("tab", { name: "Model validation", exact: true })).toHaveAttribute("aria-selected", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);

@@ -410,7 +410,7 @@
       <p class="links">
         Details:
         <button type="button" onclick={() => onnavigate("validation")}
-          >Pre-registered test</button
+          >Model validation</button
         >
         <button type="button" onclick={() => onnavigate("footprint")}
           >Footprint metrics</button

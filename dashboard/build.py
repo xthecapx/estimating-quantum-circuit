@@ -275,11 +275,35 @@ def _collect_validated_reports(project_subdir, output_prefix, tables, output, di
             for name, expected in snapshot.get("inputs", {}).items()
         ):
             continue
-        snapshot_digest = hashlib.sha256(path.read_bytes()).hexdigest() if output_prefix == "training" else source_digest
+        snapshot_digest = hashlib.sha256(path.read_bytes()).hexdigest() if output_prefix in ("training", "validation") else source_digest
         filename = f"{output_prefix}-{path.stem}-{snapshot_digest[:12]}.json"
         write_json(output / filename, snapshot)
         reports[snapshot["backend"]] = filename
     return reports
+
+
+def pooled_training_comparison(output, archived, current):
+    """Summarize the validated snapshots so comparing pools needs no extra downloads."""
+    if "provider_ibm" not in current or "pooled" not in current:
+        return []
+    rows = []
+    for label, filename in (
+        ("Previous pooled training", archived.get("pooled")),
+        ("IBM-only rerun", current["provider_ibm"]),
+        ("Expanded pool", current["pooled"]),
+    ):
+        if filename:
+            snapshot = json.loads((output / filename).read_text(encoding="utf-8"))
+            rows.append({
+                "label": label,
+                "providers": snapshot["providersIncluded"],
+                "jobs": snapshot["trainJobs"],
+                "r2": {
+                    key: target["leaderboard"][0]["cv"]["r2"]
+                    for key, target in snapshot["targets"].items() if target["leaderboard"]
+                },
+            })
+    return rows
 
 
 def build(tables, output):
@@ -293,7 +317,7 @@ def build(tables, output):
     decay_reports = {}
     estimation_reports = {}
     training_reports = {}
-    prospective_reports = {}
+    validation_reports = {}
     cost_reports = {}
     comparison_reports = {}
     manifest = Path(tables) / "dataset_manifest.json"
@@ -308,8 +332,8 @@ def build(tables, output):
         training_reports = _collect_validated_reports(
             "experiments/training", "training", tables, output, digest
         )
-        prospective_reports = _collect_validated_reports(
-            "experiments/prospective", "prospective", tables, output, digest
+        validation_reports = _collect_validated_reports(
+            "experiments/validation", "validation", tables, output, digest
         )
         cost_reports = _collect_validated_reports(
             "experiments/cost", "cost", tables, output, digest
@@ -325,8 +349,9 @@ def build(tables, output):
             "refs": data["refs"],
             "decayReports": decay_reports,
             "estimationReports": training_reports or estimation_reports,
+            "pooledTrainingComparison": pooled_training_comparison(output, estimation_reports, training_reports),
             "findingsEstimationReports": estimation_reports,
-            "prospectiveReports": prospective_reports,
+            "prospectiveReports": validation_reports,
             "costReports": cost_reports,
             "comparisonReports": comparison_reports,
         },

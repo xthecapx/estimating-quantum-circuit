@@ -16,6 +16,7 @@ from typing import Any, Sequence
 
 import pandas as pd
 
+from experiments.development_validation import score_development_holdouts, write_development_validation
 from experiments.ml_dataset import ALL_TARGETS, BRAKET_TRAINING_TABLE, CAMPAIGN_ROLES, DatasetBundle, load_ml_dataset
 from experiments.qaqs_kfold import analyze_scope_kfold, assign_config_folds, provider_transfer
 from experiments.qaqs_models import (  # noqa: F401  (re-exported for callers of this module)
@@ -115,6 +116,9 @@ def run_pipeline(
             if target_key in payload["targets"]:
                 payload["targets"][target_key]["h3"]["transferMatrix"] = _clean_json(matrix)
                 payload["targets"][target_key]["h3"]["providerTransfer"] = _clean_json(providers)
+
+    validation = score_development_holdouts(tables, bundle, snapshots, report_out)
+    write_development_validation(validation, dashboard_out.parent / "validation")
 
     dashboard_out.mkdir(parents=True, exist_ok=True)
     for stale in dashboard_out.glob("*.json"):

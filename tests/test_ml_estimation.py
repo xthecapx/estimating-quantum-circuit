@@ -158,6 +158,38 @@ def test_combined_training_respects_braket_split_and_provenance(tmp_path: Path) 
     assert combined.inputs == {**base.inputs, str(part): hashlib.sha256((tables / part).read_bytes()).hexdigest()}
 
 
+def test_development_validation_uses_reserved_jobs_and_the_saved_model(tmp_path: Path) -> None:
+    from sklearn.dummy import DummyRegressor
+    from experiments.development_validation import score_development_holdouts
+
+    tables = _synthetic_multichip_tables(tmp_path)
+    braket = tables / "braket-repetitions-v1/dataset.csv"
+    braket.parent.mkdir()
+    jobs = load_ml_dataset(tables).frame.iloc[:3].copy()
+    jobs["meta.backend_name"] = "Forte-1"
+    jobs["meta.job_id"] = ["train", "test", "pilot"]
+    jobs["meta.split"] = ["train", "test", "pilot"]
+    jobs["f.fidelity.success_rate"] = [1, 0.75, 0]
+    jobs.to_csv(braket, index=False)
+    bundle = load_ml_dataset(tables, include_braket_training=True)
+    features = ["a.num_qubits"]
+    info = {"path": "model.joblib", "features": features, "model": "Dummy"}
+    target = {"savedModels": {"circuit_only": info}}
+    snapshots = {"pooled": {
+        "inputs": bundle.inputs, "backendsIncluded": list(bundle.frame["meta.backend_name"].unique()),
+        "targets": {"success": target},
+    }}
+    for constant in (0.25, 0.5):
+        pipeline = DummyRegressor(strategy="constant", constant=constant)
+        pipeline.fit(bundle.frame[features], bundle.frame["f.fidelity.success_rate"])
+        joblib.dump({"pipeline": pipeline, "scope": "pooled", "target": "success",
+                     "regime": "circuit_only", "features": features}, tmp_path / info["path"])
+        score_development_holdouts(tables, bundle, snapshots, tmp_path)
+        row, = target["developmentValidation"]["circuit_only"]
+        assert (row["backend"], row["jobs"], row["configs"]) == ("Forte-1", 1, 1)
+        assert row["mae"] == 0.75 - constant and row["r2"] is None
+
+
 def test_multichip_loader_vif_and_end_to_end_pipeline(tmp_path: Path) -> None:
     """The whole pipeline runs on three providers with no chip or provider named in code."""
     tables = _synthetic_multichip_tables(tmp_path)
@@ -562,6 +594,25 @@ def test_config_folds_are_shared_across_chips_and_cover_every_config(tmp_path: P
         per_algo = table[col].groupby(algo.reindex(table.index).to_numpy()).nunique()
         assert (per_algo >= 2).all()
     assert not table["r0"].equals(table["r1"])  # repeats reshuffle
+
+
+def test_config_folds_ignore_fragmented_extra_features(tmp_path: Path) -> None:
+    import warnings
+
+    from experiments.qaqs_kfold import assign_config_folds
+
+    frame = load_ml_dataset(_synthetic_multichip_tables(tmp_path)).frame
+    expected = assign_config_folds(frame)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", pd.errors.PerformanceWarning)
+        for i in range(120):
+            frame[f"unused_{i}"] = float(i)
+    before = frame.copy()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", pd.errors.PerformanceWarning)
+        actual = assign_config_folds(frame)
+    pd.testing.assert_frame_equal(actual, expected)
+    pd.testing.assert_frame_equal(frame, before)
 
 
 def test_kfold_procedure_scores_unseen_configs_only(tmp_path: Path) -> None:

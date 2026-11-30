@@ -32,14 +32,17 @@
     onchange: (v: ProspectiveChoices) => void;
   } = $props();
 
-  const resource = $derived(validationData.watch(reports["validation-v1"]));
+  const resource = $derived(validationData.watch(reports["current"]));
   const data = $derived($resource.data);
 
-  const targets = ["success", "hellinger", "tvd", "dsr"] as const;
+  const targets = ["success", "hellinger", "tvd", "dsr", "success_adj"] as const;
   const groups: Group[] = ["new", "anchor", "extrapolation"];
 
   const target = $derived(targets.includes(choices.target as never) ? choices.target : "success");
-  const regime = $derived(choices.regime === "mixed_submit" ? "mixed_submit" : "circuit_only");
+  const availableRegimes = $derived(
+    [...new Set(data?.scores.filter(s => s.target === target).map(s => s.regime) ?? [])],
+  );
+  const regime = $derived(availableRegimes.includes(choices.regime as ScoreRow["regime"]) ? choices.regime as ScoreRow["regime"] : "circuit_only");
   const chips = $derived(
     [...(data?.chips ?? [])].sort((a, b) => (a.qpu === b.qpu ? a.backend.localeCompare(b.backend) : a.qpu === "seen" ? -1 : 1)),
   );
@@ -49,24 +52,24 @@
   function rowsFor(group: ScoreRow["group"]) {
     if (!data) return [];
     return chips.flatMap((c) =>
-      modelsFor(c, data!.scores).map((scope) => ({
+      modelsFor(c, data!.scores.filter(s => s.target === target && s.regime === regime)).map((scope) => ({
         chip: c,
         scope,
-        label: `${(CHIP_LABELS[c.backend] ?? c.backend).replace("IBM ", "")}\n${scope === c.backend ? "own model" : scope === "pooled" ? "pooled model" : `${(CHIP_LABELS[scope] ?? scope).replace("IBM ", "")} model`}`,
+        label: `${(CHIP_LABELS[c.backend] ?? c.backend).replace("IBM ", "")}\n${scope === c.backend ? "own model" : scope === "pooled" ? "pooled model" : scope === "provider_ibm" ? "IBM-only pool" : `${(CHIP_LABELS[scope] ?? scope).replace("IBM ", "")} model`}`,
         score: findScore(data!.scores, { backend: c.backend, scope, target, regime, group }),
       })),
     );
   }
-  const newRows = $derived(rowsFor("new"));
+  const newRows = $derived(rowsFor("all"));
 
   /** One headline number per chip: its default model on new circuits. */
   function headline(c: ChipRun) {
     if (!data) return undefined;
-    const scope = modelsFor(c, data.scores)[0];
-    return { scope, score: findScore(data.scores, { backend: c.backend, scope, target, regime, group: "new" }) };
+    const scope = modelsFor(c, data.scores.filter(s => s.target === target && s.regime === regime))[0];
+    return { scope, score: findScore(data.scores, { backend: c.backend, scope, target, regime, group: "all" }) };
   }
 
-  const chipModels = $derived(chip && data ? modelsFor(chip, data.scores) : []);
+  const chipModels = $derived(chip && data ? modelsFor(chip, data.scores.filter(s => s.target === target && s.regime === regime)) : []);
   const scatterScope = $derived(chipModels[0]);
   const scatterPoints = $derived(
     data && chip
@@ -82,21 +85,20 @@
   const day = (iso?: string) => (iso ? iso.slice(0, 10) : "");
 </script>
 
-<section class="surface prospective" aria-label="Prospective validation">
+<section class="surface prospective" aria-label="Model validation">
   {#if $resource.error}
     <p role="alert">The validation results could not be loaded. Reload to try again.</p>
-  {:else if !reports["validation-v1"]}
-    <p class="note">No prospective validation snapshot matches the current export. Run <code>python dashboard/export_prospective.py</code>, then rebuild.</p>
+  {:else if !reports["current"]}
+    <p class="note">Validation scores will appear after training the models on the current export.</p>
   {:else if !data}
     <p role="status">Loading validation results…</p>
   {:else}
     <div class="lead">
-      <p class="eyebrow">Prospective validation · the real test</p>
-      <h2>How well do frozen QAQS models predict new QPU runs?</h2>
+      <p class="eyebrow">Current model evaluation</p>
+      <h2>How well do the latest models predict held-out runs?</h2>
       <p class="intro-text">
-        Models were frozen, then their predictions for {data.chips[0]?.configs ?? 42} circuits were committed
-        <strong>before</strong> the jobs ran on three IBM chips. Every number here compares those committed predictions with
-        what the hardware actually returned. Training-data validation appears only as a reference.
+        The latest fitted models are evaluated on reserved runs from IBM, Rigetti and IonQ.
+        Scores refresh with each training round. Each table row identifies the chip and the model used.
       </p>
     </div>
 
@@ -111,7 +113,7 @@
       <Select
         label="Model inputs"
         value={regime}
-        options={["circuit_only", "mixed_submit"]}
+        options={availableRegimes}
         format={(r) => REGIME_LABELS[r] ?? r}
         onchange={(r) => change({ regime: r })}
       />
@@ -123,12 +125,13 @@
         <article class="tile" role="listitem">
           <p class="tile-chip">
             {CHIP_LABELS[c.backend] ?? c.backend}
-            <span class="qpu" class:unseen={c.qpu === "unseen"}>{c.qpu === "unseen" ? "unseen QPU" : "seen QPU"}</span>
+            <span class="qpu" class:unseen={h?.score?.qpu === "unseen"}>{h?.score?.qpu === "unseen" ? "unseen QPU" : "seen QPU"}</span>
           </p>
           <p class="tile-value">R² {fmt(h?.score?.r2)}</p>
+          <p class="tile-ci">{h?.score?.configs ?? 0} circuits · {h?.score?.jobs ?? 0} jobs</p>
           <p class="tile-ci">95% CI [{fmt(h?.score?.r2CiLow)}, {fmt(h?.score?.r2CiHigh)}] · MAE {fmt(h?.score?.mae, 3)}</p>
           <p class="tile-meta">
-            New circuits · {transferLabel(c, h?.scope ?? "")}<br />
+            Held-out runs · {transferLabel(c, h?.scope ?? "")}<br />
             <span class="verdict {verdictClass(h?.score?.h1Verdict)}">
               {h?.score ? VERDICT_LABELS[h.score.h1Verdict] : "—"}
             </span>
@@ -139,20 +142,19 @@
     </div>
 
     <article class="card">
-      <h3>New circuits on every chip and model</h3>
+      <h3>Held-out runs on every chip and model</h3>
       <p class="note">
-        Blue dot: R² on the new run, with its 95% interval (resampled by circuit). Orange diamond: the same frozen
-        model's score on training-data validation (unseen circuits, training windows). Passing H1 needs the whole
-        interval right of {H1_THRESHOLD.toFixed(2)}.
+        Blue dots show held-out R² with 95% intervals. Orange diamonds show training cross-validation.
+        Both scores come from the current model selection and fitting workflow.
       </p>
       <EChart
         option={intervalChart(newRows)}
         replace
-        label="R² with 95% intervals for new circuits, per chip and model"
+        label="R² with 95% intervals for held-out runs, per chip and model"
         style={`height:${Math.max(240, 60 + newRows.length * 44)}px;width:100%`}
       />
       <div class="legend" aria-hidden="true">
-        <span><i class="dot blue"></i>New-run R² and 95% CI</span>
+        <span><i class="dot blue"></i>Held-out R² and 95% CI</span>
         <span><i class="diamond"></i>Training-data validation (reference)</span>
         <span><i class="rule"></i>H1 threshold</span>
       </div>
@@ -160,19 +162,19 @@
 
     <article class="card">
       <h3>Known, new and larger circuits</h3>
-      <p class="note">R² on the new run by circuit group. Rows marked unseen QPU are zero-shot: no training data from that chip.</p>
+      <p class="note">Circuit groups are determined separately for each model using its training configurations. Empty cells mean that group has no reserved measurements.</p>
       <div class="table-scroll">
-        <table>
+        <table aria-label="Known, new and larger circuits">
           <thead>
             <tr>
               <th scope="col">Chip · model</th>
               {#each groups as g}<th scope="col" title={GROUP_HELP[g]}>{GROUP_LABELS[g]}</th>{/each}
-              <th scope="col">Training-data validation</th>
+              <th scope="col">All held-out runs</th><th scope="col">Training-data validation</th>
             </tr>
           </thead>
           <tbody>
             {#each chips as c (c.backend)}
-              {#each modelsFor(c, data.scores) as scope (scope)}
+              {#each modelsFor(c, data.scores.filter(s => s.target === target && s.regime === regime)) as scope (scope)}
                 {@const ref = findScore(data.scores, { backend: c.backend, scope, target, regime, group: "all" })}
                 <tr class:unseen-row={c.qpu === "unseen"}>
                   <th scope="row">
@@ -183,12 +185,18 @@
                     {@const s = findScore(data.scores, { backend: c.backend, scope, target, regime, group: g })}
                     <td data-label={GROUP_LABELS[g]}>
                       <span class="num">{fmt(s?.r2)}</span>
+                      <span class="sub">{s?.configs ?? 0} circuits · {s?.jobs ?? 0} jobs</span>
                       <span class="sub">[{fmt(s?.r2CiLow)}, {fmt(s?.r2CiHigh)}] · MAE {fmt(s?.mae, 3)}</span>
                       {#if g === "new" && s && regime === "circuit_only"}
                         <span class="verdict {verdictClass(s.h1Verdict)}">{VERDICT_LABELS[s.h1Verdict]}</span>
                       {/if}
                     </td>
                   {/each}
+                  <td data-label="All held-out runs">
+                    <span class="num">{fmt(ref?.r2)}</span>
+                    <span class="sub">MAE {fmt(ref?.mae, 3)} · {ref?.configs ?? 0} circuits · {ref?.jobs ?? 0} jobs</span>
+                    <span class="sub">{Math.round((ref?.inputCoverage ?? 0) * 100)}% measured model inputs</span>
+                  </td>
                   <td class="ref" data-label="Training-data validation"><span class="num">{fmt(ref?.trainingR2)}</span><span class="sub">MAE {fmt(ref?.trainingMae, 3)}</span></td>
                 </tr>
               {/each}
@@ -222,7 +230,7 @@
         <EChart
           option={parityChart(scatterPoints, TARGET_LABELS[target] ?? target)}
           replace
-          label="Pre-registered prediction against observed value per circuit"
+          label="Current prediction against observed value per circuit"
           style="height:380px;width:100%"
         />
         <div class="legend" aria-hidden="true">
@@ -239,13 +247,13 @@
         {#each chips as c (c.backend)}
           <li>
             <strong>{CHIP_LABELS[c.backend] ?? c.backend}</strong> ({c.qpu === "unseen" ? "no training data" : "training chip"}):
-            {c.configs} circuits, {c.jobs} jobs, executed {day(c.executedFrom)}. Predictions pre-registered
-            {day(c.createdAt)} at commit <code>{(c.gitCommit ?? "").slice(0, 8)}</code>.
+            {c.configs} circuits, {c.jobs} reserved jobs, executed {day(c.executedFrom)}.
+            Collections {c.campaignId}.
           </li>
         {/each}
-        <li>Models trained on {data.chips[0]?.trainingChips.map((b) => CHIP_LABELS[b] ?? b).join(" and ")} only; validation data never entered training.</li>
-        <li>All three chips are IBM Heron (156 qubits): Marrakesh tests an unseen <em>chip</em>, not an unseen provider.</li>
-        <li>Intervals: 95% cluster bootstrap, resampling whole circuits. Verdicts use the pre-registered rule only for circuit-footprint models on new circuits.</li>
+        <li>Each score uses jobs excluded from fitting. Known configurations may have appeared on another training chip.</li>
+        <li>Measured model inputs reports feature availability before imputation. Missing compiled-circuit features can affect transfer predictions.</li>
+        <li>Intervals resample whole configurations. Scores based on very few configurations can vary widely.</li>
       </ul>
     </details>
   {/if}
