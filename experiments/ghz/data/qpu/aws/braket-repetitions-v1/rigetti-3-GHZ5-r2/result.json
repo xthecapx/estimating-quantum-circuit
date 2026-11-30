@@ -1,0 +1,82 @@
+{
+  "counts": {
+    "10000": 36,
+    "00000": 376,
+    "11111": 320,
+    "11011": 8,
+    "11110": 21,
+    "10001": 6,
+    "11100": 17,
+    "00111": 44,
+    "00001": 39,
+    "11000": 30,
+    "01111": 39,
+    "00100": 10,
+    "11001": 4,
+    "11101": 9,
+    "01101": 1,
+    "10111": 9,
+    "00010": 13,
+    "10011": 3,
+    "00011": 20,
+    "01000": 9,
+    "01110": 3,
+    "00101": 2,
+    "01001": 1,
+    "11010": 1,
+    "10100": 1,
+    "00110": 2
+  },
+  "shots": 1024,
+  "success_rate": 0.6796875,
+  "success_interval_95_wilson": [
+    0.6504829681147684,
+    0.7075489023083503
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 26,
+      "success_rate": 0.679688,
+      "dsr": 0.77551,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.678586,
+      "tvd": 0.320312,
+      "tvd_fidelity": 0.679688,
+      "chance_baseline": 0.0625,
+      "chance_corrected_success": 0.658333,
+      "coarse_tvd": 0.320312,
+      "coarse_tvd_similarity": 0.679688,
+      "coarse_hellinger_distance": 0.419806,
+      "coarse_hellinger_fidelity": 0.678586
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.3203125,
+      "tvd_interval": [
+        0.17086880450091374,
+        0.5987884785820958
+      ],
+      "success_rate": null,
+      "success_interval": null,
+      "model_status": "not_applicable",
+      "rank_status": "unresolved",
+      "normalized_entropy": 0.5661251173406476,
+      "gap_standard_error": 0.025706744185617046,
+      "rank_pvalue": 0.03701428679653128,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "conservative_tvd_bounds_from_simultaneous_bonferroni_binomial_intervals",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/29be08a3-964f-4ac8-8f04-9bf9144e7913",
+  "recovered_at": "2026-11-30T20:44:05.442435+00:00",
+  "raw_result_sha256": "2a269e459e535e44e7a14723072ef61de925191997aef79a20200bb1a09e34a3"
+}

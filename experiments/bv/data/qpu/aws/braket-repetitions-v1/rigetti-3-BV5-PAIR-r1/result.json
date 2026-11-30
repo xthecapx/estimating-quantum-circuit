@@ -1,0 +1,77 @@
+{
+  "counts": {
+    "00011": 768,
+    "01011": 41,
+    "00010": 37,
+    "01111": 4,
+    "00001": 73,
+    "10011": 15,
+    "11011": 1,
+    "00111": 27,
+    "00000": 42,
+    "11010": 1,
+    "01010": 5,
+    "01001": 3,
+    "10111": 1,
+    "00110": 2,
+    "11111": 1,
+    "10010": 1,
+    "01000": 1,
+    "00101": 1
+  },
+  "shots": 1024,
+  "success_rate": 0.75,
+  "success_interval_95_wilson": [
+    0.7225772313454248,
+    0.7755540666345664
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 18,
+      "success_rate": 0.75,
+      "dsr": 0.826397,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.75,
+      "tvd": 0.25,
+      "tvd_fidelity": 0.75,
+      "chance_baseline": 0.03125,
+      "chance_corrected_success": 0.741935,
+      "coarse_tvd": 0.25,
+      "coarse_tvd_similarity": 0.75,
+      "coarse_hellinger_distance": 0.366025,
+      "coarse_hellinger_fidelity": 0.75
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.25,
+      "tvd_interval": [
+        0.21589371656742462,
+        0.2864681531466087
+      ],
+      "success_rate": 0.75,
+      "success_interval": [
+        0.7135318468533913,
+        0.7841062834325754
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "verified",
+      "normalized_entropy": 0.30754980834071255,
+      "gap_standard_error": 0.01876667294684955,
+      "rank_pvalue": 4.364779482370012e-147,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/c0926492-6f89-429c-a9cb-c03e5665d71a",
+  "recovered_at": "2026-11-30T20:44:10.325888+00:00",
+  "raw_result_sha256": "b088d2170684ee2962ee6f686e7b5156105738fa89eea7955cc471490fec40f6"
+}

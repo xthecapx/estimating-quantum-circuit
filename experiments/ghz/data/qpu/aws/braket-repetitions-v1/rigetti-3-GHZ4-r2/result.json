@@ -1,0 +1,72 @@
+{
+  "counts": {
+    "1111": 356,
+    "0000": 421,
+    "0001": 29,
+    "1100": 21,
+    "1110": 19,
+    "0111": 79,
+    "0110": 16,
+    "0100": 16,
+    "0101": 3,
+    "0011": 14,
+    "1000": 31,
+    "0010": 4,
+    "1101": 6,
+    "1011": 3,
+    "1001": 5,
+    "1010": 1
+  },
+  "shots": 1024,
+  "success_rate": 0.7587890625,
+  "success_interval_95_wilson": [
+    0.7316496281615441,
+    0.7839940982630562
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 16,
+      "success_rate": 0.758789,
+      "dsr": 0.662032,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.757459,
+      "tvd": 0.241211,
+      "tvd_fidelity": 0.758789,
+      "chance_baseline": 0.125,
+      "chance_corrected_success": 0.72433,
+      "coarse_tvd": 0.241211,
+      "coarse_tvd_similarity": 0.758789,
+      "coarse_hellinger_distance": 0.360109,
+      "coarse_hellinger_fidelity": 0.757459
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.2412109375,
+      "tvd_interval": [
+        0.12467885224362922,
+        0.4118107637406437
+      ],
+      "success_rate": null,
+      "success_interval": null,
+      "model_status": "not_applicable",
+      "rank_status": "unresolved",
+      "normalized_entropy": 0.5764539704230095,
+      "gap_standard_error": 0.027149035083588253,
+      "rank_pvalue": 0.021616409235821827,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "conservative_tvd_bounds_from_simultaneous_bonferroni_binomial_intervals",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/883c7fa0-14a2-4e48-b14b-f9dfe52bb74d",
+  "recovered_at": "2026-11-30T20:43:12.192642+00:00",
+  "raw_result_sha256": "1d1f0f2cf1ff1732c3558fe084fb842423d03ae66c07454177f9b8963285fb43"
+}
