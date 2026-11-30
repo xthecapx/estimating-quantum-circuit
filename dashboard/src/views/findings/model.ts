@@ -1,11 +1,13 @@
 /**
- * Findings: the summary page. Everything is read from two snapshots that the Python
- * pipeline writes (estimation scopes + the model comparison on the validation run);
- * nothing is computed here beyond picking rows.
+ * Findings: the summary page. Everything is read from validated snapshots written by
+ * the Python pipeline (multi-provider training scopes, current held-out validation,
+ * paired IBM model comparison, and decay snapshots); nothing is estimated here beyond
+ * selecting rows for display.
  */
 import { palette, type EChartsCoreOption } from "../../lib/charts/echarts";
 import { algorithmName } from "../../lib/domain/catalog";
 import type { EstimationSnapshot } from "../estimation/model";
+import type { ChipRun, PointRow, ScoreRow } from "../prospective/model";
 
 export interface ComparisonRow {
   target: string;
@@ -35,7 +37,8 @@ export interface ComparisonPoint {
   config: string;
   group: "new" | "anchor" | "extrapolation";
   algorithm: string;
-  twoQubitGates: number;
+  twoQubitGates: number | null;
+  qubits?: number | null;
   jobs: number;
   observed: number;
   predicted: number;
@@ -71,24 +74,66 @@ export const CHIPS: Record<string, string> = {
   ibm_fez: "IBM Fez",
   ibm_kingston: "IBM Kingston",
   ibm_marrakesh: "IBM Marrakesh",
+  "Cepheus-1-108Q": "Rigetti Cepheus-1-108Q",
+  "Forte-1": "IonQ Forte-1",
 };
+export const CHIP_ORDER = ["ibm_fez", "ibm_kingston", "ibm_marrakesh", "Cepheus-1-108Q", "Forte-1"];
 export const chipName = (id: string) => CHIPS[id] ?? id;
+
+export function orderChips(chips: ChipRun[]): ChipRun[] {
+  const rank = (id: string) => {
+    const i = CHIP_ORDER.indexOf(id);
+    return i === -1 ? CHIP_ORDER.length : i;
+  };
+  return [...chips].sort((a, b) => rank(a.backend) - rank(b.backend) || a.backend.localeCompare(b.backend));
+}
+
+/**
+ * Pick the recommended validation model for a chip based solely on training design:
+ * 1. Trained IBM chips (1,100+ train jobs): chip-specific footprint model.
+ * 2. Unseen IBM chip: shared IBM footprint model.
+ * 3. Small-sample non-IBM chips (Rigetti 72 train, IonQ 7 train): pooled + chip name
+ *    (shares circuit-structure learning from IBM while adjusting for device offset).
+ */
+export function recommendedValidationRow(
+  scores: ScoreRow[],
+  backend: string,
+  target: string,
+): { row: ScoreRow; modelLabel: string } | undefined {
+  const pick = (scope: string, regime: ScoreRow["regime"] = "circuit_only") =>
+    scores.find(
+      (s) => s.backend === backend && s.scope === scope && s.target === target && s.regime === regime && s.group === "all",
+    );
+
+  if (backend.startsWith("ibm_")) {
+    const local = pick(backend, "circuit_only");
+    if (local) return { row: local, modelLabel: "Chip-specific model" };
+    const ibmShared = pick("provider_ibm", "circuit_only");
+    if (ibmShared) return { row: ibmShared, modelLabel: "IBM shared model" };
+  } else {
+    const pooledChip = pick("pooled", "circuit_chip");
+    if (pooledChip) return { row: pooledChip, modelLabel: "Pooled + chip name" };
+  }
+  const pooled = pick("pooled", "circuit_only");
+  if (pooled) return { row: pooled, modelLabel: "Pooled model" };
+  return undefined;
+}
 
 export const MODELS: Record<string, { name: string; role: string; plain: string }> = {
   per_chip: {
     name: "One model per chip",
-    role: "Best",
-    plain: "Trained only on that chip's own runs. For a chip with no runs it falls back to the shared model.",
+    role: "Best on IBM",
+    plain: "Trained only on that chip's own runs. For an unseen IBM chip it falls back to the shared IBM model.",
   },
   pooled: {
     name: "One shared model",
     role: "For a new chip",
-    plain: "Trained on all chips together, without knowing which chip a circuit runs on.",
+    plain: "Trained on IBM chips together, without knowing which chip a circuit runs on.",
   },
   pooled_chip: {
     name: "Shared model + chip name",
-    role: "Candidate",
-    plain: "The shared model, also told which chip the circuit runs on. To be re-tested when more chips are added.",
+    role: "Best for small chips",
+    plain: "Shares circuit structure across chips while letting each chip keep its own quality offset.",
   },
   size: {
     name: "Circuit size only",
@@ -113,9 +158,11 @@ export const GROUPS = {
 
 export const fmt = (v: number | null | undefined, digits = 2) =>
   v == null || !Number.isFinite(v) ? "—" : v.toFixed(digits);
-/** A 0–1 quality error as "± N points" on the 0–100 scale. */
+/** A 0–1 quality error as "N points" on the 0–100 scale. */
 export const points = (mae: number | null | undefined) =>
   mae == null ? "—" : `${(mae * 100).toFixed(1)} points`;
+export const pct = (ratio: number | null | undefined) =>
+  ratio == null || !Number.isFinite(ratio) ? "—" : `${Math.round(ratio * 100)}%`;
 
 export function row(data: ComparisonSnapshot, model: string, target: string, chip: string, group = "all") {
   return data.rows.find((r) => r.model === model && r.target === target && r.chip === chip && r.group === group);
@@ -130,16 +177,16 @@ export function reading(c: Contrast | undefined): Reading {
   return c.ciLow > 0 ? "better" : c.ciHigh < 0 ? "worse" : "same";
 }
 
-export type Status = "yes" | "partly" | "no" | "waiting";
-export const STATUS_LABEL: Record<Status, string> = {
-  yes: "Supported",
-  partly: "Partly supported",
-  no: "Not supported",
-  waiting: "Waiting for data",
+export type Verdict = "pass" | "fail";
+export const VERDICT_LABEL: Record<Verdict, string> = {
+  pass: "Supported",
+  fail: "Not supported",
 };
 
+type ParityPoint = Pick<PointRow, "algorithm" | "config" | "group" | "observed" | "predicted" | "jobs" | "twoQubitGates" | "qubits">;
+
 /** Predicted vs measured, one dot per circuit; the diagonal is a perfect prediction. */
-export function parityChart(pts: ComparisonPoint[], targetName: string): EChartsCoreOption {
+export function parityChart(pts: (ComparisonPoint | ParityPoint)[], targetName: string): EChartsCoreOption {
   const axis = (name: string, gap: number) => ({
     type: "value", min: 0, max: 1, name, nameLocation: "middle", nameGap: gap,
     nameTextStyle: { color: palette.ink },
@@ -151,12 +198,17 @@ export function parityChart(pts: ComparisonPoint[], targetName: string): ECharts
     tooltip: {
       trigger: "item", confine: true,
       formatter: (params: unknown) => {
-        const pt = (params as { data?: { pt?: ComparisonPoint } }).data?.pt;
+        const pt = (params as { data?: { pt?: ComparisonPoint | ParityPoint } }).data?.pt;
         if (!pt) return "";
         const err = (pt.predicted - pt.observed) * 100;
+        const sizeNote = pt.twoQubitGates != null
+          ? ` · ${Math.round(pt.twoQubitGates)} two-qubit gates`
+          : pt.qubits != null
+            ? ` · ${Math.round(pt.qubits)} qubits`
+            : "";
         return `<b>${algorithmName(pt.algorithm)} · ${pt.config}</b><br/>${GROUPS[pt.group].name}<br/>` +
           `Measured ${(pt.observed * 100).toFixed(1)}% · Predicted ${(pt.predicted * 100).toFixed(1)}%<br/>` +
-          `Off by ${err >= 0 ? "+" : ""}${err.toFixed(1)} points · ${Math.round(pt.twoQubitGates)} two-qubit gates`;
+          `Off by ${err >= 0 ? "+" : ""}${err.toFixed(1)} points${sizeNote}`;
       },
     },
     xAxis: axis(`Measured on the chip (${targetName.toLowerCase()})`, 30),
@@ -230,7 +282,7 @@ export function scoreChart(rows: ScoreBar[], opts: { bar?: number; ceiling?: (nu
   };
 }
 
-/** Everything the page needs from the training-side snapshots, per trained chip. */
+/** Everything the page needs from the training-side snapshots, per scope. */
 export function trainingRow(snap: EstimationSnapshot | undefined, target: string) {
   const t = snap?.targets?.[target] as Record<string, any> | undefined;
   if (!t) return undefined;
@@ -250,6 +302,9 @@ export function trainingRow(snap: EstimationSnapshot | undefined, target: string
     h4Contrasts: (t.h4Contrasts ?? []) as Record<string, any>[],
     stable: (t.stableFootprintFeatures ?? []) as { feature: string; selectionFrequency: number }[],
     footprint: (t.selectedFootprintFeatures ?? []) as string[],
-    providerTransfer: t.h3?.providerTransfer as { status: string } | undefined,
+    providerTransfer: t.h3?.providerTransfer as {
+      status?: string;
+      rows?: { regime: string; heldOutProvider: string; trainProviders: string[]; nTrain: number; nTest: number; r2: number | null; r2CiLow: number | null; r2CiHigh: number | null; mae: number | null }[];
+    } | undefined,
   };
 }

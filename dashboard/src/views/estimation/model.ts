@@ -160,7 +160,7 @@ export interface TargetReport {
     } | null;
     transferMatrix: TransferCell[];
     providerTransfer?: {
-      rows: (SplitMetrics & { heldOutProvider: string; trainProviders: string[]; label: string; nTrain: number; nTest: number })[];
+      rows: (SplitMetrics & { regime: string; heldOutProvider: string; trainProviders: string[]; label: string; nTrain: number; nTest: number })[];
     };
   };
   h4: H4Regime[];

@@ -181,9 +181,25 @@ def _clean_json(value: Any) -> Any:
     return value
 
 
+def _adapt_small_sample_estimator(est: Any, n_rows: int) -> None:
+    """Lower LightGBM's ``min_child_samples`` when ``n_rows < 100`` so small scopes can split."""
+    if n_rows >= 100:
+        return
+    cap = max(2, min(20, n_rows // 6))
+    if isinstance(est, LGBMRegressor) and (est.min_child_samples or 20) > cap:
+        est.set_params(min_child_samples=cap)
+    elif isinstance(est, Pipeline):
+        for _, step in est.steps:
+            _adapt_small_sample_estimator(step, n_rows)
+    elif isinstance(est, StackingRegressor):
+        for _, sub in est.estimators:
+            _adapt_small_sample_estimator(sub, n_rows)
+
+
 def _fit_predict(model: Pipeline, X_train: pd.DataFrame, y_train: np.ndarray, X_test: pd.DataFrame) -> np.ndarray:
     """Fit pipeline on finite training labels and return [0, 1]-clipped predictions."""
     est = clone(model)
+    _adapt_small_sample_estimator(est, len(X_train))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         est.fit(X_train, y_train)
@@ -769,6 +785,7 @@ def _save_regime_model(
     models_dir.mkdir(parents=True, exist_ok=True)
     cols = list(features)
     deployed = clone(base_pipeline)
+    _adapt_small_sample_estimator(deployed, len(valid_all))
     y_all = valid_all[target_col].to_numpy(dtype=float)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")

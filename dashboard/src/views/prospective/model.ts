@@ -290,7 +290,7 @@ export function parityChart(points: PointRow[], targetLabel: string): EChartsCor
       type: "value",
       min: 0,
       max: 1,
-      name: "Pre-registered prediction",
+      name: "Predicted quality",
       nameLocation: "middle",
       nameGap: 38,
       splitLine: { lineStyle: { color: palette.edge, width: 1 } },

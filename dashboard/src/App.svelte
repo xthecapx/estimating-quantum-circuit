@@ -159,7 +159,9 @@
           {#if section === "findings"}
             <FindingsView
               comparison={index?.comparisonReports ?? {}}
-              estimation={index?.findingsEstimationReports ?? index?.estimationReports ?? {}}
+              validation={index?.prospectiveReports ?? {}}
+              estimation={index?.estimationReports ?? {}}
+              decay={index?.decayReports ?? {}}
               onnavigate={dashboard.selectSection}
             />
           {:else if section === "decay"}

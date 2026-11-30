@@ -697,3 +697,44 @@ def test_validation_campaigns_never_reach_training(tmp_path: Path) -> None:
     everything = load_ml_dataset(tables, include_validation=True).frame
     assert not training["meta.campaign_id"].map(is_validation_campaign).any()
     assert len(everything) == len(training) + 5
+
+
+def test_braket_submitted_features_align_to_compiled_columns(tmp_path: Path) -> None:
+    """Braket ``submitted.*`` features fill missing ``b.*`` cells without changing IBM rows."""
+    tables = _synthetic_multichip_tables(tmp_path)
+    base = load_ml_dataset(tables)
+    part = Path("braket-repetitions-v1/dataset.csv")
+    (tables / part.parent).mkdir()
+    braket = base.frame.iloc[:2].copy()
+    braket["meta.provider"] = "rigetti"
+    braket["meta.backend_name"] = "Cepheus-1-108Q"
+    braket["meta.campaign_id"] = "rigetti-development-v1"
+    braket["meta.job_id"] = ["rig-1", "rig-2"]
+    braket["meta.split"] = "train"
+    # Replace b.* with submitted.* to mirror the real Braket export schema.
+    b_cols = [c for c in braket.columns if c.startswith("b.")]
+    rename = {c: "submitted." + c[2:] for c in b_cols}
+    braket = braket.rename(columns=rename)
+    braket["submitted.depth"] = [111, 222]
+    braket["submitted.two_qubit_gates"] = [44, 88]
+    braket.to_csv(tables / part, index=False)
+
+    combined = load_ml_dataset(tables, include_braket_training=True)
+    rig = combined.frame[combined.frame["meta.backend_name"] == "Cepheus-1-108Q"]
+    ibm = combined.frame[combined.frame["meta.backend_name"] == "ibm_fez"]
+    assert rig["b.depth"].tolist() == [111.0, 222.0]
+    assert rig["b.two_qubit_gates"].tolist() == [44.0, 88.0]
+    assert ibm["b.depth"].tolist() == base.frame.loc[base.frame["meta.backend_name"] == "ibm_fez", "b.depth"].tolist()
+
+
+def test_small_sample_lightgbm_splits_instead_of_constant_mean() -> None:
+    """LightGBM adapts min_child_samples on small windows (< 100 rows) instead of predicting a constant."""
+    from experiments.qaqs_models import _fit_predict
+
+    rng = np.random.default_rng(7)
+    x = np.linspace(0.0, 1.0, 36)
+    X_tr = pd.DataFrame({"f1": x, "f2": rng.normal(size=36)})
+    y_tr = np.clip(0.95 - 0.8 * x, 0.0, 1.0)
+    preds = _fit_predict(build_models(random_state=11)["LightGBM"], X_tr, y_tr, X_tr)
+    assert float(np.std(preds)) > 0.15
+    assert float(np.corrcoef(preds, y_tr)[0, 1]) > 0.90

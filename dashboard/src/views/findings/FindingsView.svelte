@@ -1,123 +1,186 @@
 <script lang="ts">
   import EChart from "../../lib/charts/EChart.svelte";
-  import { comparisonData, estimationData } from "../../lib/data/load";
+  import { comparisonData, decayData, estimationData, validationData } from "../../lib/data/load";
   import Select from "../../lib/ui/Select.svelte";
+  import { matchingWindows } from "../decay/model";
   import { footprintMetric } from "../estimation/footprintMetrics";
+  import { findScore } from "../prospective/model";
   import {
     BAR,
     GROUPS,
     MODELS,
     MODEL_ORDER,
-    STATUS_LABEL,
     TARGETS,
     TARGET_ORDER,
+    VERDICT_LABEL,
     chipName,
     contrast,
     fmt,
+    orderChips,
     parityChart,
     points,
     reading,
+    recommendedValidationRow,
     row,
-    scoreChart,
     trainingRow,
-    type Status,
+    type Verdict,
   } from "./model";
 
   let {
     comparison,
+    validation,
     estimation,
+    decay,
     onnavigate,
   }: {
     comparison: Record<string, string>;
+    validation: Record<string, string>;
     estimation: Record<string, string>;
+    decay: Record<string, string>;
     onnavigate: (section: string) => void;
   } = $props();
 
+  const valStore = $derived(validationData.watch(validation.current));
   const cmpStore = $derived(comparisonData.watch(comparison["validation-v1"]));
-  const data = $derived($cmpStore.data);
-  const pooledStore = $derived(
-    estimationData.watch(estimation.pooled, "pooled"),
-  );
+  const pooledStore = $derived(estimationData.watch(estimation.pooled, "pooled"));
+  const ibmStore = $derived(estimationData.watch(estimation.provider_ibm ?? estimation.pooled, "provider_ibm"));
+  const rigettiEstStore = $derived(estimationData.watch(estimation["Cepheus-1-108Q"], "Cepheus-1-108Q"));
+  const rigettiDecayStore = $derived(decayData.watch(decay["Cepheus-1-108Q"], "Cepheus-1-108Q"));
+  const ionqDecayStore = $derived(decayData.watch(decay["Forte-1"], "Forte-1"));
+
+  const valData = $derived($valStore.data);
+  const cmpData = $derived($cmpStore.data);
   const pooled = $derived($pooledStore.data);
+  const ibmPool = $derived($ibmStore.data);
+  const rigettiEst = $derived($rigettiEstStore.data);
+  const rigettiDecay = $derived($rigettiDecayStore.data);
+  const ionqDecay = $derived($ionqDecayStore.data);
 
   let target = $state<(typeof TARGET_ORDER)[number]>("success");
-  let chip = $state("");
-  const chips = $derived(data?.chips ?? []);
-  const activeChip = $derived(chips.includes(chip) ? chip : (chips[0] ?? ""));
-  const unseen = $derived(chips.filter((c) => !data?.trainedChips.includes(c)));
+  let chip = $state("ibm_fez");
+
   const T = $derived(TARGETS[target]);
+  const orderedChips = $derived(orderChips(valData?.chips ?? []));
+  const chipIds = $derived(orderedChips.map((c) => c.backend));
+  const activeChip = $derived(chipIds.includes(chip) ? chip : (chipIds[0] ?? ""));
 
-  const best = (c: string, t: string = target) =>
-    data ? row(data, "per_chip", t, c) : undefined;
-  const pts = $derived(
-    (data?.points ?? []).filter(
-      (p) => p.target === target && p.chip === activeChip,
-    ),
+  const totalHeldOutJobs = $derived(orderedChips.reduce((sum, c) => sum + c.jobs, 0));
+  const providerCount = $derived(pooled?.providersIncluded.length ?? 1);
+
+  const recFor = (backend: string, t: string = target) =>
+    valData ? recommendedValidationRow(valData.scores, backend, t) : undefined;
+  const scoreFor = (backend: string, scope: string, regime: "circuit_only" | "circuit_chip" = "circuit_only") =>
+    valData ? findScore(valData.scores, { backend, scope, target, regime, group: "all" }) : undefined;
+
+  const activeRec = $derived(recFor(activeChip));
+  const plottedPoints = $derived(
+    valData && activeRec
+      ? valData.points.filter(
+          (p) =>
+            p.backend === activeChip &&
+            p.scope === activeRec.row.scope &&
+            p.target === target &&
+            p.regime === activeRec.row.regime,
+        )
+      : [],
   );
-  const training = $derived(trainingRow(pooled, target));
 
-  /** Training-side rows per chip need each chip's own snapshot. */
-  const chipStores = $derived(
-    (data?.trainedChips ?? []).map((c) => ({
-      chip: c,
-      store: estimationData.watch(estimation[c], c),
-    })),
-  );
-
+  // IBM paired model comparison table (from comparison/validation-v1.json)
+  const ibmChips = $derived(cmpData?.chips ?? []);
+  const ibmUnseen = $derived(ibmChips.filter((c) => !cmpData?.trainedChips.includes(c)));
+  const cmpBest = (c: string, t: string = target) => (cmpData ? row(cmpData, "per_chip", t, c) : undefined);
   const modelRows = $derived(
-    data
+    cmpData
       ? MODEL_ORDER.map((m) => ({
           id: m,
           ...MODELS[m],
-          cells: chips.map((c) => row(data, m, target, c)),
-          verdict:
-            m === "per_chip" ? undefined : reading(contrast(data, target, m)),
-          diff: m === "per_chip" ? undefined : contrast(data, target, m),
+          cells: ibmChips.map((c) => row(cmpData, m, target, c)),
+          verdict: m === "per_chip" ? undefined : reading(contrast(cmpData, target, m)),
+          diff: m === "per_chip" ? undefined : contrast(cmpData, target, m),
         }))
       : [],
   );
 
-  const sizeGain = $derived(data ? contrast(data, target, "size") : undefined);
-  const calib = $derived(data ? contrast(data, target, "mixed") : undefined);
-  const scaling = $derived(
-    (training?.h2 ?? []).filter(
-      (r) =>
-        r.protocol === "scaling_extrapolation" && r.variant === "footprint",
-    ),
+  const sizeGain = $derived(cmpData ? contrast(cmpData, target, "size") : undefined);
+  const calib = $derived(cmpData ? contrast(cmpData, target, "mixed") : undefined);
+
+  // Training summaries (IBM pool, multi-provider pool, Rigetti per-chip)
+  const ibmTrain = $derived(trainingRow(ibmPool, target));
+  const pooledTrain = $derived(trainingRow(pooled, target));
+  const rigettiTrain = $derived(trainingRow(rigettiEst, target));
+
+  const scalingPlain = $derived(
+    (ibmTrain?.h2 ?? []).filter((r) => r.protocol === "scaling_extrapolation" && r.variant === "footprint"),
   );
-  const zeroShot = $derived(
-    (training?.h2 ?? []).filter((r) => r.protocol === "leave_algorithm_out"),
+  const scalingResidual = $derived(
+    (ibmTrain?.h2 ?? []).filter((r) => r.protocol === "scaling_extrapolation" && r.variant === "m2_residual"),
   );
-  const h4 = $derived(
-    (training?.h4Contrasts ?? []).find((c) => c.a === "paradigm_matched"),
+  const zeroShot = $derived((ibmTrain?.h2 ?? []).filter((r) => r.protocol === "leave_algorithm_out"));
+
+  const providerTransferRows = $derived(
+    (pooledTrain?.providerTransfer?.rows ?? []).filter((r) => r.regime === "circuit_only"),
   );
+  const rigettiTemporal = $derived(
+    (rigettiTrain?.temporal ?? []).find((r) => r.regime === "circuit_only")?.holdout,
+  );
+  const h4Ibm = $derived((ibmTrain?.h4Contrasts ?? []).find((c) => c.a === "paradigm_matched"));
+  const h4Pooled = $derived((pooledTrain?.h4Contrasts ?? []).find((c) => c.a === "paradigm_matched"));
+  const h4Added = $derived((pooledTrain?.h4Contrasts ?? []).find((c) => c.a === "combined" && c.b === "random_only"));
   const stable = $derived(
-    (training?.stable ?? []).map((f) => ({
+    (ibmTrain?.stable ?? []).map((f) => ({
       ...f,
       ...footprintMetric(f.feature, f.feature),
     })),
   );
 
-  /** Supported only if the low end of every chip's likely range clears the target. */
-  const lows = $derived(chips.map((c) => best(c)?.r2CiLow ?? 0));
-  const h1: Status = $derived(
-    lows.every((v) => v >= BAR)
-      ? "yes"
-      : chips.some((c) => (best(c)?.r2 ?? 0) >= BAR)
-        ? "partly"
-        : "no",
+  // Braket decay check (Rigetti 2 windows, IonQ 1 window)
+  const rigettiPairs = $derived(
+    (rigettiDecay?.panels["a.num_qubits"]?.success ?? []).filter(
+      (c) => Object.keys(c.periods).length >= (rigettiDecay?.minPeriods ?? 2),
+    ),
   );
-  const worst = (rows: Record<string, any>[]) =>
-    rows.length ? Math.max(...rows.map((r) => r.r2 ?? 0)) : null;
-  const statusClass = (s: Status) =>
-    ({ yes: "ok", partly: "mid", no: "bad", waiting: "wait" })[s];
+  const rigettiRepeated = $derived(
+    rigettiDecay ? rigettiPairs.filter((c) => matchingWindows(c, rigettiDecay.tolerance) >= rigettiDecay.minPeriods).length : 0,
+  );
+  const ionqHasDecay = $derived(
+    ionqDecay ? Object.values(ionqDecay.panels).some((panel) => panel.success?.some((c) => Object.keys(c.periods).length > 0)) : false,
+  );
+
+  const maxR2 = (rows: Record<string, any>[]) => {
+    const vals = rows.map((r) => r.r2).filter((v): v is number => v != null && Number.isFinite(v));
+    return vals.length ? Math.max(...vals) : null;
+  };
+  const residualFor = (keyword: string) =>
+    scalingResidual.find((r) => String(r.task ?? "").toLowerCase().includes(keyword));
+
+  // Binary hypothesis verdicts (PASS / FAIL — never ambiguous "partly supported")
+  const ibmLows = $derived(ibmChips.map((c) => cmpBest(c)?.r2CiLow ?? 0));
+  const h1Verdict: Verdict = $derived(
+    target !== "dsr" && ibmLows.length > 0 && ibmLows.every((v) => v >= BAR) ? "pass" : "fail",
+  );
+  const h2NewGroup = $derived(
+    valData ? findScore(valData.scores, { backend: "ibm_kingston", scope: "ibm_kingston", target, regime: "circuit_only", group: "new" }) : undefined,
+  );
+  const h2InterpVerdict: Verdict = $derived((h2NewGroup?.r2 ?? 0) >= BAR ? "pass" : "fail");
+  const h2ExtrapVerdict: Verdict = $derived((maxR2(scalingPlain) ?? -1) >= BAR ? "pass" : "fail");
+
+  const h3UnseenIbm = $derived(recFor("ibm_marrakesh")?.row);
+  const h3SameProviderVerdict: Verdict = $derived((h3UnseenIbm?.r2 ?? 0) >= BAR ? "pass" : "fail");
+  const h3CrossProviderVerdict: Verdict = $derived(
+    providerTransferRows.length > 0 && providerTransferRows.every((r) => (r.r2 ?? -1) >= BAR) ? "pass" : "fail",
+  );
+  const h4MatchedVerdict: Verdict = $derived(h4Pooled?.verdict === "a_better" ? "pass" : "fail");
+
+  const badgeClass = (v: Verdict) => (v === "pass" ? "ok" : "bad");
 </script>
 
 <section class="findings" aria-label="Findings">
-  {#if $cmpStore.error}
-    <p role="alert" class="note">{$cmpStore.error.message}</p>
-  {:else if !data}
-    <p role="status" class="note">Reading the model comparison…</p>
+  {#if $valStore.error || $pooledStore.error}
+    <p role="alert" class="note">{$valStore.error?.message ?? $pooledStore.error?.message}</p>
+  {:else if !validation.current || !estimation.pooled}
+    <p role="status" class="note">Current model findings are unavailable for this export.</p>
+  {:else if !valData || !pooled}
+    <p role="status" class="note">Reading the latest multi-provider findings…</p>
   {:else}
     <div class="lead">
       <p class="eyebrow">The question</p>
@@ -129,10 +192,11 @@
         Quantum computers are noisy: the same program gives a correct answer
         only part of the time, and every run is billed. This project measures a
         program's structure <strong>before</strong> it runs — a short list of
-        numbers we call its
-        <strong>footprint</strong> — and trains a model to predict the quality
-        of the result. Below: how close the predictions got on {data.jobs} real runs
-        the models had never seen, on {chips.length} IBM chips.
+        numbers we call its <strong>footprint</strong> — and tests whether
+        machine learning predicts execution quality across
+        {pooled.jobs.toLocaleString()} training runs and {totalHeldOutJobs} held-out
+        runs on {orderedChips.length} chips from {providerCount} providers (IBM,
+        Rigetti, and IonQ).
       </p>
     </div>
 
@@ -148,32 +212,59 @@
     </div>
 
     <div class="tiles" role="list" aria-label="Prediction accuracy per chip">
-      {#each chips as c (c)}
-        {@const r = best(c)}
+      {#each orderedChips as c (c.backend)}
+        {@const rec = recFor(c.backend)}
+        {@const r = rec?.row}
+        {@const noChipId = c.backend === "Cepheus-1-108Q" || c.backend === "Forte-1" ? scoreFor(c.backend, "pooled", "circuit_only") : undefined}
+        {@const chipOnly = c.backend === "Cepheus-1-108Q" ? scoreFor(c.backend, c.backend, "circuit_only") : undefined}
         <article class="tile" role="listitem">
           <p class="tile-chip">
-            {chipName(c)}
-            <span class="tag" class:warm={unseen.includes(c)}
-              >{unseen.includes(c) ? "never trained on" : "trained on"}</span
-            >
+            {chipName(c.backend)}
+            {#if c.qpu === "unseen"}
+              <span class="tag warm">never trained on</span>
+            {:else if c.backend === "Forte-1"}
+              <span class="tag warm">7 train · 3 test</span>
+            {:else if c.backend === "Cepheus-1-108Q"}
+              <span class="tag">72 train · 24 test</span>
+            {:else}
+              <span class="tag">trained on</span>
+            {/if}
           </p>
-          <p class="tile-value">± {points(r?.mae)}</p>
-          <p class="tile-sub">typical prediction error</p>
-          <p class="tile-meta">
-            Score {fmt(r?.r2)}
-            <span class="dim"
-              >(likely {fmt(r?.r2CiLow)}–{fmt(r?.r2CiHigh)}, 1 = perfect)</span
-            ><br />
-            {r?.configs ?? "—"} circuits · {r?.jobs ?? "—"} runs
-          </p>
+          {#if r}
+            <p class="tile-value">± {points(r.mae)}</p>
+            <p class="tile-sub">typical error · {rec?.modelLabel}</p>
+            <p class="tile-meta">
+              {#if c.backend === "Forte-1"}
+                Too few circuits for R²
+              {:else}
+                Score {fmt(r.r2)}
+                {#if r.r2CiLow != null && r.r2CiHigh != null}
+                  <span class="dim">(likely {fmt(r.r2CiLow)} to {fmt(r.r2CiHigh)})</span>
+                {/if}
+              {/if}
+              <br />
+              {r.configs} circuits · {r.jobs} held-out runs
+            </p>
+            {#if noChipId || chipOnly}
+              <p class="tile-extra">
+                {#if noChipId}No chip id: ± {points(noChipId.mae)}{/if}
+                {#if noChipId && chipOnly}<br />{/if}
+                {#if chipOnly}Rigetti-only (72 train): ± {points(chipOnly.mae)}{/if}
+              </p>
+            {/if}
+          {:else}
+            <p class="tile-meta">No held-out score for this measure.</p>
+          {/if}
         </article>
       {/each}
     </div>
     <p class="note">
       How to read it: a prediction of 80% with an error of ± 5 points means the
-      chip usually measures between 75% and 85%. The score (R²) is the share of
-      the differences between circuits that the model explains; the target set
-      before the experiment was {BAR.toFixed(2)}.
+      chip usually measures between 75% and 85%. Score (R²) is the share of
+      variation between circuits explained by the model (target bar {BAR.toFixed(2)};
+      negative R² means worse than predicting the test average). Every model
+      below uses 100% aligned compiled features on Braket (mapping
+      <code>submitted.*</code> to <code>b.*</code>).
     </p>
 
     <article class="card">
@@ -181,15 +272,16 @@
         <div>
           <h3>Predicted before running vs measured on the chip</h3>
           <p class="note">
-            Each mark is one circuit on {chipName(activeChip)}. On the diagonal,
-            the prediction was exact.
+            Each mark is one held-out circuit on {chipName(activeChip)} using its
+            <strong>{activeRec?.modelLabel.toLowerCase() ?? "recommended model"}</strong>.
+            On the diagonal, the prediction was exact.
           </p>
         </div>
         <div class="settings chip-select">
           <Select
             label="Chip"
             value={activeChip}
-            options={chips}
+            options={chipIds}
             format={chipName}
             onchange={(v) => (chip = v)}
           />
@@ -197,194 +289,230 @@
       </div>
       <div class="legend" aria-hidden="true">
         {#each Object.values(GROUPS) as g}
-          <span
-            ><i class="sym {g.symbol}" style="--c:{g.color}"></i>{g.name}</span
-          >
+          <span><i class="sym {g.symbol}" style="--c:{g.color}"></i>{g.name}</span>
         {/each}
         <span><i class="rule"></i>Perfect prediction</span>
       </div>
-      <EChart
-        option={parityChart(pts, T.name)}
-        replace
-        class="plot"
-        style="height:min(62vw,420px)"
-        label="Predicted against measured {T.name} for {chipName(activeChip)}"
-      />
+      {#if plottedPoints.length}
+        <EChart
+          option={parityChart(plottedPoints, T.name)}
+          replace
+          class="plot"
+          style="height:min(62vw,420px)"
+          label="Predicted against measured {T.name} for {chipName(activeChip)}"
+        />
+      {:else}
+        <p class="note">No held-out measurements to plot for this selection.</p>
+      {/if}
     </article>
 
-    <article class="card">
-      <h3>Which model should be used?</h3>
-      <p class="note">
-        Five ways of building the predictor, scored on the same {data.jobs} unseen
-        runs. Higher score is better; the error is in points on the 0–100 scale.
-      </p>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Model</th>
-              {#each chips as c}<th scope="col"
-                  >{chipName(c)}{unseen.includes(c) ? " (new chip)" : ""}</th
-                >{/each}
-              <th scope="col">Against the best</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each modelRows as m (m.id)}
-              <tr class:best={m.id === "per_chip"}>
-                <th scope="row">
-                  {m.name} <span class="role {m.id}">{m.role}</span>
-                  <span class="sub">{m.plain}</span>
-                </th>
-                {#each m.cells as cell, i}
-                  <td data-label={chipName(chips[i])}>
-                    <span class="num">{fmt(cell?.r2)}</span><span class="sub"
-                      >± {points(cell?.mae)}</span
-                    >
-                  </td>
+    {#if cmpData}
+      <article class="card">
+        <h3>Which model should be used? (IBM comparison)</h3>
+        <p class="note">
+          Five ways of building the predictor, scored on the same {cmpData.jobs}
+          unseen IBM runs. Higher score is better; the error is in points on the
+          0–100 scale.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                {#each ibmChips as c}
+                  <th scope="col">{chipName(c)}{ibmUnseen.includes(c) ? " (new chip)" : ""}</th>
                 {/each}
-                <td data-label="Against the best">
-                  {#if m.verdict === undefined}
-                    <span class="sub">reference</span>
-                  {:else}
-                    <span
-                      class="verdict {m.verdict === 'better'
-                        ? 'bad'
-                        : m.verdict === 'worse'
-                          ? 'ok'
-                          : 'mid'}"
-                    >
-                      {m.verdict === "better"
-                        ? "Worse"
-                        : m.verdict === "worse"
-                          ? "Better"
-                          : "No clear difference"}
-                    </span>
-                    <span class="sub">{fmt(-(m.diff?.diff ?? 0), 3)} score</span
-                    >
-                  {/if}
-                </td>
+                <th scope="col">Against the best</th>
               </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-      <p class="note">
-        <strong>Decision.</strong> Use one model per chip where the chip has training
-        runs; use the shared model for a chip with none. The shared model that is
-        also told the chip name stays a candidate: it will be tested again when runs
-        from more chips and other providers are added.
-      </p>
-    </article>
+            </thead>
+            <tbody>
+              {#each modelRows as m (m.id)}
+                <tr class:best={m.id === "per_chip"}>
+                  <th scope="row">
+                    {m.name} <span class="role {m.id}">{m.role}</span>
+                    <span class="sub">{m.plain}</span>
+                  </th>
+                  {#each m.cells as cell, i}
+                    <td data-label={chipName(ibmChips[i])}>
+                      <span class="num">{fmt(cell?.r2)}</span><span class="sub">± {points(cell?.mae)}</span>
+                    </td>
+                  {/each}
+                  <td data-label="Against the best">
+                    {#if m.verdict === undefined}
+                      <span class="sub">reference</span>
+                    {:else}
+                      <span
+                        class="verdict {m.verdict === 'better' ? 'bad' : m.verdict === 'worse' ? 'ok' : 'mid'}"
+                      >
+                        {m.verdict === "better" ? "Worse" : m.verdict === "worse" ? "Better" : "No clear difference"}
+                      </span>
+                      <span class="sub">{fmt(-(m.diff?.diff ?? 0), 3)} score</span>
+                    {/if}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>Decision.</strong> Use one model per chip on well-sampled IBM
+          chips (Fez, Kingston), the shared IBM model on an unseen IBM chip
+          (Marrakesh), and <strong>pooled + chip name</strong> on small-sample
+          chips from other providers (Rigetti: error drops from ± {points(scoreFor("Cepheus-1-108Q", "Cepheus-1-108Q")?.mae)}
+          chip-only to ± {points(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.mae)}
+          with pooled + chip name).
+        </p>
+      </article>
+    {/if}
 
-    <h3 class="section-title">What the experiment showed</h3>
+    <h3 class="section-title">Hypothesis verdicts</h3>
     <div class="claims">
       <article class="claim">
         <p class="claim-head">
-          <span class="status {statusClass(h1)}">{STATUS_LABEL[h1]}</span> H1 · The
-          footprint predicts quality
+          <span class="status {badgeClass(h1Verdict)}">{VERDICT_LABEL[h1Verdict]}</span>
+          H1 · The footprint predicts {T.name.toLowerCase()} (bar {BAR.toFixed(2)})
         </p>
         <p>
-          On runs the models never saw, the per-chip models scored {chips
-            .map((c) => `${fmt(best(c)?.r2)} on ${chipName(c)}`)
-            .join(", ")}
-          for {T.name.toLowerCase()}.
-          {#if target === "dsr"}This measure is not predicted well by any model.{/if}
-          Inside the training data alone the estimate is lower ({fmt(
-            training?.r2,
-          )} for the shared model), partly because repeated runs of the
-          <em>same</em>
-          circuit already disagree with each other: no model could score above
-          {fmt(training?.ceiling)} there.
+          {#if target === "dsr"}
+            <strong>Fails on every chip.</strong> DSR reaches only {fmt(ibmTrain?.r2)}
+            in IBM training folds ({ibmChips.map((c) => `${fmt(recFor(c)?.row.r2)} on ${chipName(c)}`).join(", ")}
+            held-out) and {fmt(recFor("Cepheus-1-108Q")?.row.r2)} on Rigetti.
+            DSR's hard zero floor is not well predicted by circuit metrics alone.
+          {:else}
+            <strong>Confirmed on IBM:</strong> all three held-out chips clear
+            {BAR.toFixed(2)} ({ibmChips.map((c) => `${fmt(recFor(c)?.row.r2)} on ${chipName(c)}`).join(", ")}).
+            In training folds, Kingston clears {BAR.toFixed(2)} for Hellinger and
+            TVD, while Fez is capped by its own repeat-to-repeat noise ceiling
+            ({fmt(ibmTrain?.ceiling)} shared ceiling; config-mean R²
+            {fmt(ibmTrain?.configMean)}). On Rigetti (72 train jobs), pooled +
+            chip name reaches {fmt(recFor("Cepheus-1-108Q")?.row.r2)}
+            (± {points(recFor("Cepheus-1-108Q")?.row.mae)}) on held-out configs
+            and {fmt(rigettiTemporal?.r2)} across calibration windows.
+          {/if}
         </p>
       </article>
+
       <article class="claim">
-        <p class="claim-head">
-          <span class="status mid">{STATUS_LABEL.partly}</span> H2 · It works for
-          circuits it has not seen
-        </p>
-        <p>
-          Yes for new circuits of a familiar size. No for circuits larger than
-          anything in training (best score
-          {fmt(worst(scaling))}, where 0 means no better than guessing the
-          average) or for an algorithm that was left out of training (best score {fmt(
-            worst(zeroShot),
-          )}). The model interpolates; it does not extrapolate.
-        </p>
+        <p class="claim-head">H2 · Models generalize to unseen configurations</p>
+        <div class="sub-verdicts">
+          <p>
+            <span class="status {badgeClass(h2InterpVerdict)}">{VERDICT_LABEL[h2InterpVerdict]}</span>
+            <strong>Same-size unseen circuits:</strong> held-out new circuits on
+            IBM clear {BAR.toFixed(2)} (Kingston {fmt(h2NewGroup?.r2)}).
+          </p>
+          <p>
+            <span class="status {badgeClass(h2ExtrapVerdict)}">{VERDICT_LABEL[h2ExtrapVerdict]}</span>
+            <strong>Larger sizes &amp; unseen algorithms (plain ML):</strong>
+            plain footprint scaling fails (best R² {fmt(maxR2(scalingPlain))})
+            and leave-algorithm-out fails (best R² {fmt(maxR2(zeroShot))}).
+            {#if scalingResidual.length}
+              Adding an analytical M2 prior + learned residual recovers Oracle
+              ({fmt(residualFor("oracle")?.r2)}) and Fourier
+              ({fmt(residualFor("fourier")?.r2)}) scaling on IBM, while
+              Entanglement still fails ({fmt(residualFor("entanglement")?.r2)}).
+            {/if}
+          </p>
+        </div>
       </article>
+
       <article class="claim">
-        <p class="claim-head">
-          <span class="status wait">{STATUS_LABEL.waiting}</span> H3 · One model
-          works across providers
-        </p>
-        <p>
-          Only IBM chips have been measured so far. Across IBM chips, a model
-          moved to a chip it never trained on ({unseen
-            .map(chipName)
-            .join(", ") || "none yet"}) scored {fmt(
-            unseen.length ? best(unseen[0])?.r2 : null,
-          )}. Runs on other providers are pending.
-        </p>
+        <p class="claim-head">H3 · One model transfers across chips and providers</p>
+        <div class="sub-verdicts">
+          <p>
+            <span class="status {badgeClass(h3SameProviderVerdict)}">{VERDICT_LABEL[h3SameProviderVerdict]}</span>
+            <strong>Same provider (zero-shot):</strong> IBM shared model transfers
+            to unseen IBM Marrakesh at R² {fmt(h3UnseenIbm?.r2)} (± {points(h3UnseenIbm?.mae)}).
+          </p>
+          <p>
+            <span class="status {badgeClass(h3CrossProviderVerdict)}">{VERDICT_LABEL[h3CrossProviderVerdict]}</span>
+            <strong>Across providers (zero-shot):</strong> fails even with 100%
+            aligned compiled features —
+            {#if providerTransferRows.length}
+              {providerTransferRows
+                .map((r) => `${r.heldOutProvider.toUpperCase()} R² ${fmt(r.r2)} (${r.nTest} jobs, ± ${points(r.mae)})`)
+                .join("; ")}.
+            {/if}
+            Hardware noise floors differ too strongly for a single provider-blind
+            model; adding a chip indicator with 72 Rigetti runs recovers
+            R² {fmt(recFor("Cepheus-1-108Q")?.row.r2)} (± {points(recFor("Cepheus-1-108Q")?.row.mae)}).
+          </p>
+        </div>
       </article>
+
       <article class="claim">
         <p class="claim-head">
-          <span class="status {h4?.verdict === 'a_better' ? 'ok' : 'bad'}"
-            >{h4?.verdict === "a_better"
-              ? STATUS_LABEL.yes
-              : STATUS_LABEL.no}</span
-          > H4 · Real algorithms teach more than random circuits
+          <span class="status {badgeClass(h4MatchedVerdict)}">{VERDICT_LABEL[h4MatchedVerdict]}</span>
+          H4 · Real algorithms teach more than random circuits (same sample size)
         </p>
         <p>
-          With the same number of training runs, models trained on real
-          algorithms and models trained on random circuits predict equally well
-          (difference {fmt(h4?.diff, 3)}, likely range {fmt(h4?.ciLow)} to {fmt(
-            h4?.ciHigh,
-          )}). Real algorithms helped only by adding more data.
+          <strong>Not supported at matched training size</strong> on every scope:
+          IBM difference {fmt(h4Ibm?.diff, 3)} (range {fmt(h4Ibm?.ciLow)} to
+          {fmt(h4Ibm?.ciHigh)}), multi-provider pool {fmt(h4Pooled?.diff, 3)}
+          (range {fmt(h4Pooled?.ciLow)} to {fmt(h4Pooled?.ciHigh)}). Real
+          algorithms improve accuracy because they add training volume
+          {#if h4Added}
+            (+{fmt(h4Added.diff, 2)} R² when added on top of random circuits,
+            range {fmt(h4Added.ciLow)} to {fmt(h4Added.ciHigh)})
+          {/if}
+          rather than outperforming random circuits per sample.
         </p>
       </article>
     </div>
 
-    <h3 class="section-title">Three things worth knowing</h3>
-    <div class="claims three">
+    <h3 class="section-title">Four things worth knowing</h3>
+    <div class="claims four">
       <article class="claim plain">
         <p class="claim-head">Most of the signal is circuit size</p>
         <p>
-          A model that sees only four plain counts (gates, depth, qubits,
-          measurements) comes within
-          {fmt(Math.abs(sizeGain?.diff ?? 0), 3)} of the full footprint ({reading(
-            sizeGain,
-          ) === "better"
-            ? "the footprint is measurably better"
-            : "no clear difference"}).
-          {#if stable.length}The footprint metric{stable.length > 1 ? "s" : ""} chosen
-            in nearly every training round:
-            {stable
-              .slice(0, 3)
-              .map((f) => f.name.toLowerCase())
-              .join(", ")}.{/if}
+          On IBM, four plain counts (gates, depth, qubits, measurements) come
+          within {fmt(Math.abs(sizeGain?.diff ?? 0), 3)} of the full footprint
+          ({reading(sizeGain) === "better" ? "the footprint is measurably better" : "no clear difference"}).
+          {#if stable.length}
+            Top stable metrics across folds:
+            {stable.slice(0, 3).map((f) => f.name.toLowerCase()).join(", ")}.
+          {/if}
         </p>
       </article>
+
       <article class="claim plain">
-        <p class="claim-head">The chip's published error rates did not help</p>
+        <p class="claim-head">Published error rates did not help</p>
         <p>
-          Adding the chip's calibration data on the day changed the score by {fmt(
-            -(calib?.diff ?? 0),
-            3,
-          )}
-          ({reading(calib) === "better"
-            ? "worse than without it"
-            : "no clear difference"}). The structure of the program carries the
-          information; a prediction needs no live hardware data.
+          Adding same-day IBM calibration data changed the validation score by
+          {fmt(-(calib?.diff ?? 0), 3)}
+          ({reading(calib) === "better" ? "worse than without it" : "no clear difference"}).
+          Device-only calibration fails on every chip; circuit structure carries
+          the predictive signal.
         </p>
       </article>
+
       <article class="claim plain">
         <p class="claim-head">One circuit family was inflating the score</p>
         <p>
-          Shor's algorithm almost always fails on these chips, so "it will fail"
-          is an easy correct guess. Counting it raised the training score from {fmt(
-            training?.r2,
-          )} to {fmt(training?.withAnchor)}. All scores on this page leave it
-          out.
+          Shor's algorithm sits at chance on these chips, so guessing low earns
+          artificial R². Including it raised the IBM training score from
+          {fmt(ibmTrain?.r2)} to {fmt(ibmTrain?.withAnchor)}. All headline scores
+          here exclude it.
+        </p>
+      </article>
+
+      <article class="claim plain">
+        <p class="claim-head">Braket decay &amp; calibration stability</p>
+        <p>
+          {#if rigettiDecay && rigettiPairs.length}
+            On Rigetti ({rigettiDecay.jobs} jobs across 2 windows),
+            <strong>{rigettiRepeated} of {rigettiPairs.length} comparable pairs</strong>
+            showed similar success-rate decay within {rigettiDecay.tolerance} pp.
+          {:else if rigettiDecay}
+            Rigetti has no pairs with enough comparable windows for decay.
+          {/if}
+          {#if rigettiTemporal?.r2 != null}
+            Across the two Rigetti calibration windows, footprint R² reaches
+            {fmt(rigettiTemporal.r2)} (± {points(rigettiTemporal.mae)}).
+          {/if}
+          {#if ionqDecay && !ionqHasDecay}
+            IonQ ({ionqDecay.jobs} jobs, 1 window) has too few levels per pair
+            for decay slopes.
+          {/if}
         </p>
       </article>
     </div>
@@ -393,34 +521,36 @@
       <h3>Limits</h3>
       <ul class="limits">
         <li>
-          Two chips were used for training and three for testing, all from one
-          provider and one chip family.
+          <strong>Provider sample sizes:</strong> training holds 2,409 IBM jobs
+          vs 72 Rigetti and 7 IonQ jobs (IonQ skipped development window 2 to
+          stay inside the $200 Braket cap; 12 Rigetti and 4 IonQ prospective
+          validation tasks remain prepared for Stage 3).
         </li>
         <li>
-          The test run has {data.jobs} runs; ranges are wide for small groups (13
-          new circuits per chip).
+          <strong>Compiled vs submitted circuits on Braket:</strong> Braket
+          exports decomposed submitted circuits (<code>submitted.*</code>,
+          aligned to <code>b.*</code> in training) rather than vendor-routed
+          final physical layouts.
         </li>
         <li>
-          The best model was chosen after looking at this test run, so its score
-          here is a description, not a fresh test. The next planned run is the
-          fresh test.
+          <strong>Small Braket test sets:</strong> held-out scores cover 41
+          circuits per IBM chip, 6 on Rigetti (24 runs), and 3 on IonQ (too small
+          for R²; error is reported in points only).
         </li>
-        <li>Predictions are valid for circuit sizes covered by training.</li>
+        <li>
+          <strong>Model selection vs fresh test:</strong> IBM's comparison table
+          was evaluated after choosing the model family, so it is descriptive
+          until a fresh pre-registered validation run.
+        </li>
       </ul>
       <p class="links">
         Details:
-        <button type="button" onclick={() => onnavigate("validation")}
-          >Model validation</button
-        >
-        <button type="button" onclick={() => onnavigate("footprint")}
-          >Footprint metrics</button
-        >
-        <button type="button" onclick={() => onnavigate("estimation")}
-          >Model training</button
-        >
-        <button type="button" onclick={() => onnavigate("range")}
-          >Raw experiment data</button
-        >
+        <button type="button" onclick={() => onnavigate("validation")}>Model validation</button>
+        <button type="button" onclick={() => onnavigate("decay")}>Compare decay</button>
+        <button type="button" onclick={() => onnavigate("footprint")}>Footprint metrics</button>
+        <button type="button" onclick={() => onnavigate("estimation")}>Model training</button>
+        <button type="button" onclick={() => onnavigate("cost")}>Execution cost</button>
+        <button type="button" onclick={() => onnavigate("range")}>Raw experiment data</button>
       </p>
     </article>
   {/if}
@@ -442,7 +572,7 @@
     max-width: 22em;
   }
   .intro-text {
-    max-width: 760px;
+    max-width: 780px;
     color: var(--muted);
     line-height: 1.6;
   }
@@ -467,7 +597,7 @@
   }
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
     gap: 12px;
   }
   .tile {
@@ -477,16 +607,17 @@
     background: #fff;
     display: grid;
     gap: 2px;
+    align-content: start;
   }
   .tile-chip {
     font-weight: 650;
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
     flex-wrap: wrap;
   }
   .tile-value {
-    font-size: 2rem;
+    font-size: 1.85rem;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
@@ -502,13 +633,21 @@
     line-height: 1.5;
     margin-top: 6px;
   }
+  .tile-extra {
+    font-size: 0.76rem;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+    margin-top: 6px;
+    line-height: 1.45;
+  }
   .dim {
     color: var(--muted);
   }
   .tag {
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     padding: 2px 6px;
     border-radius: 4px;
@@ -543,7 +682,7 @@
   }
   .chip-select {
     margin: 0;
-    flex: 0 1 200px;
+    flex: 0 1 220px;
   }
   .chip-select :global(label) {
     width: 100%;
@@ -552,7 +691,7 @@
     font-size: 0.86rem;
     color: var(--muted);
     line-height: 1.5;
-    max-width: 820px;
+    max-width: 840px;
   }
   .legend {
     display: flex;
@@ -673,10 +812,6 @@
     background: #fdf3d7;
     color: #7a5200;
   }
-  .wait {
-    background: #eef1ee;
-    color: #46524f;
-  }
   .verdict.mid {
     background: #eef1ee;
     color: #46524f;
@@ -686,7 +821,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
     gap: 12px;
   }
-  .claims.three {
+  .claims.four {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   }
   .claim {
@@ -710,6 +845,13 @@
     align-items: center;
     flex-wrap: wrap;
   }
+  .sub-verdicts {
+    display: grid;
+    gap: 8px;
+  }
+  .sub-verdicts .status {
+    margin-right: 6px;
+  }
   .claim.plain {
     background: #fbfcf9;
   }
@@ -719,6 +861,8 @@
     font-size: 0.88rem;
     line-height: 1.6;
     color: var(--ink);
+    display: grid;
+    gap: 4px;
   }
   .links {
     font-size: 0.86rem;

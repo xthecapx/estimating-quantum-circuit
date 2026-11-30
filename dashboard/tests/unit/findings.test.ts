@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { contrast, points, reading, row, type ComparisonSnapshot } from "../../src/views/findings/model";
+import {
+  contrast,
+  orderChips,
+  points,
+  reading,
+  recommendedValidationRow,
+  row,
+  type ComparisonSnapshot,
+} from "../../src/views/findings/model";
+import type { ChipRun, ScoreRow } from "../../src/views/prospective/model";
 
 const data = {
   rows: [
@@ -29,5 +38,33 @@ describe("findings model", () => {
   it("states an error as points on the 0-100 scale", () => {
     expect(points(0.054)).toBe("5.4 points");
     expect(points(null)).toBe("—");
+  });
+  it("selects per-chip for trained IBM, shared IBM for unseen IBM, and pooled+chip for small Braket chips", () => {
+    const scores = [
+      { backend: "ibm_fez", scope: "ibm_fez", target: "success", regime: "circuit_only", group: "all", mae: 0.054 },
+      { backend: "ibm_fez", scope: "pooled", target: "success", regime: "circuit_only", group: "all", mae: 0.049 },
+      { backend: "ibm_marrakesh", scope: "provider_ibm", target: "success", regime: "circuit_only", group: "all", mae: 0.079 },
+      { backend: "Cepheus-1-108Q", scope: "Cepheus-1-108Q", target: "success", regime: "circuit_only", group: "all", mae: 0.207 },
+      { backend: "Cepheus-1-108Q", scope: "pooled", target: "success", regime: "circuit_chip", group: "all", mae: 0.076 },
+      { backend: "Forte-1", scope: "pooled", target: "success", regime: "circuit_chip", group: "all", mae: 0.266 },
+    ] as unknown as ScoreRow[];
+    expect(recommendedValidationRow(scores, "ibm_fez", "success")?.row.scope).toBe("ibm_fez");
+    expect(recommendedValidationRow(scores, "ibm_marrakesh", "success")?.row.scope).toBe("provider_ibm");
+    expect(recommendedValidationRow(scores, "Cepheus-1-108Q", "success")?.row.regime).toBe("circuit_chip");
+    expect(recommendedValidationRow(scores, "Forte-1", "success")?.row.regime).toBe("circuit_chip");
+  });
+  it("orders IBM chips before Braket chips", () => {
+    const chips = [
+      { backend: "Forte-1" },
+      { backend: "ibm_marrakesh" },
+      { backend: "Cepheus-1-108Q" },
+      { backend: "ibm_fez" },
+    ] as unknown as ChipRun[];
+    expect(orderChips(chips).map((c) => c.backend)).toEqual([
+      "ibm_fez",
+      "ibm_marrakesh",
+      "Cepheus-1-108Q",
+      "Forte-1",
+    ]);
   });
 });

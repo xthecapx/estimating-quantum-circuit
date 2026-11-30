@@ -76,7 +76,7 @@ function activeRoute(state: DashboardState, current: Explorer): UrlState {
     case "decay":
       return {
         section,
-        backend: decay.resource ? (decay.scope || "all") : undefined,
+        backend: decay.scope || (decay.resource ? "all" : undefined),
         matrix: decay.matrix,
         pair: decay.pair,
         resource: decay.resource,

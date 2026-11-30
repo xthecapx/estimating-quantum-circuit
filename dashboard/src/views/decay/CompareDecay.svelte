@@ -53,16 +53,31 @@
   const chipSnapshots = $derived(snapshots.filter(report => report.backend !== validationChip));
   const hasValidation = $derived(snapshots.some(report => report.backend === validationChip));
   const loading = $derived($reportStore.some(result => !result.data && !result.error));
+  const unavailableChips = $derived(chipSnapshots.filter(report =>
+    !Object.values(report.panels).some(panel =>
+      Object.values(panel).some(cells => cells.some(cell => Object.keys(cell.periods).length > 0)))));
 
+  const scope = $derived(
+    choices.scope === "all"
+      ? "all"
+      : choices.scope && chips.includes(choices.scope)
+        ? choices.scope
+        : choices.resource && !choices.scope
+          ? (chips.includes(explorer.backend) ? explorer.backend : "all")
+          : "all",
+  );
+  const isAll = $derived(scope === "all");
+  const scopeReports = $derived(isAll ? snapshots : snapshots.filter(report => report.backend === scope));
+  const rankingReports = $derived(isAll ? chipSnapshots : scopeReports);
   const outcomeOptions = $derived.by(() => {
-    const ids = new Set(chipSnapshots.flatMap(report =>
+    const ids = new Set(rankingReports.flatMap(report =>
       Object.values(report.panels).flatMap(panel => Object.keys(panel))));
     return [...ids].map(id => {
-      const ranking = relationshipRanking(chipSnapshots, id);
+      const ranking = relationshipRanking(rankingReports, id, !isAll && !unavailableChips.some(report => report.backend === scope));
       // Each matched pair appears once in each algorithm's partner list.
       const pairs = ranking.reduce((sum, algorithm) => sum + algorithm.count, 0) / 2;
       return { id, pairs, ranking };
-    }).sort((a, b) => b.pairs - a.pairs || (targets[a.id] ?? a.id).localeCompare(targets[b.id] ?? b.id));
+    }).filter(option => option.ranking.length).sort((a, b) => b.pairs - a.pairs || (targets[a.id] ?? a.id).localeCompare(targets[b.id] ?? b.id));
   });
   const selectedOutcome = $derived(outcomeOptions.find(item => item.id === choices.outcome)
     ?? outcomeOptions.find(item => item.id === "success") ?? outcomeOptions[0]);
@@ -74,36 +89,32 @@
   const partners = $derived(selected?.partners ?? []);
   const partner = $derived(partners.find(p => p.id === requested[1]) ?? partners[0]);
   const structure = $derived(partner && construction(partner.cell));
-  const rows = $derived(resourceEvidence(snapshots, algorithm, partner?.id ?? "", outcome));
+  const rows = $derived(resourceEvidence(scopeReports, algorithm, partner?.id ?? "", outcome));
 
   let showUnavailable = $state(false);
-  const visibleRows = $derived(showUnavailable ? rows : rows.filter(row => row.eligible > 0));
-  const hasUnavailable = $derived(rows.some(row => !row.eligible || chips.some(chip => !row.chips.get(chip)?.eligible)));
-  const tolerance = $derived(chipSnapshots[0]?.tolerance ?? snapshots[0]?.tolerance ?? 5);
+  const tableRows = $derived(isAll ? rows : resourceEvidence(snapshots, algorithm, partner?.id ?? "", outcome));
+  const visibleRows = $derived(showUnavailable ? tableRows : tableRows.filter(row => row.eligible > 0));
+  const hasUnavailable = $derived(tableRows.some(row => !row.eligible || chips.some(chip => !row.chips.get(chip)?.eligible)));
+  const tolerance = $derived(rankingReports[0]?.tolerance ?? snapshots[0]?.tolerance ?? 5);
   const unit = $derived(outcome === "success" ? "pp" : "points");
   const ylabel = $derived(outcome === "success" ? "Success rate (%)" : (targets[outcome] + " × 100"));
   const scoreUnits = $derived(outcome === "success" ? "percentage points" : "points on the 0–100 scale");
 
   const conclusion = $derived(partner ? pairConclusion(rows, algorithm, partner.id, outcome, tolerance) : null);
   const shorRawWarning = $derived(outcome === "success" && (algorithm === "SHOR" || partner?.id === "SHOR"));
-  const partnerMap = $derived(algorithm && partners.length ? partnerResourceMap(snapshots, algorithm, partners, outcome) : { metrics: [], rows: [] });
+  const partnerMap = $derived(algorithm && partners.length ? partnerResourceMap(scopeReports, algorithm, partners, outcome) : { metrics: [], rows: [] });
   const matchingPartnerCount = $derived(partnerMap.rows.filter(r => r.repeatedCount > 0).length);
 
   const comparableRows = $derived(rows.filter(r => r.eligible > 0));
   const bestOrderedRows = $derived([...comparableRows].sort((a, b) => (a.medianGap ?? Infinity) - (b.medianGap ?? Infinity)));
 
-  // Default to the best-correlating comparable resource on "all".
-  const metric = $derived(choices.resource || bestOrderedRows[0]?.metric || "");
-  const scope = $derived(
-    choices.scope === "all"
-      ? "all"
-      : choices.scope && chips.includes(choices.scope)
-        ? choices.scope
-        : choices.resource && !choices.scope
-          ? (chips.includes(explorer.backend) ? explorer.backend : "all")
-          : "all",
+  const availableRows = $derived(isAll ? rows : rows.filter(row => row.chips.has(scope)));
+  // Preserve a requested resource only when the selected chip actually reports it.
+  const metric = $derived(
+    availableRows.some(row => row.metric === choices.resource) ? choices.resource
+      : bestOrderedRows.find(row => isAll || (row.chips.get(scope)?.eligible ?? 0) > 0)?.metric
+        ?? availableRows[0]?.metric ?? "",
   );
-  const isAll = $derived(scope === "all");
 
   const scopedRows = $derived(
     isAll ? comparableRows : comparableRows.filter(r => (r.chips.get(scope)?.eligible ?? 0) > 0),
@@ -157,7 +168,7 @@
   const colAlg = $derived(partner?.id ?? "");
 
   const baseRateSummary = $derived(
-    chipSnapshots
+    rankingReports
       .map(report => {
         const rates = report.baseRates ?? [];
         const fam = rates.find(r => r.pairClass === "family");
@@ -210,8 +221,26 @@
     change({ pair: algorithm + "/" + id, resource: "", scope });
   }
   function chooseChip(nextScope: string) {
-    if (nextScope !== "all") explorer.setBackend(nextScope);
-    change({ scope: nextScope, pair: partner ? algorithm + "/" + partner.id : algorithm, outcome });
+    if (nextScope === "all") {
+      change({ scope: nextScope, pair: partner ? algorithm + "/" + partner.id : algorithm, outcome });
+      return;
+    }
+    explorer.setBackend(nextScope);
+    const reports = chipSnapshots.filter(report => report.backend === nextScope);
+    const candidates = relationshipRanking(reports, outcome, true);
+    const primary = candidates.find(item => item.id === algorithm) ?? candidates[0];
+    const nextPartner = primary?.partners.find(item => item.id === partner?.id) ?? primary?.partners[0];
+    if (!primary || !nextPartner) {
+      change({ scope: nextScope, pair: "", resource: "", outcome });
+      return;
+    }
+    const comparable = resourceEvidence(reports, primary.id, nextPartner.id, outcome).filter(row => row.eligible);
+    const resource = comparable.find(row => row.metric === metric)?.metric ?? comparable[0]?.metric ?? "";
+    if (comparable.length === 1) {
+      detailView = true;
+      showFits = true;
+    }
+    change({ scope: nextScope, pair: primary.id + "/" + nextPartner.id, resource, outcome });
   }
   function chooseOutcome(nextOutcome: string) {
     detailView = false;
@@ -232,7 +261,7 @@
   }
   async function inspectPartnerResource(partnerId: string, resource: string) {
     detailView = false;
-    change({ pair: algorithm + "/" + partnerId, resource, scope: "all", outcome });
+    change({ pair: algorithm + "/" + partnerId, resource, scope, outcome });
     await tick();
     workspaceCard?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -306,12 +335,22 @@
           {/each}
         </select>
       </label>
-      <Select label="Chip" icon="chip" value={scope} options={["all", ...chips]}
-        format={id => id === "all" ? "All data" : chipName(id)} onchange={chooseChip} />
+      <label><span class="field-name"><Icon name="chip" size={15} />Chip</span>
+        <select aria-label="Chip" value={scope} onchange={event => chooseChip(event.currentTarget.value)}>
+          <option value="all">All data</option>
+          {#each chips as chip (chip)}
+            {@const unavailable = unavailableChips.some(report => report.backend === chip)}
+            <option value={chip} disabled={unavailable}>{chipName(chip)}{unavailable ? " · Insufficient shared levels" : ""}</option>
+          {/each}
+        </select>
+      </label>
       <Select label="Outcome" icon="shots" value={outcome} options={outcomeOptions.map(item => item.id)}
         format={id => (targets[id] ?? id) + " · " + outcomeOptions.find(item => item.id === id)!.pairs + " matching pairs"}
         onchange={chooseOutcome} />
     </div>
+    {#each unavailableChips.filter(r => isAll || r.backend === scope) as report (report.backend)}
+      <p class="note" role="note">{chipName(report.backend)} is unavailable for Compare decay: no algorithm pair shares at least {report.minLevels} resource levels within a collection window. Its measurements remain available in Operating range.</p>
+    {/each}
 
     {#if structure && partner && conclusion}
       <section class="summary-band {conclusion.status}" aria-label="Pair conclusion">
@@ -345,7 +384,10 @@
                 </div>
               {/if}
 
-              {#if !isAll && data && cell && windowEntries.length < data.minPeriods}
+              {#if !isAll && data && cell && !windowEntries.length}
+                <h3>Insufficient shared levels</h3>
+                <p class="metric-verdict">This pair shares at most {Math.max(0, ...Object.values(cell.overlap))} of the {data.minLevels} required resource levels within a window on {chipName(scope)}.</p>
+              {:else if !isAll && data && cell && windowEntries.length < data.minPeriods}
                 <h3>Too few comparable windows</h3>
                 <p class="metric-verdict">{windowEntries.length} of {data.minPeriods} required windows have at least {data.minLevels} shared levels.
                   Largest overlap: {Math.max(0, ...Object.values(cell.overlap))}.</p>
@@ -364,7 +406,7 @@
 
         <div class="summary-foot">
           <details class="context-disclosure">
-            <summary>About this pair &amp; cross-chip base rates</summary>
+            <summary>About this pair &amp; {isAll ? "cross-chip" : chipName(scope)} base rates</summary>
             <p class="construction-note"><strong>{structure.title}.</strong> {structure.detail}</p>
             {#if baseRateSummary.length}
               <p class="base-rate-note">
@@ -552,7 +594,7 @@
                 </div>
               </details>
             {:else}
-              <p class="note">No windows have enough shared levels for {resources[metric] ?? metric} on {isAll ? "any chip" : chipName(scope)}.</p>
+              <p class="note">Comparing {resources[metric] ?? metric} requires at least {data?.minLevels ?? 3} shared levels within a window.{#if !isAll && cell} This pair shares at most {Math.max(0, ...Object.values(cell.overlap))} on {chipName(scope)}.{/if}</p>
             {/if}
 
             <details class="coverage disclosure">
@@ -634,7 +676,7 @@
         <details class="disclosure overview-disclosure">
           <summary id="overview-title">
             How often did {targets[outcome]?.toLowerCase() ?? outcome} fall by similar amounts?
-            <span class="summary-meta">({comparableRows.length} comparable {comparableRows.length === 1 ? "resource" : "resources"} · per-chip table)</span>
+            <span class="summary-meta">(compare across chips)</span>
           </summary>
           <div class="overview">
             <div id="count-guide" class="count-key">

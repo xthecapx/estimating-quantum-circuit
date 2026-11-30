@@ -175,7 +175,7 @@ export const key = (c: Cell) => c.a + "/" + c.b;
 
 type PartnerEvidence = { id: string; cell: Cell; resources: Set<string>; comparable: boolean };
 
-export function relationshipRanking(reports: Snapshot[], outcome: string) {
+export function relationshipRanking(reports: Snapshot[], outcome: string, requireWindow = false) {
   const network = new Map<string, Map<string, PartnerEvidence>>();
   for (const report of reports) {
     for (const id of report.algorithms) {
@@ -183,7 +183,9 @@ export function relationshipRanking(reports: Snapshot[], outcome: string) {
     }
     for (const [metric, panel] of Object.entries(report.panels)) {
       for (const cell of panel[outcome] ?? []) {
-        const eligible = Object.keys(cell.periods).length >= report.minPeriods;
+        const windows = Object.keys(cell.periods).length;
+        if (requireWindow && windows === 0) continue;
+        const eligible = windows >= report.minPeriods;
         const repeated = eligible && matchingWindows(cell, report.tolerance) >= report.minPeriods;
         for (const [id, other] of [[cell.a, cell.b], [cell.b, cell.a]]) {
           const partners = network.get(id)!;
@@ -195,7 +197,7 @@ export function relationshipRanking(reports: Snapshot[], outcome: string) {
       }
     }
   }
-  return Array.from(network, ([id, entries]) => {
+  return Array.from(network.entries()).filter(([, entries]) => !requireWindow || entries.size > 0).map(([id, entries]) => {
     const partners = [...entries.values()].sort((a, b) =>
       b.resources.size - a.resources.size || Number(b.comparable) - Number(a.comparable)
       || algorithmName(a.id).localeCompare(algorithmName(b.id)));

@@ -222,6 +222,32 @@ def _canonicalize_hardware_columns(
 
 
 BRAKET_TRAINING_TABLE = "braket-repetitions-v1/dataset.csv"
+SUBMITTED_CIRCUIT_PREFIX = "submitted."
+
+
+def _align_submitted_circuit_features(frame: pd.DataFrame) -> pd.DataFrame:
+    """Populate missing ``b.*`` compiled-circuit columns from Braket ``submitted.*`` exports.
+
+    IBM exports transpiled ISA metrics under ``b.*`` while Braket exports decomposed
+    submitted-circuit metrics under ``submitted.*``. Existing non-null ``b.*`` values
+    (IBM) are never overwritten; only missing cells inherit their ``submitted.*``
+    counterparts so cross-provider and per-chip Braket models see circuit depth,
+    two-qubit counts, and complexity metrics instead of NaN.
+    """
+    sub_cols = [c for c in frame.columns if c.startswith(SUBMITTED_CIRCUIT_PREFIX)]
+    if not sub_cols:
+        return frame
+    updates: dict[str, pd.Series] = {}
+    for s_col in sub_cols:
+        b_col = "b." + s_col[len(SUBMITTED_CIRCUIT_PREFIX) :]
+        if b_col in frame.columns:
+            if frame[b_col].isna().any() and frame[s_col].notna().any():
+                updates[b_col] = frame[b_col].where(frame[b_col].notna(), frame[s_col])
+        else:
+            updates[b_col] = frame[s_col]
+    if not updates:
+        return frame
+    return frame.assign(**updates)
 
 
 def load_ml_dataset(
@@ -279,6 +305,7 @@ def load_ml_dataset(
         frames.append(braket.loc[braket["meta.split"].eq("train")])
 
     frame = pd.concat(frames, ignore_index=True).copy()
+    frame = _align_submitted_circuit_features(frame)
 
     # Normalize provider and modality columns even for datasets exported before multi-provider metadata.
     explicit_prov = (
