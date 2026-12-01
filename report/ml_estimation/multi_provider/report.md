@@ -10,7 +10,7 @@ Dataset `2fdcc81e9ec2` · chips: Cepheus-1-108Q, Forte-1, ibm_fez, ibm_kingston 
 
 Scopes: `Cepheus-1-108Q`, `Forte-1`, `ibm_fez`, `ibm_kingston`, `provider_ibm`, `pooled`.
 
-Braket export `2520fc742533` contributes 79 training jobs. The export reserves 27 jobs for testing.
+Braket export `df1bafffbd0b` contributes 79 training jobs. The export reserves 27 jobs for testing.
 
 ## Verdicts
 

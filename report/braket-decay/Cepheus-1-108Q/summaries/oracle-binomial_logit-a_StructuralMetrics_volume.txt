@@ -6,7 +6,7 @@ Model Family:                Binomial   Df Model:                            4
 Link Function:                  Logit   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -2337.2
 Date:                Mon, 30 Nov 2026   Deviance:                       4462.0
-Time:                        13:47:42   Pearson chi2:                 4.02e+03
+Time:                        18:58:51   Pearson chi2:                 4.02e+03
 No. Iterations:                     6   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ========================================================================================

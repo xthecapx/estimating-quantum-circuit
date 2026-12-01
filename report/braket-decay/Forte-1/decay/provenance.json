@@ -2,10 +2,10 @@
   "backend": "Forte-1",
   "reference_file": "dataset.csv",
   "table_source": "dataset.csv",
-  "input_jobs": 106,
+  "input_jobs": 150,
   "selected_jobs": 10,
   "configuration_count": 10,
-  "excluded_jobs": 96,
+  "excluded_jobs": 140,
   "campaign_jobs": {
     "ionq-development-v1": 10
   },
@@ -72,11 +72,11 @@
   "inputs": [
     {
       "file": "dataset.csv",
-      "sha256": "2520fc7425330a6846d383649dd20442f59000a121cf3da3af582fab29f65d92"
+      "sha256": "df1bafffbd0b486a59e4379458db008d5410e785c30f04cf8817b58dd5783023"
     }
   ],
-  "manifest_sha256": "2520fc7425330a6846d383649dd20442f59000a121cf3da3af582fab29f65d92",
-  "references_sha256": "2520fc7425330a6846d383649dd20442f59000a121cf3da3af582fab29f65d92",
+  "manifest_sha256": "df1bafffbd0b486a59e4379458db008d5410e785c30f04cf8817b58dd5783023",
+  "references_sha256": "df1bafffbd0b486a59e4379458db008d5410e785c30f04cf8817b58dd5783023",
   "analysis_source_sha256": "7cfc95cdf9a5dcd5d15a2b66f312806337d8c404be0a76c7207516c19907620d",
   "maximum_export_rate_rounding_correction": 0.0,
   "timing_available": false,

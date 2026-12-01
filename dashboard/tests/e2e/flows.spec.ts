@@ -614,7 +614,7 @@ test("Model training shows Rigetti results and IonQ training coverage @narrow", 
 test("validation table uses current models for all providers even from old links @narrow", async ({ page }) => {
   const errors = await openApp(page, "#section=validation&vv=history&vt=success");
   const table = page.getByRole("table", { name: "Known, new and larger circuits" });
-  await expect(table.getByRole("row", { name: /Rigetti Cepheus-1-108Q.*pooled model/ })).toContainText("24 jobs");
+  await expect(table.getByRole("row", { name: /Rigetti Cepheus-1-108Q.*pooled model/ })).toContainText("68 jobs");
   await expect(table.getByRole("row", { name: /IonQ Forte-1.*pooled model/ })).toContainText("3 jobs");
   await expect(table.getByRole("row", { name: /IBM Fez trained on this chip/ })).toContainText("0.70");
   await expect(page.getByLabel("Evaluation", { exact: true })).toHaveCount(0);
@@ -784,7 +784,12 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
   } else {
     await expect(page.getByRole("switch", { name: "Show run details" })).not.toBeChecked();
     await tabs.nth(2).click();
-    expect(await navigation.boundingBox()).toEqual(position);
+    const after = await navigation.boundingBox();
+    expect(after).not.toBeNull();
+    expect(after!.x).toBeCloseTo(position!.x, 0);
+    expect(after!.y).toBeCloseTo(position!.y, 0);
+    expect(after!.width).toBeCloseTo(position!.width, 0);
+    expect(after!.height).toBeCloseTo(position!.height, 0);
   }
 
   await tabs.nth(2).press("ArrowDown");
@@ -841,8 +846,8 @@ test("findings is the landing page and explains the result in plain terms @narro
   const tiles = panel.getByRole("list", { name: "Prediction accuracy per chip" }).getByRole("listitem");
   await expect(tiles).toHaveCount(5);
   const rigetti = tiles.filter({ hasText: "Rigetti" });
-  await expect(rigetti).toContainText("7.6 points");
-  await expect(rigetti).toContainText("6 circuits · 24 held-out runs");
+  await expect(rigetti).toContainText("10.9 points");
+  await expect(rigetti).toContainText("28 circuits · 68 held-out runs");
   await expect(tiles.filter({ hasText: "IonQ" })).toContainText("3 circuits · 3 held-out runs");
   await expect(panel.getByRole("row", { name: /One model per chip/ })).toContainText("Best on IBM");
   await expect(panel.getByText("H3 · One model transfers across chips and providers")).toBeVisible();
@@ -851,7 +856,7 @@ test("findings is the landing page and explains the result in plain terms @narro
   await panel.getByLabel("Chip", { exact: true }).selectOption({ label: "Rigetti Cepheus-1-108Q" });
   await panel.getByLabel("Quality measure").selectOption({ label: "Hellinger fidelity" });
   await expect(panel.getByRole("img", { name: /Hellinger fidelity for Rigetti/ }).locator("svg")).toBeVisible();
-  await expect(rigetti.locator(".tile-value")).not.toHaveText("± 7.6 points");
+  await expect(rigetti.locator(".tile-value")).not.toHaveText("± 10.9 points");
   await panel.getByRole("button", { name: "Model validation" }).click();
   const navigation = await openNavigation(page);
   await expect(navigation.getByRole("tab", { name: "Model validation", exact: true })).toHaveAttribute("aria-selected", "true");

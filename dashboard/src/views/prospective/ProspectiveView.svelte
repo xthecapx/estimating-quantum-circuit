@@ -85,8 +85,8 @@
   const points = (mae?: number | null) => (mae == null || !Number.isFinite(mae) ? "—" : `${(mae * 100).toFixed(1)} points`);
   const chipBadge = (c: ChipRun): { text: string; warm: boolean } => {
     if (c.qpu === "unseen") return { text: "unseen QPU", warm: true };
-    if (c.backend === "Forte-1") return { text: "7 train · 3 test", warm: true };
-    if (c.backend === "Cepheus-1-108Q") return { text: "72 train · 24 test", warm: false };
+    if (c.backend === "Forte-1") return { text: `7 train · ${c.jobs} test`, warm: true };
+    if (c.backend === "Cepheus-1-108Q") return { text: `72 train · ${c.jobs} test`, warm: false };
     return { text: "seen QPU", warm: false };
   };
 </script>

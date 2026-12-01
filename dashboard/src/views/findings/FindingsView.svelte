@@ -223,9 +223,9 @@
             {#if c.qpu === "unseen"}
               <span class="tag warm">never trained on</span>
             {:else if c.backend === "Forte-1"}
-              <span class="tag warm">7 train · 3 test</span>
+              <span class="tag warm">7 train · {c.jobs} test</span>
             {:else if c.backend === "Cepheus-1-108Q"}
-              <span class="tag">72 train · 24 test</span>
+              <span class="tag">72 train · {c.jobs} test</span>
             {:else}
               <span class="tag">trained on</span>
             {/if}
@@ -523,8 +523,8 @@
         <li>
           <strong>Provider sample sizes:</strong> training holds 2,409 IBM jobs
           vs 72 Rigetti and 7 IonQ jobs (IonQ skipped development window 2 to
-          stay inside the $200 Braket cap; 12 Rigetti and 4 IonQ prospective
-          validation tasks remain prepared for Stage 3).
+          stay inside the Braket budget cap; 4 IonQ prospective validation tasks
+          remain prepared for after IonQ Forte-1 maintenance ends on Dec 18, 2026).
         </li>
         <li>
           <strong>Compiled vs submitted circuits on Braket:</strong> Braket
@@ -533,9 +533,14 @@
           final physical layouts.
         </li>
         <li>
-          <strong>Small Braket test sets:</strong> held-out scores cover 41
-          circuits per IBM chip, 6 on Rigetti (24 runs), and 3 on IonQ (too small
-          for R²; error is reported in points only).
+          <strong>Braket held-out sets:</strong> held-out scores cover 41
+          circuits per IBM chip,
+          {orderedChips.find((c) => c.backend === "Cepheus-1-108Q")?.configs ?? 28}
+          on Rigetti
+          ({orderedChips.find((c) => c.backend === "Cepheus-1-108Q")?.jobs ?? 68}
+          runs, including 44 pre-registered Stage 3 prospective runs), and
+          {orderedChips.find((c) => c.backend === "Forte-1")?.configs ?? 3} on
+          IonQ (too small for R²; error is reported in points only).
         </li>
         <li>
           <strong>Model selection vs fresh test:</strong> IBM's comparison table
