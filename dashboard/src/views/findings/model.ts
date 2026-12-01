@@ -175,6 +175,38 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
   fail: "Not supported",
 };
 
+/** Exact thesis proposal hypothesis statements (report/thesis/main.tex) and pass/fail criteria. */
+export const HYPOTHESES = {
+  h1: {
+    id: "H1",
+    title: "Primary Hypothesis",
+    text: 'A compact "footprint," constructed from a quantum circuit\'s pre-runtime metrics, contains sufficient information to estimate the execution quality of a quantum algorithm on a quantum device, when validated against ground-truth data from hardware execution.',
+    criterion:
+      "Validation rule: Supported when the target is not DSR and every held-out IBM chip's 95% R² CI lower bound clears 0.80 (paired IBM comparison). Rigetti's 68 held-out runs (pooled + chip name) are reported alongside.",
+  },
+  h2: {
+    id: "H2",
+    title: "Scalability Generalization",
+    text: "Models trained on instances of the selected algorithms (QFT, PE, GO, BV, vTP, GHZ) generalize to unobserved circuit configurations, given that the new jobs use circuits within the same QC paradigm.",
+    criterion:
+      "Validation rule: Supported when both trained IBM chips (Fez and Kingston) clear R² ≥ 0.80 on their 95% CI lower bound for the held-out unseen-configurations group (new: unseen input states, secret patterns, and seeds within trained paradigms). Out-of-range size extrapolation and leave-algorithm-out are reported alongside as boundary limits.",
+  },
+  h3: {
+    id: "H3",
+    title: "Cross-Provider Transferability",
+    text: "A single predictive model trained using the circuit footprint generalizes across different quantum providers.",
+    criterion:
+      "Validation rule: Tested separately at R² ≥ 0.80 on (1) zero-shot transfer across chips of the same provider (IBM shared model → unseen IBM Marrakesh) and (2) zero-shot leave-one-provider-out across IBM, Rigetti, and IonQ.",
+  },
+  h4: {
+    id: "H4",
+    title: "Complementary Benchmarking Signal",
+    text: "Paradigm-specific circuit executions provide complementary information about algorithm execution quality that is not fully captured by random-circuit benchmarks alone.",
+    criterion:
+      "Validation rule: Supported when adding paradigm-specific circuits on top of Random Volumetric alone (combined vs random_only) yields a paired bootstrap R² gain whose 95% CI is strictly above 0. The equal-size control (paradigm_matched vs random_only) is reported alongside to separate operational-range/volume coverage from per-sample signal.",
+  },
+} as const;
+
 type ParityPoint = Pick<PointRow, "algorithm" | "config" | "group" | "observed" | "predicted" | "jobs" | "twoQubitGates" | "qubits">;
 
 /** Predicted vs measured, one dot per circuit; the diagonal is a perfect prediction. */

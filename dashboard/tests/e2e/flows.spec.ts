@@ -850,7 +850,9 @@ test("findings is the landing page and explains the result in plain terms @narro
   await expect(rigetti).toContainText("28 circuits · 68 held-out runs");
   await expect(tiles.filter({ hasText: "IonQ" })).toContainText("3 circuits · 3 held-out runs");
   await expect(panel.getByRole("row", { name: /One model per chip/ })).toContainText("Best on IBM");
-  await expect(panel.getByText("H3 · One model transfers across chips and providers")).toBeVisible();
+  await expect(panel.getByText("H3 · Cross-Provider Transferability")).toBeVisible();
+  await expect(panel.getByText(/A single predictive model trained using the circuit footprint generalizes across different quantum providers/)).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Validation rule for H1" })).toBeVisible();
   await expect(panel.getByText("Partly supported")).toHaveCount(0);
   await expect(panel.getByText("0 of 4 comparable pairs")).toBeVisible();
   await panel.getByLabel("Chip", { exact: true }).selectOption({ label: "Rigetti Cepheus-1-108Q" });

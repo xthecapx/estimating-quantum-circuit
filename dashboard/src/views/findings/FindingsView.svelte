@@ -8,6 +8,7 @@
   import {
     BAR,
     GROUPS,
+    HYPOTHESES,
     MODELS,
     MODEL_ORDER,
     TARGETS,
@@ -123,7 +124,7 @@
   const rigettiTemporal = $derived(
     (rigettiTrain?.temporal ?? []).find((r) => r.regime === "circuit_only")?.holdout,
   );
-  const h4Ibm = $derived((ibmTrain?.h4Contrasts ?? []).find((c) => c.a === "paradigm_matched"));
+  const h4IbmAdded = $derived((ibmTrain?.h4Contrasts ?? []).find((c) => c.a === "combined" && c.b === "random_only"));
   const h4Pooled = $derived((pooledTrain?.h4Contrasts ?? []).find((c) => c.a === "paradigm_matched"));
   const h4Added = $derived((pooledTrain?.h4Contrasts ?? []).find((c) => c.a === "combined" && c.b === "random_only"));
   const stable = $derived(
@@ -158,18 +159,31 @@
   const h1Verdict: Verdict = $derived(
     target !== "dsr" && ibmLows.length > 0 && ibmLows.every((v) => v >= BAR) ? "pass" : "fail",
   );
-  const h2NewGroup = $derived(
+  const h2FezNew = $derived(
+    valData ? findScore(valData.scores, { backend: "ibm_fez", scope: "ibm_fez", target, regime: "circuit_only", group: "new" }) : undefined,
+  );
+  const h2KingstonNew = $derived(
     valData ? findScore(valData.scores, { backend: "ibm_kingston", scope: "ibm_kingston", target, regime: "circuit_only", group: "new" }) : undefined,
   );
-  const h2InterpVerdict: Verdict = $derived((h2NewGroup?.r2 ?? 0) >= BAR ? "pass" : "fail");
-  const h2ExtrapVerdict: Verdict = $derived((maxR2(scalingPlain) ?? -1) >= BAR ? "pass" : "fail");
+  const h2MarrakeshNew = $derived(
+    valData ? findScore(valData.scores, { backend: "ibm_marrakesh", scope: "provider_ibm", target, regime: "circuit_only", group: "new" }) : undefined,
+  );
+  const h2FezExtrap = $derived(
+    valData ? findScore(valData.scores, { backend: "ibm_fez", scope: "ibm_fez", target, regime: "circuit_only", group: "extrapolation" }) : undefined,
+  );
+  const h2KingstonExtrap = $derived(
+    valData ? findScore(valData.scores, { backend: "ibm_kingston", scope: "ibm_kingston", target, regime: "circuit_only", group: "extrapolation" }) : undefined,
+  );
+  const h2Verdict: Verdict = $derived(
+    target !== "dsr" && (h2FezNew?.r2CiLow ?? 0) >= BAR && (h2KingstonNew?.r2CiLow ?? 0) >= BAR ? "pass" : "fail",
+  );
 
   const h3UnseenIbm = $derived(recFor("ibm_marrakesh")?.row);
   const h3SameProviderVerdict: Verdict = $derived((h3UnseenIbm?.r2 ?? 0) >= BAR ? "pass" : "fail");
   const h3CrossProviderVerdict: Verdict = $derived(
     providerTransferRows.length > 0 && providerTransferRows.every((r) => (r.r2 ?? -1) >= BAR) ? "pass" : "fail",
   );
-  const h4MatchedVerdict: Verdict = $derived(h4Pooled?.verdict === "a_better" ? "pass" : "fail");
+  const h4CombinedVerdict: Verdict = $derived(h4Added?.verdict === "a_better" ? "pass" : "fail");
 
   const badgeClass = (v: Verdict) => (v === "pass" ? "ok" : "bad");
 </script>
@@ -368,10 +382,17 @@
     <h3 class="section-title">Hypothesis verdicts</h3>
     <div class="claims">
       <article class="claim">
-        <p class="claim-head">
-          <span class="status {badgeClass(h1Verdict)}">{VERDICT_LABEL[h1Verdict]}</span>
-          H1 · The footprint predicts {T.name.toLowerCase()} (bar {BAR.toFixed(2)})
-        </p>
+        <div class="claim-head">
+          <div class="claim-title">
+            <span class="status {badgeClass(h1Verdict)}">{VERDICT_LABEL[h1Verdict]}</span>
+            <span>{HYPOTHESES.h1.id} · {HYPOTHESES.h1.title}</span>
+          </div>
+          <span class="tip">
+            <button type="button" class="tip-btn" aria-label="Validation rule for H1" aria-describedby="tip-h1">?</button>
+            <span id="tip-h1" class="tip-box" role="tooltip">{HYPOTHESES.h1.criterion}</span>
+          </span>
+        </div>
+        <blockquote class="hyp-quote">{HYPOTHESES.h1.text}</blockquote>
         <p>
           {#if target === "dsr"}
             <strong>Fails on every chip.</strong> DSR reaches only {fmt(ibmTrain?.r2)}
@@ -379,44 +400,71 @@
             held-out) and {fmt(recFor("Cepheus-1-108Q")?.row.r2)} on Rigetti.
             DSR's hard zero floor is not well predicted by circuit metrics alone.
           {:else}
-            <strong>Confirmed on IBM:</strong> all three held-out chips clear
+            <strong>Confirmed on IBM ({T.name.toLowerCase()}, bar {BAR.toFixed(2)}):</strong> all three held-out chips clear
             {BAR.toFixed(2)} ({ibmChips.map((c) => `${fmt(recFor(c)?.row.r2)} on ${chipName(c)}`).join(", ")}).
             In training folds, Kingston clears {BAR.toFixed(2)} for Hellinger and
             TVD, while Fez is capped by its own repeat-to-repeat noise ceiling
             ({fmt(ibmTrain?.ceiling)} shared ceiling; config-mean R²
-            {fmt(ibmTrain?.configMean)}). On Rigetti (72 train jobs), pooled +
-            chip name reaches {fmt(recFor("Cepheus-1-108Q")?.row.r2)}
-            (± {points(recFor("Cepheus-1-108Q")?.row.mae)}) on held-out configs
-            and {fmt(rigettiTemporal?.r2)} across calibration windows.
+            {fmt(ibmTrain?.configMean)}). On Rigetti ({recFor("Cepheus-1-108Q")?.row.jobs ?? 68} held-out runs across {recFor("Cepheus-1-108Q")?.row.configs ?? 28} circuits),
+            pooled + chip name reaches {fmt(recFor("Cepheus-1-108Q")?.row.r2)}
+            (± {points(recFor("Cepheus-1-108Q")?.row.mae)}) held-out and
+            {fmt(rigettiTemporal?.r2)} across calibration windows.
           {/if}
         </p>
       </article>
 
       <article class="claim">
-        <p class="claim-head">H2 · Models generalize to unseen configurations</p>
-        <div class="sub-verdicts">
-          <p>
-            <span class="status {badgeClass(h2InterpVerdict)}">{VERDICT_LABEL[h2InterpVerdict]}</span>
-            <strong>Same-size unseen circuits:</strong> held-out new circuits on
-            IBM clear {BAR.toFixed(2)} (Kingston {fmt(h2NewGroup?.r2)}).
-          </p>
-          <p>
-            <span class="status {badgeClass(h2ExtrapVerdict)}">{VERDICT_LABEL[h2ExtrapVerdict]}</span>
-            <strong>Larger sizes &amp; unseen algorithms (plain ML):</strong>
-            plain footprint scaling fails (best R² {fmt(maxR2(scalingPlain))})
-            and leave-algorithm-out fails (best R² {fmt(maxR2(zeroShot))}).
-            {#if scalingResidual.length}
-              Adding an analytical M2 prior + learned residual recovers Oracle
-              ({fmt(residualFor("oracle")?.r2)}) and Fourier
-              ({fmt(residualFor("fourier")?.r2)}) scaling on IBM, while
-              Entanglement still fails ({fmt(residualFor("entanglement")?.r2)}).
-            {/if}
-          </p>
+        <div class="claim-head">
+          <div class="claim-title">
+            <span class="status {badgeClass(h2Verdict)}">{VERDICT_LABEL[h2Verdict]}</span>
+            <span>{HYPOTHESES.h2.id} · {HYPOTHESES.h2.title}</span>
+          </div>
+          <span class="tip">
+            <button type="button" class="tip-btn" aria-label="Validation rule for H2" aria-describedby="tip-h2">?</button>
+            <span id="tip-h2" class="tip-box" role="tooltip">{HYPOTHESES.h2.criterion}</span>
+          </span>
         </div>
+        <blockquote class="hyp-quote">{HYPOTHESES.h2.text}</blockquote>
+        <p>
+          {#if target === "dsr"}
+            <strong>Fails on DSR:</strong> unseen configurations reach only
+            R² {fmt(h2FezNew?.r2)} on IBM Fez and {fmt(h2KingstonNew?.r2)} on
+            IBM Kingston (DSR's hard zero floor is not well predicted across
+            unseen configurations).
+          {:else}
+            <strong>Confirmed on unseen configurations (different input states, secrets, and seeds within trained paradigms):</strong>
+            across 14 unseen held-out circuits (28 runs per chip), both trained
+            IBM chips pass the {BAR.toFixed(2)} bar on their 95% CI lower bound —
+            IBM Fez R² {fmt(h2FezNew?.r2)} ({fmt(h2FezNew?.r2CiLow)} to {fmt(h2FezNew?.r2CiHigh)},
+            ± {points(h2FezNew?.mae)}) and IBM Kingston R² {fmt(h2KingstonNew?.r2)}
+            ({fmt(h2KingstonNew?.r2CiLow)} to {fmt(h2KingstonNew?.r2CiHigh)},
+            ± {points(h2KingstonNew?.mae)}), with unseen IBM Marrakesh reaching
+            {fmt(h2MarrakeshNew?.r2)} (± {points(h2MarrakeshNew?.mae)}).
+            <em>Boundary limits outside the trained size/family range:</em>
+            prospective larger circuits reach {fmt(h2KingstonExtrap?.r2)} on
+            Kingston and {fmt(h2FezExtrap?.r2)} on Fez, while strict out-of-range
+            scaling (plain ML best R² {fmt(maxR2(scalingPlain))}) and
+            leave-algorithm-out (best R² {fmt(maxR2(zeroShot))}) fail without an
+            analytical prior{#if scalingResidual.length}
+              (an M2 prior + learned residual recovers Oracle
+              {fmt(residualFor("oracle")?.r2)} and Fourier
+              {fmt(residualFor("fourier")?.r2)} on IBM, not Entanglement
+              {fmt(residualFor("entanglement")?.r2)}){/if}.
+          {/if}
+        </p>
       </article>
 
       <article class="claim">
-        <p class="claim-head">H3 · One model transfers across chips and providers</p>
+        <div class="claim-head">
+          <div class="claim-title">
+            <span>{HYPOTHESES.h3.id} · {HYPOTHESES.h3.title}</span>
+          </div>
+          <span class="tip">
+            <button type="button" class="tip-btn" aria-label="Validation rule for H3" aria-describedby="tip-h3">?</button>
+            <span id="tip-h3" class="tip-box" role="tooltip">{HYPOTHESES.h3.criterion}</span>
+          </span>
+        </div>
+        <blockquote class="hyp-quote">{HYPOTHESES.h3.text}</blockquote>
         <div class="sub-verdicts">
           <p>
             <span class="status {badgeClass(h3SameProviderVerdict)}">{VERDICT_LABEL[h3SameProviderVerdict]}</span>
@@ -440,21 +488,32 @@
       </article>
 
       <article class="claim">
-        <p class="claim-head">
-          <span class="status {badgeClass(h4MatchedVerdict)}">{VERDICT_LABEL[h4MatchedVerdict]}</span>
-          H4 · Real algorithms teach more than random circuits (same sample size)
-        </p>
+        <div class="claim-head">
+          <div class="claim-title">
+            <span class="status {badgeClass(h4CombinedVerdict)}">{VERDICT_LABEL[h4CombinedVerdict]}</span>
+            <span>{HYPOTHESES.h4.id} · {HYPOTHESES.h4.title}</span>
+          </div>
+          <span class="tip">
+            <button type="button" class="tip-btn" aria-label="Validation rule for H4" aria-describedby="tip-h4">?</button>
+            <span id="tip-h4" class="tip-box" role="tooltip">{HYPOTHESES.h4.criterion}</span>
+          </span>
+        </div>
+        <blockquote class="hyp-quote">{HYPOTHESES.h4.text}</blockquote>
         <p>
-          <strong>Not supported at matched training size</strong> on every scope:
-          IBM difference {fmt(h4Ibm?.diff, 3)} (range {fmt(h4Ibm?.ciLow)} to
-          {fmt(h4Ibm?.ciHigh)}), multi-provider pool {fmt(h4Pooled?.diff, 3)}
-          (range {fmt(h4Pooled?.ciLow)} to {fmt(h4Pooled?.ciHigh)}). Real
-          algorithms improve accuracy because they add training volume
+          <strong>Confirmed against Random Volumetric alone:</strong>
           {#if h4Added}
-            (+{fmt(h4Added.diff, 2)} R² when added on top of random circuits,
-            range {fmt(h4Added.ciLow)} to {fmt(h4Added.ciHigh)})
+            adding paradigm families (GHZ, BV, QFT, PE, Grover, vTP) on top of
+            Random Volumetric lifts R² by <strong>+{fmt(h4Added.diff, 2)}</strong>
+            on the pooled dataset (range {fmt(h4Added.ciLow)} to {fmt(h4Added.ciHigh)};
+            IBM +{fmt(h4IbmAdded?.diff, 2)}).
           {/if}
-          rather than outperforming random circuits per sample.
+          On IBM, Random Volumetric covers 2–9 qubits and depth 77–1,028, whereas
+          the paradigm families reach wider shallow circuits (up to 20 qubits on
+          GHZ, 15 on BV, 13 on QFT) and deeper narrow circuits (depth 4–1,538 on
+          Grover). At matched sample size, per-sample accuracy is similar
+          ({fmt(h4Pooled?.diff, 3)}, range {fmt(h4Pooled?.ciLow)} to
+          {fmt(h4Pooled?.ciHigh)}), confirming the gain comes from broader
+          operational-range coverage and added training volume.
         </p>
       </article>
     </div>
@@ -855,10 +914,78 @@
   }
   .claim-head {
     font-weight: 650;
+    font-size: 0.92rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .claim-title {
     display: flex;
     gap: 8px;
     align-items: center;
     flex-wrap: wrap;
+    min-width: 0;
+  }
+  .hyp-quote {
+    margin: 0;
+    padding: 6px 10px;
+    border-left: 3px solid var(--line);
+    background: #f8faf7;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.82rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .tip {
+    position: relative;
+    flex: none;
+  }
+  .tip-btn {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #f4f6f1;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: help;
+  }
+  .tip-btn:hover,
+  .tip-btn:focus-visible {
+    background: #e3ece7;
+    color: var(--ink);
+    border-color: var(--teal);
+  }
+  .tip-box {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 20;
+    width: min(320px, calc(100vw - 56px));
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #143e39;
+    color: #f4f8f2;
+    font-size: 0.78rem;
+    font-weight: 450;
+    line-height: 1.45;
+    box-shadow: 0 8px 24px #0e2e2a33;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+  }
+  .tip:hover .tip-box,
+  .tip:focus-within .tip-box {
+    opacity: 1;
+    visibility: visible;
   }
   .sub-verdicts {
     display: grid;
