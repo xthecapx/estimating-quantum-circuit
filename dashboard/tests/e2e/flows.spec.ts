@@ -735,7 +735,7 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
     await expect(drawer).toBeVisible();
     await expect(drawer).toHaveClass(/collapsed/);
     await expect.poll(async () => (await drawer.boundingBox())!.width).toBeLessThanOrEqual(70);
-    await expect(drawer.getByRole("tab")).toHaveCount(7);
+    await expect(drawer.getByRole("tab")).toHaveCount(8);
     await expect(drawer.getByRole("tab", { name: "Compare decay" })).toHaveAttribute("title", "Compare decay");
 
     // Collapsed icon buttons stay interactive.
@@ -755,16 +755,17 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
   await expect(navigation).toHaveAttribute("aria-orientation", "vertical");
   const tabs = navigation.getByRole("tab");
   await expect(tabs).toHaveText([
-    "Findings", "Operating range", "Compare decay", "Footprint",
+    "Findings", "Methodology", "Operating range", "Compare decay", "Footprint",
     "Models in action", "Model training & CV", "Execution cost model",
   ]);
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
   await expect(tabs.first()).toHaveAccessibleDescription("Summary");
-  await expect(tabs.nth(1)).toHaveAccessibleDescription("Experiment plots");
-  await expect(tabs.nth(3)).toHaveAccessibleDescription("Prediction models");
+  await expect(tabs.nth(1)).toHaveAccessibleDescription("Summary");
+  await expect(tabs.nth(2)).toHaveAccessibleDescription("Experiment plots");
+  await expect(tabs.nth(4)).toHaveAccessibleDescription("Prediction models");
 
   // All section links stack in a single vertical column.
-  const boxes = await Promise.all(Array.from({ length: 7 }, (_, i) => tabs.nth(i).boundingBox()));
+  const boxes = await Promise.all(Array.from({ length: 8 }, (_, i) => tabs.nth(i).boundingBox()));
   for (let i = 1; i < boxes.length; i++) {
     expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y);
     expect(Math.abs(boxes[i]!.x - boxes[0]!.x)).toBeLessThanOrEqual(1);
@@ -772,18 +773,18 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
 
   const position = await navigation.boundingBox();
   if (isMobile) {
-    await tabs.nth(2).click();
+    await tabs.nth(3).click();
     await expect(drawer).toBeHidden();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await toggle.click();
-    await expect(tabs.nth(2)).toBeFocused();
+    await expect(tabs.nth(3)).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(toggle).toBeFocused();
     await toggle.click();
   } else {
     await expect(page.getByRole("switch", { name: "Show run details" })).not.toBeChecked();
-    await tabs.nth(2).click();
+    await tabs.nth(3).click();
     const after = await navigation.boundingBox();
     expect(after).not.toBeNull();
     expect(after!.x).toBeCloseTo(position!.x, 0);
@@ -792,10 +793,10 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
     expect(after!.height).toBeCloseTo(position!.height, 0);
   }
 
-  await tabs.nth(2).press("ArrowDown");
-  await expect(tabs.nth(3)).toBeFocused();
+  await tabs.nth(3).press("ArrowDown");
+  await expect(tabs.nth(4)).toBeFocused();
   await expect(page).toHaveURL(/section=footprint/);
-  await tabs.nth(3).press("End");
+  await tabs.nth(4).press("End");
   await expect(tabs.last()).toBeFocused();
   await expect(page).toHaveURL(/section=cost/);
   await tabs.last().press("Home");
@@ -869,5 +870,21 @@ test("findings is the landing page and explains the result in plain terms @narro
   const navigation = await openNavigation(page);
   await expect(navigation.getByRole("tab", { name: "Models in action", exact: true })).toHaveAttribute("aria-selected", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("methodology tab explains training pipeline, selection rules and libraries @narrow", async ({ page }) => {
+  const errors = await openApp(page, "#section=methodology");
+  const panel = page.getByRole("region", { name: "Methodology" });
+  await expect(panel.getByRole("heading", { name: /How we train, select, and test/ })).toBeVisible();
+  await expect(panel.getByRole("list", { name: "QAQS training pipeline" }).getByRole("listitem")).toHaveCount(4);
+  await expect(panel.getByRole("table", { name: "Candidate models and tuning grids" }).locator("tbody tr")).toHaveCount(8);
+  await expect(panel.getByRole("table", { name: "Validation protocols" }).locator("tbody tr")).toHaveCount(3);
+  await expect(panel.getByRole("table", { name: "Libraries and software stack" })).toContainText("qiskit-qward");
+  await expect(panel.getByRole("table", { name: "Libraries and software stack" })).toContainText("scikit-learn");
+  await expect(panel.getByRole("table", { name: "Libraries and software stack" })).toContainText("shap");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await panel.getByRole("button", { name: "Open Model training & CV →" }).click();
+  await expect(page).toHaveURL(/section=estimation/);
   expect(errors).toEqual([]);
 });

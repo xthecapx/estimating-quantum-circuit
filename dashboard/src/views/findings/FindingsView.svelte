@@ -649,6 +649,7 @@
       </ul>
       <p class="links">
         Details:
+        <button type="button" onclick={() => onnavigate("methodology")}>Methodology</button>
         <button type="button" onclick={() => onnavigate("validation")}>Models in action</button>
         <button type="button" onclick={() => onnavigate("decay")}>Compare decay</button>
         <button type="button" onclick={() => onnavigate("footprint")}>Footprint metrics</button>

@@ -9,7 +9,10 @@ import { formatHash, parseHash, type UrlState } from "./url";
 export const sectionGroups: TabGroup[] = [
   {
     label: "Summary", icon: "experiment",
-    tabs: [{ id: "findings", label: "Findings", icon: "experiment" }],
+    tabs: [
+      { id: "findings", label: "Findings", icon: "experiment" },
+      { id: "methodology", label: "Methodology", icon: "book" },
+    ],
   },
   {
     label: "Experiment plots", icon: "compare",

@@ -13,6 +13,7 @@
   import ProspectiveView from "./views/prospective/ProspectiveView.svelte";
   import CostView from "./views/cost/CostView.svelte";
   import FindingsView from "./views/findings/FindingsView.svelte";
+  import MethodologyView from "./views/methodology/MethodologyView.svelte";
 
   const DESKTOP_MEDIA = "(min-width: 960px)";
   const dashboard = createDashboard();
@@ -148,12 +149,6 @@
               Which circuit metrics earned a place in the footprint? Explore the
               selection experiment for each chip and prediction target.
             </p>
-          {:else if section === "estimation"}
-            <p class="intro">
-              How the models were built and selected on the training data:
-              regressors, circuit footprints, analytical baselines and the H2–H4
-              analyses. For the conclusions, see Findings.
-            </p>
           {/if}
 
           {#if section === "findings"}
@@ -164,6 +159,8 @@
               decay={index?.decayReports ?? {}}
               onnavigate={dashboard.selectSection}
             />
+          {:else if section === "methodology"}
+            <MethodologyView onnavigate={dashboard.selectSection} />
           {:else if section === "decay"}
             <CompareDecay
               {explorer}
