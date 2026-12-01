@@ -1,5 +1,8 @@
 {
   "prepared_hash": "d9af098903b79f0feefc137d31b96d63743327a078c6ffb307a8b282c4563602",
-  "status": "prepared",
-  "task_arn": null
+  "status": "submitted",
+  "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/60881c19-629d-4e50-9352-e2214790828b",
+  "submission_started_at": "2026-12-01T13:25:15.942829+00:00",
+  "account_id": "265556963705",
+  "submitted_at": "2026-12-01T13:25:16.383732+00:00"
 }
