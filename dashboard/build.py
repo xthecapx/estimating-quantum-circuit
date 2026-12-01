@@ -306,6 +306,34 @@ def pooled_training_comparison(output, archived, current):
     return rows
 
 
+def _collect_playground(output, digest):
+    src_dir = PROJECT / "experiments" / "playground"
+    manifest_path = src_dir / "manifest.json"
+    out_dir = output / "playground"
+    if out_dir.exists():
+        for stale in out_dir.glob("*.json"):
+            stale.unlink()
+    if not manifest_path.is_file():
+        return None
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("manifestHash") != digest:
+        return None
+    out_dir.mkdir(parents=True, exist_ok=True)
+    files = {}
+    for path in sorted(src_dir.glob("*.json")):
+        if path.name == "manifest.json":
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        file_digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+        out_name = f"playground/{path.stem}-{file_digest}.json"
+        write_json(output / out_name, payload)
+        files[path.name] = out_name
+    manifest_digest = hashlib.sha256(manifest_path.read_bytes()).hexdigest()[:12]
+    manifest_out = f"playground/manifest-{manifest_digest}.json"
+    write_json(output / manifest_out, manifest)
+    return {"manifest": manifest_out, "files": files}
+
+
 def build(tables, output):
     """Validate the tables and write the public data files that the Vite app fetches.
 
@@ -320,6 +348,7 @@ def build(tables, output):
     validation_reports = {}
     cost_reports = {}
     comparison_reports = {}
+    playground_reports = None
     manifest = Path(tables) / "dataset_manifest.json"
     if manifest.is_file():
         digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
@@ -341,6 +370,7 @@ def build(tables, output):
         comparison_reports = _collect_validated_reports(
             "experiments/comparison", "comparison", tables, output, digest
         )
+        playground_reports = _collect_playground(output, digest)
     write_json(
         output / "index.json",
         {
@@ -354,6 +384,7 @@ def build(tables, output):
             "prospectiveReports": validation_reports,
             "costReports": cost_reports,
             "comparisonReports": comparison_reports,
+            "playgroundReports": playground_reports,
         },
     )
     write_json(

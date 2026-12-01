@@ -655,6 +655,7 @@
         <button type="button" onclick={() => onnavigate("footprint")}>Footprint metrics</button>
         <button type="button" onclick={() => onnavigate("estimation")}>Model training &amp; CV</button>
         <button type="button" onclick={() => onnavigate("cost")}>Execution cost</button>
+        <button type="button" onclick={() => onnavigate("playground")}>Playground</button>
         <button type="button" onclick={() => onnavigate("range")}>Raw experiment data</button>
       </p>
     </article>

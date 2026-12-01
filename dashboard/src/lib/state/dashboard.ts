@@ -28,6 +28,7 @@ export const sectionGroups: TabGroup[] = [
       { id: "validation", label: "Models in action", icon: "validation" },
       { id: "estimation", label: "Model training & CV", icon: "sliders" },
       { id: "cost", label: "Execution cost model", icon: "cost" },
+      { id: "playground", label: "Playground", icon: "play" },
     ],
   },
 ];
@@ -56,6 +57,12 @@ function choicesFromUrl(url: UrlState) {
       split: url.costSplit === "unseen_circuit" ? "unseen_circuit" : "new_run",
       circuit: url.costCircuit || "", shots: url.costShots || "1024", price: url.costPrice || "",
     },
+    playground: {
+      tab: url.pgTab === "cost" ? "cost" : "quality",
+      scope: url.pgScope || "ibm_fez",
+      target: url.pgTarget || "success",
+      chip: url.pgChip || "ibm_fez",
+    },
   };
 }
 
@@ -64,6 +71,7 @@ export type DecayChoices = DashboardChoices["decay"];
 export type EstimationChoices = DashboardChoices["estimation"];
 export type ProspectiveChoices = DashboardChoices["prospective"];
 export type CostChoices = DashboardChoices["cost"];
+export type PlaygroundChoices = DashboardChoices["playground"];
 
 interface DashboardState extends DashboardChoices {
   index?: IndexData;
@@ -72,7 +80,7 @@ interface DashboardState extends DashboardChoices {
 }
 
 function activeRoute(state: DashboardState, current: Explorer): UrlState {
-  const { section, decay, estimation, prospective, cost } = state;
+  const { section, decay, estimation, prospective, cost, playground } = state;
   switch (section) {
     case "range":
       return { ...current.toUrl(), section };
@@ -92,6 +100,8 @@ function activeRoute(state: DashboardState, current: Explorer): UrlState {
       return { section, valTarget: prospective.target, valRegime: prospective.regime, valChip: prospective.chip };
     case "cost":
       return { section, costSplit: cost.split, costCircuit: cost.circuit, costShots: cost.shots, costPrice: cost.price };
+    case "playground":
+      return { section, pgTab: playground.tab, pgScope: playground.scope, pgTarget: playground.target, pgChip: playground.chip };
     default:
       return { section };
   }

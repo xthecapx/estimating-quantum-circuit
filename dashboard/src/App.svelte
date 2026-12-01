@@ -14,6 +14,7 @@
   import CostView from "./views/cost/CostView.svelte";
   import FindingsView from "./views/findings/FindingsView.svelte";
   import MethodologyView from "./views/methodology/MethodologyView.svelte";
+  import PlaygroundView from "./views/playground/PlaygroundView.svelte";
 
   const DESKTOP_MEDIA = "(min-width: 960px)";
   const dashboard = createDashboard();
@@ -173,6 +174,12 @@
               reports={index?.costReports ?? {}}
               choices={$dashboard.cost}
               onchange={(cost) => dashboard.setChoices({ cost })}
+            />
+          {:else if section === "playground"}
+            <PlaygroundView
+              reports={index?.playgroundReports}
+              choices={$dashboard.playground}
+              onchange={(playground) => dashboard.setChoices({ playground })}
             />
           {:else if section === "validation"}
             <ProspectiveView

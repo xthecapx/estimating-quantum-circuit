@@ -735,7 +735,7 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
     await expect(drawer).toBeVisible();
     await expect(drawer).toHaveClass(/collapsed/);
     await expect.poll(async () => (await drawer.boundingBox())!.width).toBeLessThanOrEqual(70);
-    await expect(drawer.getByRole("tab")).toHaveCount(8);
+    await expect(drawer.getByRole("tab")).toHaveCount(9);
     await expect(drawer.getByRole("tab", { name: "Compare decay" })).toHaveAttribute("title", "Compare decay");
 
     // Collapsed icon buttons stay interactive.
@@ -756,7 +756,7 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
   const tabs = navigation.getByRole("tab");
   await expect(tabs).toHaveText([
     "Findings", "Methodology", "Operating range", "Compare decay", "Footprint",
-    "Models in action", "Model training & CV", "Execution cost model",
+    "Models in action", "Model training & CV", "Execution cost model", "Playground",
   ]);
   await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
   await expect(tabs.first()).toHaveAccessibleDescription("Summary");
@@ -765,7 +765,7 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
   await expect(tabs.nth(4)).toHaveAccessibleDescription("Prediction models");
 
   // All section links stack in a single vertical column.
-  const boxes = await Promise.all(Array.from({ length: 8 }, (_, i) => tabs.nth(i).boundingBox()));
+  const boxes = await Promise.all(Array.from({ length: 9 }, (_, i) => tabs.nth(i).boundingBox()));
   for (let i = 1; i < boxes.length; i++) {
     expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y);
     expect(Math.abs(boxes[i]!.x - boxes[0]!.x)).toBeLessThanOrEqual(1);
@@ -798,7 +798,7 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
   await expect(page).toHaveURL(/section=footprint/);
   await tabs.nth(4).press("End");
   await expect(tabs.last()).toBeFocused();
-  await expect(page).toHaveURL(/section=cost/);
+  await expect(page).toHaveURL(/section=playground/);
   await tabs.last().press("Home");
   await expect(tabs.first()).toBeFocused();
   await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
@@ -886,5 +886,34 @@ test("methodology tab explains training pipeline, selection rules and libraries 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await panel.getByRole("button", { name: "Open Model training & CV →" }).click();
   await expect(page).toHaveURL(/section=estimation/);
+  expect(errors).toEqual([]);
+});
+
+test("playground runs live JS quality and cost inference plus AWS Braket calculator @narrow", async ({ page }) => {
+  const errors = await openApp(page, "#section=playground");
+  const panel = page.getByRole("region", { name: "Model playground" });
+  const result = panel.getByRole("complementary", { name: "Live quality prediction" });
+  await expect(result).toContainText("%");
+  await expect(panel.getByLabel("Circuit preset")).toBeVisible();
+  await expect(panel.getByLabel("Circuit preset").locator("option:checked")).toContainText("Bernstein–Vazirani");
+  await expect(panel.getByRole("button", { name: /^Info:/ }).first()).toBeVisible();
+  await panel.getByLabel("Chip / Model scope").selectOption({ label: "Rigetti Cepheus-1-108Q" });
+  await expect(result).toContainText("Rigetti Cepheus-1-108Q");
+  await expect(result).toContainText("%");
+  await panel.getByLabel("Chip / Model scope").selectOption({ label: "All QPUs pooled (cross-chip)" });
+  await expect(panel.getByLabel("Target chip")).toBeVisible();
+
+  await panel.getByRole("tab", { name: "Cost estimator" }).click();
+  await expect(panel.getByLabel("Circuit preset")).toBeVisible();
+  await expect(panel.getByLabel("Shots", { exact: true })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Info: Scheduled duration (µs)" })).toBeVisible();
+  await expect(panel.getByRole("complementary", { name: "IBM cost prediction" })).toContainText("RU");
+  await expect(panel.getByRole("link", { name: /Official AWS Braket pricing/ })).toHaveAttribute(
+    "href",
+    "https://aws.amazon.com/braket/pricing/",
+  );
+  await expect(panel).toContainText("$0.74");
+  await expect(panel).toContainText("$82.22");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   expect(errors).toEqual([]);
 });

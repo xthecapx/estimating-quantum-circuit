@@ -102,6 +102,8 @@ export interface IndexData {
   costReports?: Record<string, string>;
   /** Saved models compared on the validation run, keyed by profile. */
   comparisonReports?: Record<string, string>;
+  /** Browser-runnable serialized models for the interactive Playground. */
+  playgroundReports?: { manifest: string; files: Record<string, string> } | null;
   schemaVersion: number;
   jobs: Job[];
   refs: Record<string, Reference>;

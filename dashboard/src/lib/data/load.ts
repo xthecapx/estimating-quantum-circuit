@@ -7,6 +7,7 @@ import type { Snapshot as DecaySnapshot } from "../../views/decay/model";
 import type { EstimationSnapshot } from "../../views/estimation/model";
 import type { ProspectiveSnapshot } from "../../views/prospective/model";
 import type { ComparisonSnapshot } from "../../views/findings/model";
+import type { CostModelArtifact, PlaygroundManifest, QualityModelArtifact } from "../../views/playground/infer";
 
 type Result<T> = { data?: T; error?: Error };
 
@@ -90,3 +91,6 @@ export const estimationData = jsonExport<EstimationSnapshot>((data, scope) => da
 export const comparisonData = jsonExport<ComparisonSnapshot>(data => Array.isArray(data.rows) && Array.isArray(data.points));
 export const validationData = jsonExport<ProspectiveSnapshot>(data => !!data.scores && !!data.chips);
 export const costData = jsonExport<CostSnapshot>(data => !!data.points && !!data.physicalTerms);
+export const playgroundManifestData = jsonExport<PlaygroundManifest>(data => Array.isArray(data.scopes) && !!data.costModelFile);
+export const playgroundModelData = jsonExport<QualityModelArtifact>(data => !!data.model && Array.isArray(data.features));
+export const playgroundCostData = jsonExport<CostModelArtifact>(data => !!data.physical && !!data.residual && !!data.braket);

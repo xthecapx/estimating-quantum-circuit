@@ -24,6 +24,10 @@ export interface UrlState {
   costCircuit?: string;
   costShots?: string;
   costPrice?: string;
+  pgTab?: string;
+  pgScope?: string;
+  pgTarget?: string;
+  pgChip?: string;
   backend?: string;
   period?: string;
   algorithm?: string;
@@ -50,6 +54,7 @@ const keys: Record<Exclude<keyof UrlState, "calScoped" | "calExpanded">, string>
   estScope: "eb", estTarget: "et", estSplit: "es", estView: "ev",
   valTarget: "vt", valRegime: "vr", valChip: "vc",
   costSplit: "ks", costCircuit: "kc", costShots: "kn", costPrice: "kp",
+  pgTab: "pt", pgScope: "ps", pgTarget: "pq", pgChip: "pc",
   backend: "b",
   period: "p",
   algorithm: "a",

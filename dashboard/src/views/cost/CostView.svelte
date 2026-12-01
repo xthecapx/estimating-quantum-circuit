@@ -85,6 +85,8 @@
         IBM bills QPU time in resource units (RU): 1 RU = 1 minute of QPU time, charged in whole seconds rounded up.
         One QAQS cost model, shared by every chip, predicts the billed time from the compiled circuit, its scheduled
         duration, the runtime options and the number of shots. Tested on the {data.jobs.newRun} new validation jobs.
+        To test custom circuits or calculate exact AWS Braket prices for Rigetti and IonQ, open the
+        <a class="inline-link" href="#section=playground&pt=cost">Playground cost estimator</a>.
       </p>
     </div>
 
@@ -304,6 +306,8 @@
   .calc-controls input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); }
   .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
   .note { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+  .inline-link { color: var(--teal); font-weight: 600; text-decoration: none; }
+  .inline-link:hover { text-decoration: underline; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.78rem; color: var(--muted); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { display: inline-block; }

@@ -79,8 +79,13 @@ run_braket_decay() {
 run_step "Braket decay & scalability regression reports + dashboard decay export" \
   run_braket_decay
 
-run_step "Build dashboard data snapshots (dashboard/build.py)" \
+run_dashboard_data() {
+  PYTHONPATH=. "$PYTHON" dashboard/export_playground.py
   "$PYTHON" dashboard/build.py
+}
+
+run_step "Export playground models & build dashboard data snapshots" \
+  run_dashboard_data
 
 run_step "Dashboard typecheck, unit tests, and production bundle" \
   bash -c 'cd dashboard && npm run check && npm test && npm run build'
