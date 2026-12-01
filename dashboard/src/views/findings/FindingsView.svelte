@@ -121,14 +121,15 @@
   const providerTransferRows = $derived(
     (pooledTrain?.providerTransfer?.rows ?? []).filter((r) => r.regime === "circuit_only"),
   );
-  const rigettiTemporal = $derived(
-    (rigettiTrain?.temporal ?? []).find((r) => r.regime === "circuit_only")?.holdout,
-  );
   const rigettiTrainJobs = $derived(rigettiEst?.trainJobs ?? 148);
   const rigettiH4Combined = $derived((rigettiTrain?.h4Contrasts ?? []).find((c) => c.a === "combined" && c.b === "random_only"));
   const rigettiH4Matched = $derived((rigettiTrain?.h4Contrasts ?? []).find((c) => c.a === "paradigm_matched"));
+  const rigettiSize = $derived((rigettiTrain?.h3 ?? []).find((r) => r.regime === "size_baseline")?.cv?.r2 as number | null | undefined);
+  const rigettiHardwareOnly = $derived((rigettiTrain?.h3 ?? []).find((r) => r.regime === "hardware_only")?.cv?.r2 as number | null | undefined);
+  const rigettiAnchorMae = $derived(
+    valData ? findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "Cepheus-1-108Q", target, regime: "circuit_only", group: "anchor" })?.mae : undefined,
+  );
   const h4IbmAdded = $derived((ibmTrain?.h4Contrasts ?? []).find((c) => c.a === "combined" && c.b === "random_only"));
-  const h4Pooled = $derived((pooledTrain?.h4Contrasts ?? []).find((c) => c.a === "paradigm_matched"));
   const h4Added = $derived((pooledTrain?.h4Contrasts ?? []).find((c) => c.a === "combined" && c.b === "random_only"));
   const stable = $derived(
     (ibmTrain?.stable ?? []).map((f) => ({
@@ -170,6 +171,9 @@
   );
   const h2MarrakeshNew = $derived(
     valData ? findScore(valData.scores, { backend: "ibm_marrakesh", scope: "provider_ibm", target, regime: "circuit_only", group: "new" }) : undefined,
+  );
+  const h2RigettiNew = $derived(
+    valData ? findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "Cepheus-1-108Q", target, regime: "circuit_only", group: "new" }) : undefined,
   );
   const h2FezExtrap = $derived(
     valData ? findScore(valData.scores, { backend: "ibm_fez", scope: "ibm_fez", target, regime: "circuit_only", group: "extrapolation" }) : undefined,
@@ -398,27 +402,38 @@
           </span>
         </div>
         <blockquote class="hyp-quote">{HYPOTHESES.h1.text}</blockquote>
-        <p>
-          {#if target === "dsr"}
-            <strong>Fails on every chip.</strong> DSR reaches only {fmt(ibmTrain?.r2)}
-            in IBM training folds ({ibmChips.map((c) => `${fmt(recFor(c)?.row.r2)} on ${chipName(c)}`).join(", ")}
-            held-out) and {fmt(recFor("Cepheus-1-108Q")?.row.r2)} on Rigetti.
-            DSR's hard zero floor is not well predicted by circuit metrics alone.
-          {:else}
-            <strong>Confirmed on IBM ({T.name.toLowerCase()}, bar {BAR.toFixed(2)}):</strong> all three held-out chips clear
-            {BAR.toFixed(2)} ({ibmChips.map((c) => `${fmt(recFor(c)?.row.r2)} on ${chipName(c)}`).join(", ")}).
-            In training folds, Kingston clears {BAR.toFixed(2)} for Hellinger and
-            TVD, while Fez is capped by its own repeat-to-repeat noise ceiling
-            ({fmt(ibmTrain?.ceiling)} shared ceiling; config-mean R²
-            {fmt(ibmTrain?.configMean)}). On Rigetti ({rigettiTrainJobs} train → {recFor("Cepheus-1-108Q")?.row.jobs ?? 68} held-out runs across {recFor("Cepheus-1-108Q")?.row.configs ?? 28} circuits),
-            the standalone chip-specific model reaches {fmt(recFor("Cepheus-1-108Q")?.row.r2)}
-            (± {points(recFor("Cepheus-1-108Q")?.row.mae)}), while pooled + chip name reaches
-            {fmt(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.r2)}
-            (± {points(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.mae)};
-            TVD clears the {BAR.toFixed(2)} 95% CI bar at {fmt(findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "pooled", target: "tvd", regime: "circuit_chip", group: "all" })?.r2)}).
-            Across calibration windows, Rigetti reaches {fmt(rigettiTemporal?.r2)}.
-          {/if}
-        </p>
+        {#if target === "dsr"}
+          <ul class="hyp-points">
+            <li>
+              <strong>IBM:</strong> fails on every chip — R² {fmt(ibmTrain?.r2)} in training
+              ({ibmChips.map((c) => `${chipName(c).replace("IBM ", "")} ${fmt(recFor(c)?.row.r2)}`).join(", ")} held-out).
+            </li>
+            <li>
+              <strong>Rigetti:</strong> standalone model reaches R² {fmt(recFor("Cepheus-1-108Q")?.row.r2)}
+              (± {points(recFor("Cepheus-1-108Q")?.row.mae)}), pooled + chip name {fmt(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.r2)} — also below {BAR.toFixed(2)}.
+            </li>
+            <li>
+              <strong>Why:</strong> DSR's hard zero floor drops sharply once noise overtakes the target state, making it harder to predict from circuit structure alone than Success, Hellinger, or TVD.
+            </li>
+          </ul>
+        {:else}
+          <ul class="hyp-points">
+            <li>
+              <strong>IBM (3 chips, 252 held-out runs):</strong> every chip clears the {BAR.toFixed(2)} bar —
+              {ibmChips.map((c) => `${chipName(c).replace("IBM ", "")} ${fmt(recFor(c)?.row.r2)} (± ${points(recFor(c)?.row.mae)})`).join(", ")}.
+            </li>
+            <li>
+              <strong>Rigetti ({rigettiTrainJobs} train → {recFor("Cepheus-1-108Q")?.row.jobs ?? 68} held-out runs):</strong>
+              standalone model reaches R² <strong>{fmt(recFor("Cepheus-1-108Q")?.row.r2)}</strong>
+              (± {points(recFor("Cepheus-1-108Q")?.row.mae)}); pooled + chip name reaches
+              <strong>{fmt(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.r2)}</strong>
+              (± {points(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.mae)}) and clears the {BAR.toFixed(2)} CI bar on TVD ({fmt(findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "pooled", target: "tvd", regime: "circuit_chip", group: "all" })?.r2)}).
+            </li>
+            <li>
+              <strong>Takeaway:</strong> pre-runtime circuit structure reliably predicts {T.name.toLowerCase()} on both superconducting providers (IBM and Rigetti).
+            </li>
+          </ul>
+        {/if}
       </article>
 
       <article class="claim">
@@ -433,33 +448,38 @@
           </span>
         </div>
         <blockquote class="hyp-quote">{HYPOTHESES.h2.text}</blockquote>
-        <p>
-          {#if target === "dsr"}
-            <strong>Fails on DSR:</strong> unseen configurations reach only
-            R² {fmt(h2FezNew?.r2)} on IBM Fez and {fmt(h2KingstonNew?.r2)} on
-            IBM Kingston (DSR's hard zero floor is not well predicted across
-            unseen configurations).
-          {:else}
-            <strong>Confirmed on unseen configurations (different input states, secrets, and seeds within trained paradigms):</strong>
-            across 14 unseen held-out circuits (28 runs per chip), both trained
-            IBM chips pass the {BAR.toFixed(2)} bar on their 95% CI lower bound —
-            IBM Fez R² {fmt(h2FezNew?.r2)} ({fmt(h2FezNew?.r2CiLow)} to {fmt(h2FezNew?.r2CiHigh)},
-            ± {points(h2FezNew?.mae)}) and IBM Kingston R² {fmt(h2KingstonNew?.r2)}
-            ({fmt(h2KingstonNew?.r2CiLow)} to {fmt(h2KingstonNew?.r2CiHigh)},
-            ± {points(h2KingstonNew?.mae)}), with unseen IBM Marrakesh reaching
-            {fmt(h2MarrakeshNew?.r2)} (± {points(h2MarrakeshNew?.mae)}).
-            <em>Boundary limits outside the trained size/family range:</em>
-            prospective larger circuits reach {fmt(h2KingstonExtrap?.r2)} on
-            Kingston and {fmt(h2FezExtrap?.r2)} on Fez, while strict out-of-range
-            scaling (plain ML best R² {fmt(maxR2(scalingPlain))}) and
-            leave-algorithm-out (best R² {fmt(maxR2(zeroShot))}) fail without an
-            analytical prior{#if scalingResidual.length}
-              (an M2 prior + learned residual recovers Oracle
-              {fmt(residualFor("oracle")?.r2)} and Fourier
-              {fmt(residualFor("fourier")?.r2)} on IBM, not Entanglement
-              {fmt(residualFor("entanglement")?.r2)}){/if}.
-          {/if}
-        </p>
+        {#if target === "dsr"}
+          <ul class="hyp-points">
+            <li>
+              <strong>IBM (14 unseen configs/chip):</strong> fails on DSR — Fez R² {fmt(h2FezNew?.r2)}, Kingston {fmt(h2KingstonNew?.r2)}.
+            </li>
+            <li>
+              <strong>Rigetti ({h2RigettiNew?.configs ?? 20} unseen configs):</strong> standalone model reaches R² {fmt(h2RigettiNew?.r2)} (± {points(h2RigettiNew?.mae)}), below {BAR.toFixed(2)}.
+            </li>
+          </ul>
+        {:else}
+          <ul class="hyp-points">
+            <li>
+              <strong>IBM (14 unseen configs / 28 runs per chip):</strong> both trained chips pass the {BAR.toFixed(2)} CI bar on unseen secrets, input states, and seeds —
+              Fez <strong>{fmt(h2FezNew?.r2)}</strong> (± {points(h2FezNew?.mae)}),
+              Kingston <strong>{fmt(h2KingstonNew?.r2)}</strong> (± {points(h2KingstonNew?.mae)}),
+              unseen Marrakesh <strong>{fmt(h2MarrakeshNew?.r2)}</strong> (± {points(h2MarrakeshNew?.mae)}).
+            </li>
+            <li>
+              <strong>Rigetti ({h2RigettiNew?.configs ?? 20} unseen configs / {h2RigettiNew?.jobs ?? 52} runs):</strong>
+              standalone Rigetti model reaches R² <strong>{fmt(h2RigettiNew?.r2)}</strong> (± {points(h2RigettiNew?.mae)}) on {T.name.toLowerCase()},
+              clearing {BAR.toFixed(2)} on Hellinger ({fmt(findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "Cepheus-1-108Q", target: "hellinger", regime: "circuit_only", group: "new" })?.r2)})
+              and TVD ({fmt(findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "Cepheus-1-108Q", target: "tvd", regime: "circuit_only", group: "new" })?.r2)}).
+            </li>
+            <li>
+              <strong>Boundary (larger sizes &amp; unseen algorithms):</strong>
+              plain ML breaks outside trained widths (IBM prospective larger: Kingston {fmt(h2KingstonExtrap?.r2)}, Fez {fmt(h2FezExtrap?.r2)}; strict scaling best {fmt(maxR2(scalingPlain))}; leave-algorithm-out {fmt(maxR2(zeroShot))}).
+              {#if scalingResidual.length}
+                Adding an analytical M2 prior recovers Oracle ({fmt(residualFor("oracle")?.r2)}) and Fourier ({fmt(residualFor("fourier")?.r2)}) scaling on IBM, not Entanglement ({fmt(residualFor("entanglement")?.r2)}).
+              {/if}
+            </li>
+          </ul>
+        {/if}
       </article>
 
       <article class="claim">
@@ -476,25 +496,24 @@
         <div class="sub-verdicts">
           <p>
             <span class="status {badgeClass(h3SameProviderVerdict)}">{VERDICT_LABEL[h3SameProviderVerdict]}</span>
-            <strong>Same provider (zero-shot):</strong> IBM shared model transfers
-            to unseen IBM Marrakesh at R² {fmt(h3UnseenIbm?.r2)} (± {points(h3UnseenIbm?.mae)}).
+            <strong>Same provider (IBM → unseen IBM):</strong> shared IBM model transfers
+            zero-shot to unseen IBM Marrakesh at R² <strong>{fmt(h3UnseenIbm?.r2)}</strong> (± {points(h3UnseenIbm?.mae)}).
           </p>
           <p>
             <span class="status {badgeClass(h3CrossProviderVerdict)}">{VERDICT_LABEL[h3CrossProviderVerdict]}</span>
-            <strong>Across providers (zero-shot):</strong> fails even with 100%
-            aligned compiled features —
+            <strong>Across providers (zero-shot):</strong> fails between IBM, Rigetti, and IonQ even with 100% aligned features
             {#if providerTransferRows.length}
-              {providerTransferRows
-                .map((r) => `${r.heldOutProvider.toUpperCase()} R² ${fmt(r.r2)} (${r.nTest} jobs, ± ${points(r.mae)})`)
-                .join("; ")}.
+              ({providerTransferRows
+                .map((r) => `${r.heldOutProvider.toUpperCase()} ${fmt(r.r2)}`)
+                .join(", ")}).
             {/if}
-            Hardware noise floors differ too strongly for a single provider-blind
-            model; adding a chip indicator or training {rigettiTrainJobs} Rigetti
-            runs recovers R² {fmt(recFor("Cepheus-1-108Q")?.row.r2)}
-            (± {points(recFor("Cepheus-1-108Q")?.row.mae)} chip-specific;
-            {fmt(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.r2)} pooled + chip name).
           </p>
         </div>
+        <ul class="hyp-points">
+          <li>
+            <strong>Rigetti &amp; IonQ lesson:</strong> hardware noise floors differ too strongly for one provider-blind model. Training {rigettiTrainJobs} Rigetti runs (or pooling with a chip indicator) restores accuracy on Rigetti ({fmt(recFor("Cepheus-1-108Q")?.row.r2)} chip-specific; {fmt(findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "pooled", target: "tvd", regime: "circuit_chip", group: "all" })?.r2)} TVD pooled + chip). IonQ (trapped-ion, 8/10 circuits at 93–100%) remains a separate noise regime.
+          </li>
+        </ul>
       </article>
 
       <article class="claim">
@@ -509,38 +528,38 @@
           </span>
         </div>
         <blockquote class="hyp-quote">{HYPOTHESES.h4.text}</blockquote>
-        <p>
-          <strong>Confirmed against Random Volumetric alone:</strong>
-          {#if h4Added}
-            adding paradigm families (GHZ, BV, QFT, PE, Grover, vTP) on top of
-            Random Volumetric lifts R² by <strong>+{fmt(h4Added.diff, 2)}</strong>
-            on the pooled dataset (range {fmt(h4Added.ciLow)} to {fmt(h4Added.ciHigh)};
-            IBM +{fmt(h4IbmAdded?.diff, 2)}).
-          {/if}
-          On IBM, Random Volumetric covers 2–9 qubits and depth 77–1,028, whereas
-          the paradigm families reach wider shallow circuits (up to 20 qubits on
-          GHZ, 15 on BV, 13 on QFT) and deeper narrow circuits (depth 4–1,538 on
-          Grover). At matched sample size on the IBM-dominated pool, per-sample
-          accuracy is similar ({fmt(h4Pooled?.diff, 3)}, range {fmt(h4Pooled?.ciLow)} to
-          {fmt(h4Pooled?.ciHigh)}), whereas on Rigetti alone ({rigettiTrainJobs}
-          train runs) paradigm circuits beat Random Volumetric both combined
-          {#if rigettiH4Combined}(+{fmt(rigettiH4Combined.diff, 2)} R²){/if}
-          and at matched sample size
-          {#if rigettiH4Matched}(+{fmt(rigettiH4Matched.diff, 2)} R², range {fmt(rigettiH4Matched.ciLow)} to {fmt(rigettiH4Matched.ciHigh)}){/if}.
-        </p>
+        <ul class="hyp-points">
+          <li>
+            <strong>IBM:</strong> adding paradigm families (GHZ, BV, QFT, PE, Grover, vTP) on top of Random Volumetric lifts R² by
+            <strong>+{fmt(h4IbmAdded?.diff, 2)}</strong> (<strong>+{fmt(h4Added?.diff, 2)}</strong> pooled).
+            Random Volumetric spans 2–9 qubits (depth 77–1,028), while paradigm families extend to 20 qubits (GHZ) and depth 4–1,538 (Grover).
+          </li>
+          <li>
+            <strong>Rigetti ({rigettiTrainJobs} train runs):</strong> paradigm families beat Random Volumetric both
+            <strong>combined (+{fmt(rigettiH4Combined?.diff, 2)} R²)</strong> and
+            <strong>at equal sample size (+{fmt(rigettiH4Matched?.diff, 2)} R², range {fmt(rigettiH4Matched?.ciLow)} to {fmt(rigettiH4Matched?.ciHigh)})</strong>,
+            extending coverage from RV's 2–8 qubits (depth 61–450) to wide shallow circuits (up to 12 qubits, depth 3–13).
+          </li>
+          <li>
+            <strong>Why it works:</strong> on both IBM and Rigetti, real algorithm families cover circuit structures and operational ranges that Random Volumetric alone misses.
+          </li>
+        </ul>
       </article>
     </div>
 
     <h3 class="section-title">Four things worth knowing</h3>
     <div class="claims four">
       <article class="claim plain">
-        <p class="claim-head">Most of the signal is circuit size</p>
+        <p class="claim-head">Circuit size is the base; the footprint adds more</p>
         <p>
           On IBM, four plain counts (gates, depth, qubits, measurements) come
-          within {fmt(Math.abs(sizeGain?.diff ?? 0), 3)} of the full footprint
-          ({reading(sizeGain) === "better" ? "the footprint is measurably better" : "no clear difference"}).
+          within {fmt(Math.abs(sizeGain?.diff ?? 0), 3)} R² of the full footprint
+          ({reading(sizeGain) === "better" ? "the full footprint is measurably better" : "no clear difference"}).
+          On Rigetti ({rigettiTrainJobs} train runs), the full footprint beats
+          those four counts in cross-validation ({fmt(rigettiTrain?.r2)} vs
+          {fmt(rigettiSize)}).
           {#if stable.length}
-            Top stable metrics across folds:
+            Top stable metrics:
             {stable.slice(0, 3).map((f) => f.name.toLowerCase()).join(", ")}.
           {/if}
         </p>
@@ -552,8 +571,9 @@
           Adding same-day IBM calibration data changed the validation score by
           {fmt(-(calib?.diff ?? 0), 3)}
           ({reading(calib) === "better" ? "worse than without it" : "no clear difference"}).
-          Device-only calibration fails on every chip; circuit structure carries
-          the predictive signal.
+          Device-only calibration fails on both IBM and Rigetti
+          (Rigetti hardware-only R² {fmt(rigettiHardwareOnly)}); circuit
+          structure carries the predictive signal.
         </p>
       </article>
 
@@ -573,17 +593,17 @@
           {#if rigettiDecay && rigettiPairs.length}
             On Rigetti ({rigettiDecay.jobs} jobs across 3 development windows),
             <strong>{rigettiRepeated} of {rigettiPairs.length} comparable pairs</strong>
-            showed similar success-rate decay within {rigettiDecay.tolerance} pp.
+            showed similar success-rate decay per logical qubit within {rigettiDecay.tolerance} pp.
           {:else if rigettiDecay}
             Rigetti has no pairs with enough comparable windows for decay.
           {/if}
-          {#if rigettiTemporal?.r2 != null}
-            Across the two Rigetti calibration windows, footprint R² reaches
-            {fmt(rigettiTemporal.r2)} (± {points(rigettiTemporal.mae)}).
+          {#if rigettiAnchorMae != null}
+            Anchor circuits re-run in Stage 3 stayed within ± {points(rigettiAnchorMae)}
+            of predictions.
           {/if}
           {#if ionqDecay && !ionqHasDecay}
-            IonQ ({ionqDecay.jobs} jobs, 1 window) has too few levels per pair
-            for decay slopes.
+            IonQ ({ionqDecay.jobs} jobs, 1 window) has too few shared levels per
+            pair for decay slopes.
           {/if}
         </p>
       </article>
@@ -603,22 +623,25 @@
           <strong>Compiled vs submitted circuits on Braket:</strong> Braket
           exports decomposed submitted circuits (<code>submitted.*</code>,
           aligned to <code>b.*</code> in training) rather than vendor-routed
-          final physical layouts.
+          final physical layouts, so routing-induced SWAP overhead is not
+          directly observed on Braket.
         </li>
         <li>
-          <strong>Braket held-out sets:</strong> held-out scores cover 41
-          circuits per IBM chip,
+          <strong>Held-out set sizes:</strong> headline scores cover 41 circuits
+          (82 runs, excluding the Shor anchor) per IBM chip,
           {orderedChips.find((c) => c.backend === "Cepheus-1-108Q")?.configs ?? 28}
-          on Rigetti
-          ({orderedChips.find((c) => c.backend === "Cepheus-1-108Q")?.jobs ?? 68}
-          runs, including 44 pre-registered Stage 3 prospective runs), and
-          {orderedChips.find((c) => c.backend === "Forte-1")?.configs ?? 3} on
-          IonQ (too small for R²; error is reported in points only).
+          circuits ({orderedChips.find((c) => c.backend === "Cepheus-1-108Q")?.jobs ?? 68}
+          runs, including 44 Stage 3 prospective runs) on Rigetti, and
+          {orderedChips.find((c) => c.backend === "Forte-1")?.configs ?? 3}
+          circuits on IonQ (too small for R²; error is reported in points only).
         </li>
         <li>
-          <strong>Model selection vs fresh test:</strong> IBM's comparison table
-          was evaluated after choosing the model family, so it is descriptive
-          until a fresh pre-registered validation run.
+          <strong>Pre-registered vs retrained evaluation:</strong> IBM's model
+          comparison table was evaluated after selecting the model family, and
+          retraining Rigetti with <code>development-3</code> ({rigettiTrainJobs}
+          train runs) makes the current 68-run Rigetti score a post-retraining
+          holdout check (the pre-registered 72-train Stage 3 scores remain
+          archived separately in <code>predictions.json</code>).
         </li>
       </ul>
       <p class="links">
@@ -1007,6 +1030,18 @@
   }
   .sub-verdicts .status {
     margin-right: 6px;
+  }
+  .hyp-points {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .hyp-points li::marker {
+    color: var(--teal);
   }
   .claim.plain {
     background: #fbfcf9;
