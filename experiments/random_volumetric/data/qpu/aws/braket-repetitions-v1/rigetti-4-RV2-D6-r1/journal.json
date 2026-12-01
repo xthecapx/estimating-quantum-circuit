@@ -1,8 +1,12 @@
 {
   "prepared_hash": "b2e1b9124bf7b99c8998504dc71242ddf7847c42d67341e322189707d02dab2c",
-  "status": "submitted",
+  "status": "completed",
   "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/3c9b9be8-5fd1-4119-b50a-a8adb8e5e514",
   "submission_started_at": "2026-12-01T13:26:15.825894+00:00",
   "account_id": "265556963705",
-  "submitted_at": "2026-12-01T13:26:16.319554+00:00"
+  "submitted_at": "2026-12-01T13:26:16.319554+00:00",
+  "task_status": "COMPLETED",
+  "checked_at": "2026-12-01T13:40:31.457587+00:00",
+  "completed_at": "2026-12-01T13:40:32.216706+00:00",
+  "result_hash": "1de27faf91503816b2af6b5e1dc54b46d933645f2560c34ccb44eecddd966de4"
 }

@@ -1,0 +1,82 @@
+{
+  "counts": {
+    "10101": 581,
+    "00101": 139,
+    "10011": 2,
+    "10100": 54,
+    "10000": 12,
+    "10111": 14,
+    "10001": 63,
+    "11101": 32,
+    "01101": 33,
+    "00001": 27,
+    "00000": 18,
+    "00011": 2,
+    "00100": 25,
+    "01100": 4,
+    "00111": 5,
+    "10110": 4,
+    "01001": 2,
+    "00010": 1,
+    "11100": 1,
+    "01111": 2,
+    "11001": 1,
+    "11011": 1,
+    "11111": 1
+  },
+  "shots": 1024,
+  "success_rate": 0.5673828125,
+  "success_interval_95_wilson": [
+    0.5368416217958547,
+    0.5974203296128149
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 23,
+      "success_rate": 0.567383,
+      "dsr": 0.613889,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.567383,
+      "tvd": 0.432617,
+      "tvd_fidelity": 0.567383,
+      "chance_baseline": 0.03125,
+      "chance_corrected_success": 0.553427,
+      "coarse_tvd": 0.432617,
+      "coarse_tvd_similarity": 0.567383,
+      "coarse_hellinger_distance": 0.496741,
+      "coarse_hellinger_fidelity": 0.567383
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.4326171875,
+      "tvd_interval": [
+        0.3926420927413168,
+        0.47322741277078195
+      ],
+      "success_rate": 0.5673828125,
+      "success_interval": [
+        0.526772587229218,
+        0.6073579072586832
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "verified",
+      "normalized_entropy": 0.4785604157434785,
+      "gap_standard_error": 0.02246549808807545,
+      "rank_pvalue": 4.648266312477129e-65,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/50d814e5-90f7-4b06-9ef6-42e61265a8b1",
+  "recovered_at": "2026-12-01T13:39:27.326670+00:00",
+  "raw_result_sha256": "9fbc22f259ef785e502820b9a6bd13b5cc665304ec0ca296be13a37820622c21"
+}

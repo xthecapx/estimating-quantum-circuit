@@ -1,0 +1,74 @@
+{
+  "counts": {
+    "0100": 130,
+    "0011": 3,
+    "1000": 221,
+    "1100": 73,
+    "0010": 75,
+    "0000": 360,
+    "1110": 38,
+    "1010": 63,
+    "0110": 42,
+    "1101": 4,
+    "0001": 5,
+    "0111": 2,
+    "1001": 1,
+    "1011": 1,
+    "0101": 6
+  },
+  "shots": 1024,
+  "success_rate": 0.3515625,
+  "success_interval_95_wilson": [
+    0.32292292259798366,
+    0.3813116192263966
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 15,
+      "success_rate": 0.351562,
+      "dsr": 0.239243,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.351562,
+      "tvd": 0.648438,
+      "tvd_fidelity": 0.351562,
+      "chance_baseline": 0.0625,
+      "chance_corrected_success": 0.308333,
+      "coarse_tvd": 0.648438,
+      "coarse_tvd_similarity": 0.351562,
+      "coarse_hellinger_distance": 0.638023,
+      "coarse_hellinger_fidelity": 0.351562
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.6484375,
+      "tvd_interval": [
+        0.608886716876357,
+        0.6865883086369053
+      ],
+      "success_rate": 0.3515625,
+      "success_interval": [
+        0.31341169136309466,
+        0.39111328312364296
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "verified",
+      "normalized_entropy": 0.6800631088837141,
+      "gap_standard_error": 0.023153632422751414,
+      "rank_pvalue": 8.827361113279089e-09,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/43a9c096-fac1-4404-b046-035752bc1619",
+  "recovered_at": "2026-12-01T13:39:54.953162+00:00",
+  "raw_result_sha256": "1cae0ea1fb3efbdc0e40da0cf59ffaa5bcabbd434c8b0e9eb648d0f4e4effc92"
+}

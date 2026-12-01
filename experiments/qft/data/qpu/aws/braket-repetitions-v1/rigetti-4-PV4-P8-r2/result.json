@@ -1,0 +1,75 @@
+{
+  "counts": {
+    "1101": 88,
+    "1011": 36,
+    "1111": 148,
+    "0110": 71,
+    "0100": 81,
+    "1110": 90,
+    "0111": 95,
+    "0000": 34,
+    "1010": 54,
+    "1100": 48,
+    "0011": 37,
+    "0101": 80,
+    "0001": 65,
+    "0010": 36,
+    "1000": 30,
+    "1001": 31
+  },
+  "shots": 1024,
+  "success_rate": 1.0,
+  "success_interval_95_wilson": [
+    0.9962625959599825,
+    1
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 16,
+      "success_rate": 1.0,
+      "dsr": 1.0,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.035156,
+      "tvd": 0.964844,
+      "tvd_fidelity": 0.035156,
+      "chance_baseline": 1.0,
+      "chance_corrected_success": 1.0,
+      "coarse_tvd": 0.201172,
+      "coarse_tvd_similarity": 0.798828,
+      "coarse_hellinger_distance": 0.166582,
+      "coarse_hellinger_fidelity": 0.945271
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.96484375,
+      "tvd_interval": [
+        0.9472243059435831,
+        0.9779676816828038
+      ],
+      "success_rate": 0.03515625,
+      "success_interval": [
+        0.02203231831719622,
+        0.05277569405641689
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "verified",
+      "normalized_entropy": 0.9597687419319033,
+      "gap_standard_error": 0.015136934094281572,
+      "rank_pvalue": 0.0008152000289809137,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/743dc6f9-c2e4-4490-a87a-297c078a8422",
+  "recovered_at": "2026-12-01T13:40:16.107898+00:00",
+  "raw_result_sha256": "2b49df2436ebd8730314d29c05134664154c8a952364ba57fd862ad6d30c157a"
+}

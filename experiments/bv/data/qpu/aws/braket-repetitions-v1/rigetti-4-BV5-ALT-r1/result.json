@@ -1,0 +1,80 @@
+{
+  "counts": {
+    "10101": 574,
+    "00101": 132,
+    "00000": 11,
+    "00111": 7,
+    "10001": 72,
+    "01000": 2,
+    "00001": 28,
+    "10100": 46,
+    "00100": 27,
+    "11100": 11,
+    "11101": 30,
+    "11001": 7,
+    "10000": 17,
+    "01101": 26,
+    "10111": 14,
+    "10110": 5,
+    "01001": 8,
+    "11110": 1,
+    "01100": 3,
+    "01111": 2,
+    "00011": 1
+  },
+  "shots": 1024,
+  "success_rate": 0.560546875,
+  "success_interval_95_wilson": [
+    0.5299775287313713,
+    0.5906636449981579
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 21,
+      "success_rate": 0.560547,
+      "dsr": 0.626062,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.560547,
+      "tvd": 0.439453,
+      "tvd_fidelity": 0.560547,
+      "chance_baseline": 0.03125,
+      "chance_corrected_success": 0.546371,
+      "coarse_tvd": 0.439453,
+      "coarse_tvd_similarity": 0.560547,
+      "coarse_hellinger_distance": 0.501302,
+      "coarse_hellinger_fidelity": 0.560547
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.439453125,
+      "tvd_interval": [
+        0.39937509216973943,
+        0.48010183850944066
+      ],
+      "success_rate": 0.560546875,
+      "success_interval": [
+        0.5198981614905593,
+        0.6006249078302606
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "verified",
+      "normalized_entropy": 0.49535040422440046,
+      "gap_standard_error": 0.022166352066039962,
+      "rank_pvalue": 1.5739067674504558e-66,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/cb232f70-4226-40f8-be0e-cadf15f1025d",
+  "recovered_at": "2026-12-01T13:39:24.735339+00:00",
+  "raw_result_sha256": "90af13f66fe05a1e4446e7ab28cab68006b44a422ab045d5d7f7cf276accc491"
+}

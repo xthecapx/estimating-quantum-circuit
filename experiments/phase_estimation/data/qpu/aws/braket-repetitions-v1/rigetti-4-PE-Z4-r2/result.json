@@ -1,0 +1,75 @@
+{
+  "counts": {
+    "0100": 45,
+    "1111": 99,
+    "1101": 62,
+    "1000": 73,
+    "0111": 55,
+    "1110": 86,
+    "1001": 75,
+    "0110": 52,
+    "0001": 35,
+    "0010": 39,
+    "1010": 87,
+    "1011": 97,
+    "0000": 49,
+    "0101": 49,
+    "0011": 47,
+    "1100": 74
+  },
+  "shots": 1024,
+  "success_rate": 0.1982421875,
+  "success_interval_95_wilson": [
+    0.17497114197935448,
+    0.22376881475573435
+  ],
+  "targets": {
+    "available": true,
+    "shots": 1024,
+    "fidelity": {
+      "available": true,
+      "shots": 1024,
+      "unique_outcomes": 16,
+      "success_rate": 0.198242,
+      "dsr": 0.0,
+      "peak_mismatch": true,
+      "hellinger_fidelity": 0.071289,
+      "tvd": 0.928711,
+      "tvd_fidelity": 0.071289,
+      "chance_baseline": 0.1875,
+      "chance_corrected_success": 0.013221,
+      "coarse_tvd": 0.801758,
+      "coarse_tvd_similarity": 0.198242,
+      "coarse_hellinger_distance": 0.745515,
+      "coarse_hellinger_fidelity": 0.19732
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 1024,
+      "alpha": 0.01,
+      "tvd": 0.9287109375,
+      "tvd_interval": [
+        0.9054480636659918,
+        0.9478741319286786
+      ],
+      "success_rate": 0.0712890625,
+      "success_interval": [
+        0.052125868071321343,
+        0.09455193633400813
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "unresolved",
+      "normalized_entropy": 0.9824548606415815,
+      "gap_standard_error": 0.01367173876013313,
+      "rank_pvalue": 0.9430808925651973,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-west-1:265556963705:quantum-task/b9447361-c17d-4472-b465-27cb79865039",
+  "recovered_at": "2026-12-01T13:40:40.568301+00:00",
+  "raw_result_sha256": "fa13e89228a736db350f8d66ea50c0b4edd842eb42fcecf78c3be95dfb3b5c5a"
+}

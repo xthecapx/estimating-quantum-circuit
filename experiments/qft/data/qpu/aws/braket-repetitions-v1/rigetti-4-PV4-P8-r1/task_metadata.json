@@ -1,0 +1,44 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "7208151e-05ab-4fbe-b8ec-ed0205a884c2",
+    "HTTPStatusCode": 200,
+    "HTTPHeaders": {
+      "x-amzn-requestid": "7208151e-05ab-4fbe-b8ec-ed0205a884c2",
+      "x-xss-protection": "1; mode=block",
+      "access-control-allow-origin": "*",
+      "strict-transport-security": "max-age=47304000; includeSubDomains",
+      "access-control-allow-headers": "*,authorization,date,x-amz-date,x-amz-security-token,x-amz-target,content-type,x-amz-content-sha256,x-amz-user-agent,x-amzn-platform-id,x-amzn-trace-id",
+      "x-frame-options": "DENY",
+      "content-security-policy": "upgrade-insecure-requests; default-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none';",
+      "x-amz-apigw-id": "HtUvCHQHyK4EfDA=",
+      "cache-control": "no-store, no-cache",
+      "x-content-type-options": "nosniff",
+      "access-control-allow-methods": "OPTIONS,GET,PUT,POST,DELETE",
+      "access-control-expose-headers": "x-amzn-errortype,x-amzn-requestid,x-amzn-errormessage,x-amzn-trace-id,x-amz-apigw-id,date",
+      "x-amzn-trace-id": "Root=1-6b0ece5f-64305e727f4f926363edd81a",
+      "pragma": "no-cache",
+      "content-type": "application/json",
+      "content-length": "1043",
+      "connection": "keep-alive",
+      "date": "Tue, 01 Dec 2026 13:40:46 GMT"
+    },
+    "MaxAttemptsReached": true,
+    "RetryAttempts": 0
+  },
+  "quantumTaskArn": "arn:aws:braket:us-west-1:265556963705:quantum-task/841a4de2-35e4-4949-9c91-5029dc192e5f",
+  "status": "COMPLETED",
+  "deviceArn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+  "deviceParameters": "{\"braketSchemaHeader\": {\"name\": \"braket.device_schema.rigetti.rigetti_device_parameters\", \"version\": \"1\"}, \"paradigmParameters\": {\"braketSchemaHeader\": {\"name\": \"braket.device_schema.gate_model_parameters\", \"version\": \"1\"}, \"qubitCount\": 5, \"disableQubitRewiring\": false}}",
+  "shots": 1024,
+  "outputS3Bucket": "amazon-braket-us-west-1-265556963705",
+  "outputS3Directory": "qward/braket-study-v1/3d5a0d2d-f25d-4b24-8317-0e341b680db7/841a4de2-35e4-4949-9c91-5029dc192e5f",
+  "createdAt": "2026-12-01T13:26:49.208000+00:00",
+  "endedAt": "2026-12-01T13:29:58.464000+00:00",
+  "tags": {
+    "qward-config": "PV4-P8",
+    "qward-run-id": "3d5a0d2d-f25d-4b24-8317-0e341b680db7"
+  },
+  "actionMetadata": {
+    "actionType": "braket.ir.openqasm.program"
+  }
+}
