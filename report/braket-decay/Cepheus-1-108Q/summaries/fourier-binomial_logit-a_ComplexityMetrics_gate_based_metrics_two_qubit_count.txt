@@ -1,20 +1,21 @@
                  Generalized Linear Model Regression Results                  
 ==============================================================================
-Dep. Variable:           ['y1', 'y2']   No. Observations:                   32
-Model:                            GLM   Df Residuals:                       27
-Model Family:                Binomial   Df Model:                            4
+Dep. Variable:           ['y1', 'y2']   No. Observations:                   62
+Model:                            GLM   Df Residuals:                       56
+Model Family:                Binomial   Df Model:                            5
 Link Function:                  Logit   Scale:                          1.0000
-Method:                          IRLS   Log-Likelihood:                -890.38
-Date:                Mon, 30 Nov 2026   Deviance:                       1572.8
-Time:                        18:58:50   Pearson chi2:                 1.52e+03
+Method:                          IRLS   Log-Likelihood:                -3659.4
+Date:                Tue, 01 Dec 2026   Deviance:                       6918.5
+Time:                        09:12:05   Pearson chi2:                 6.03e+03
 No. Iterations:                     6   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ========================================================================================
                            coef    std err          t      P>|t|      [0.025      0.975]
 ----------------------------------------------------------------------------------------
-intercept               -1.3674      0.386     -3.546      0.009      -2.279      -0.456
-x                       -1.0709      0.261     -4.096      0.005      -1.689      -0.453
-period_1                 0.4877      0.436      1.118      0.301      -0.544       1.520
-algorithm_difference    -0.6975      0.358     -1.951      0.092      -1.543       0.148
-slope_difference        -0.4827      0.368     -1.310      0.231      -1.354       0.388
+intercept               -0.1292      0.322     -0.401      0.692      -0.797       0.539
+x                       -0.9969      0.194     -5.143      0.000      -1.399      -0.595
+period_1                -0.8006      0.376     -2.128      0.045      -1.581      -0.020
+period_2                -0.3085      0.312     -0.988      0.334      -0.956       0.339
+algorithm_difference    -0.9461      0.275     -3.438      0.002      -1.517      -0.375
+slope_difference        -0.6427      0.307     -2.096      0.048      -1.278      -0.007
 ========================================================================================

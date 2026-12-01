@@ -86,7 +86,7 @@
   const chipBadge = (c: ChipRun): { text: string; warm: boolean } => {
     if (c.qpu === "unseen") return { text: "unseen QPU", warm: true };
     if (c.backend === "Forte-1") return { text: `7 train · ${c.jobs} test`, warm: true };
-    if (c.backend === "Cepheus-1-108Q") return { text: `72 train · ${c.jobs} test`, warm: false };
+    if (c.backend === "Cepheus-1-108Q") return { text: `148 train · ${c.jobs} test`, warm: false };
     return { text: "seen QPU", warm: false };
   };
 </script>

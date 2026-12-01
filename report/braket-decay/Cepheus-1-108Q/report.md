@@ -2,17 +2,17 @@
 
 For the relationship between success decay in related algorithms, see the [matched decay profiles](decay/report.md).
 
-Backend: **Cepheus-1-108Q**. Selected jobs: **96**; configurations: **24**; campaigns: **1**.
-Collection periods (campaign × window): **2**.
+Backend: **Cepheus-1-108Q**. Selected jobs: **172**; configurations: **62**; campaigns: **1**.
+Collection periods (campaign × window): **3**.
 
 ```text
          algorithm  jobs
-BERNSTEIN-VAZIRANI    16
-               GHZ    16
-            GROVER    16
-  PHASE-ESTIMATION    16
-               QFT    16
- RANDOM-VOLUMETRIC    16
+BERNSTEIN-VAZIRANI    30
+               GHZ    20
+            GROVER    30
+  PHASE-ESTIMATION    30
+               QFT    32
+ RANDOM-VOLUMETRIC    30
 ```
 
 ## Method
@@ -45,8 +45,29 @@ The thesis R² ≥ 0.80 criterion is displayed per prespecified candidate. Every
 rmse_skill is 1 − RMSE / baseline RMSE, where the baseline predicts the per-period mean success of the largest third of the training configurations. The earlier baseline, the per-period mean of all training configurations, overpredicts larger targets by construction; it remains in period_mean_rmse_skill for comparison.
 
 <!-- replication-summary:start -->
-Replication across chips and directions (Cepheus-1-108Q, Forte-1): no held-out scores.
+Replication across chips and directions (Cepheus-1-108Q, Forte-1), unseen-algorithm transfer, R² ≥ 0.80: 0 of 46 candidates pass. 0 combination(s) pass in the same direction on every chip, 0 pass in both directions on at least one chip, and 0 candidate(s) keep the lower end of their 95% interval at or above 0.80. **No family, metric and model combination reaches the criterion in both directions on every chip.**
 <!-- replication-summary:end -->
+
+```text
+                                      tests  median_r2  median_mae  median_rmse  beats_largest_tercile  beats_period_mean
+protocol              model                                                                                              
+larger_configurations binomial_logit     16     -1.075       0.113        0.139                  0.750              1.000
+                      ols                16     -7.410       0.240        0.262                  0.438              0.875
+unseen_algorithm      binomial_logit     23     -0.236       0.278        0.323                  0.565              0.435
+                      ols                23     -0.222       0.277        0.305                  0.522              0.435
+```
+
+Candidates reaching the R² criterion: 0 / 78; with the whole 95% interval at or above it: 0 / 78. These are candidate-level results, not acceptance of H2.
+
+Best observed binomial transfer scores among the explored metrics (post hoc screening; use a fresh holdout to confirm):
+
+```text
+ family             source             target                                                 metric  test_configs     r2  r2_ci_low  r2_ci_high   mae  rmse_skill
+fourier                QFT   PHASE-ESTIMATION                                           a.num_qubits            11  0.623     -0.387       0.848 0.139       0.391
+fourier   PHASE-ESTIMATION                QFT a.ComplexityMetrics.gate_based_metrics.two_qubit_count            12  0.319     -0.720       0.787 0.166       0.474
+ oracle             GROVER BERNSTEIN-VAZIRANI                  a.quantum_specific.entanglement_ratio             9  0.168     -0.708       0.289 0.195       0.267
+ oracle BERNSTEIN-VAZIRANI             GROVER                                           a.num_qubits            11 -0.709     -6.921       0.035 0.312      -0.154
+```
 
 ## Artifacts
 
@@ -57,7 +78,7 @@ Replication across chips and directions (Cepheus-1-108Q, Forte-1): no held-out s
 - `summaries/`: full statsmodels descriptive fit summaries and coefficient tables. Their residual normality diagnostics are descriptive; they do not account for clustering.
 - `heldout_scores.csv`: all algorithm-transfer and larger-configuration evaluations.
 - `heldout_predictions.csv`: per-job held-out predictions, chance floors, baselines, support.
-- `skipped_models.csv`: 188 explicitly unsupported fits/evaluations.
+- `skipped_models.csv`: 110 explicitly unsupported fits/evaluations.
 
 
 ## Shor composition and random-volumetric controls
@@ -72,7 +93,15 @@ Collection periods absent from the source remain unsupported, including the Shor
 
 `control_comparisons.csv` compares family/composition models with RV models using the same target job IDs, metric, outcome, and model. Positive control_minus_family_rmse favors the family model. Shared jobs and jobs within both training ranges are reported separately. These are descriptive error differences, not significance tests or evidence that circuit-family membership causes an improvement.
 
-Extension evaluations: 0; paired control comparisons: 0; unsupported cases: 357.
+Best observed Shor-transfer candidates (exploratory selection):
+
+```text
+Empty DataFrame
+Columns: [source, outcome, model, metric, r2, mae, test_jobs, unseen_period_jobs]
+Index: []
+```
+
+Extension evaluations: 138; paired control comparisons: 96; unsupported cases: 219.
 
 Tables: `extension_scores.csv`, `extension_predictions.csv`, `extension_skipped_models.csv`, and `control_comparisons.csv`. The original six-algorithm tables and slope tests retain their original scope.
 

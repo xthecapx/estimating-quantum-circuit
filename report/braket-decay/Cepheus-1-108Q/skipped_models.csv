@@ -1,44 +1,14 @@
 family,metric,model,protocol,source,target,reason
-fourier,a.num_qubits,ols,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.num_qubits,ols,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.num_qubits,ols,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.num_qubits,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.num_qubits,binomial_logit,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.num_qubits,binomial_logit,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.num_qubits,binomial_logit,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.num_qubits,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.depth,ols,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.depth,ols,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.depth,ols,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.depth,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.depth,binomial_logit,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.depth,binomial_logit,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.depth,binomial_logit,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.depth,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.size,ols,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.size,ols,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.size,ols,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.size,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.size,binomial_logit,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.size,binomial_logit,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.size,binomial_logit,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.size,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.StructuralMetrics.volume,ols,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.StructuralMetrics.volume,ols,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.StructuralMetrics.volume,ols,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.StructuralMetrics.volume,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.StructuralMetrics.volume,binomial_logit,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.StructuralMetrics.volume,binomial_logit,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.StructuralMetrics.volume,binomial_logit,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.StructuralMetrics.volume,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
+fourier,a.num_qubits,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.num_qubits,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.depth,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.depth,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.size,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.size,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.StructuralMetrics.volume,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.StructuralMetrics.volume,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
 fourier,a.BehavioralMetrics.program_communication,ols,slope_comparison,,,Fewer than three distinct predictor values
 fourier,a.BehavioralMetrics.program_communication,ols,unseen_algorithm,QFT,PHASE-ESTIMATION,Fewer than three distinct predictor values
 fourier,a.BehavioralMetrics.program_communication,ols,larger_configurations,QFT,QFT,Tied/constant sizes cannot form a larger-configuration holdout
@@ -49,56 +19,16 @@ fourier,a.BehavioralMetrics.program_communication,binomial_logit,unseen_algorith
 fourier,a.BehavioralMetrics.program_communication,binomial_logit,larger_configurations,QFT,QFT,Tied/constant sizes cannot form a larger-configuration holdout
 fourier,a.BehavioralMetrics.program_communication,binomial_logit,unseen_algorithm,PHASE-ESTIMATION,QFT,Fewer than three distinct predictor values
 fourier,a.BehavioralMetrics.program_communication,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
-fourier,a.quantum_specific.entanglement_ratio,ols,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.quantum_specific.entanglement_ratio,ols,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.quantum_specific.entanglement_ratio,ols,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.quantum_specific.entanglement_ratio,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.quantum_specific.entanglement_ratio,binomial_logit,unseen_algorithm,QFT,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-fourier,a.quantum_specific.entanglement_ratio,binomial_logit,larger_configurations,QFT,QFT,Too few independent configuration clusters for this design
-fourier,a.quantum_specific.entanglement_ratio,binomial_logit,unseen_algorithm,PHASE-ESTIMATION,QFT,Too few independent configuration clusters for this design
-fourier,a.quantum_specific.entanglement_ratio,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Too few independent configuration clusters for this design
-oracle,a.num_qubits,ols,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
+fourier,a.quantum_specific.entanglement_ratio,ols,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
+fourier,a.quantum_specific.entanglement_ratio,binomial_logit,larger_configurations,PHASE-ESTIMATION,PHASE-ESTIMATION,Tied/constant sizes cannot form a larger-configuration holdout
 oracle,a.num_qubits,ols,larger_configurations,GROVER,GROVER,Fewer than three distinct predictor values
-oracle,a.num_qubits,ols,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.num_qubits,ols,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.num_qubits,binomial_logit,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
 oracle,a.num_qubits,binomial_logit,larger_configurations,GROVER,GROVER,Fewer than three distinct predictor values
-oracle,a.num_qubits,binomial_logit,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.num_qubits,binomial_logit,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.depth,ols,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Fewer than three distinct predictor values
-oracle,a.depth,ols,larger_configurations,GROVER,GROVER,Tied/constant sizes cannot form a larger-configuration holdout
-oracle,a.depth,ols,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.depth,ols,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.depth,binomial_logit,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Fewer than three distinct predictor values
-oracle,a.depth,binomial_logit,larger_configurations,GROVER,GROVER,Tied/constant sizes cannot form a larger-configuration holdout
-oracle,a.depth,binomial_logit,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.depth,binomial_logit,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.size,ols,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.size,ols,larger_configurations,GROVER,GROVER,Fewer than three distinct predictor values
-oracle,a.size,ols,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.size,ols,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.size,binomial_logit,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.size,binomial_logit,larger_configurations,GROVER,GROVER,Fewer than three distinct predictor values
-oracle,a.size,binomial_logit,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.size,binomial_logit,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
 oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Fewer than three distinct predictor values
 oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,larger_configurations,GROVER,GROVER,Tied/constant sizes cannot form a larger-configuration holdout
-oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
 oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Fewer than three distinct predictor values
 oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,larger_configurations,GROVER,GROVER,Tied/constant sizes cannot form a larger-configuration holdout
-oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.StructuralMetrics.volume,ols,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.StructuralMetrics.volume,ols,larger_configurations,GROVER,GROVER,Fewer than three distinct predictor values
-oracle,a.StructuralMetrics.volume,ols,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.StructuralMetrics.volume,ols,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.StructuralMetrics.volume,binomial_logit,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
-oracle,a.StructuralMetrics.volume,binomial_logit,larger_configurations,GROVER,GROVER,Fewer than three distinct predictor values
-oracle,a.StructuralMetrics.volume,binomial_logit,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.StructuralMetrics.volume,binomial_logit,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Too few independent configuration clusters for this design
 oracle,a.BehavioralMetrics.program_communication,ols,slope_comparison,,,Fewer than three distinct predictor values
 oracle,a.BehavioralMetrics.program_communication,ols,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Fewer than three distinct predictor values
 oracle,a.BehavioralMetrics.program_communication,ols,larger_configurations,GROVER,GROVER,Tied/constant sizes cannot form a larger-configuration holdout
@@ -109,63 +39,55 @@ oracle,a.BehavioralMetrics.program_communication,binomial_logit,unseen_algorithm
 oracle,a.BehavioralMetrics.program_communication,binomial_logit,larger_configurations,GROVER,GROVER,Tied/constant sizes cannot form a larger-configuration holdout
 oracle,a.BehavioralMetrics.program_communication,binomial_logit,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Fewer than three distinct predictor values
 oracle,a.BehavioralMetrics.program_communication,binomial_logit,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Tied/constant sizes cannot form a larger-configuration holdout
-oracle,a.quantum_specific.entanglement_ratio,ols,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Fewer than three distinct predictor values
-oracle,a.quantum_specific.entanglement_ratio,ols,larger_configurations,GROVER,GROVER,Tied/constant sizes cannot form a larger-configuration holdout
-oracle,a.quantum_specific.entanglement_ratio,ols,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.quantum_specific.entanglement_ratio,ols,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Fewer than three distinct predictor values
-oracle,a.quantum_specific.entanglement_ratio,binomial_logit,unseen_algorithm,GROVER,BERNSTEIN-VAZIRANI,Fewer than three distinct predictor values
-oracle,a.quantum_specific.entanglement_ratio,binomial_logit,larger_configurations,GROVER,GROVER,Tied/constant sizes cannot form a larger-configuration holdout
-oracle,a.quantum_specific.entanglement_ratio,binomial_logit,unseen_algorithm,BERNSTEIN-VAZIRANI,GROVER,Too few independent configuration clusters for this design
-oracle,a.quantum_specific.entanglement_ratio,binomial_logit,larger_configurations,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,Fewer than three distinct predictor values
 entanglement,a.num_qubits,ols,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.num_qubits,ols,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.num_qubits,ols,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.num_qubits,ols,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.num_qubits,ols,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.num_qubits,ols,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.num_qubits,binomial_logit,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.num_qubits,binomial_logit,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.num_qubits,binomial_logit,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.num_qubits,binomial_logit,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.num_qubits,binomial_logit,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.num_qubits,binomial_logit,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.depth,ols,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.depth,ols,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.depth,ols,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.depth,ols,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.depth,ols,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.depth,ols,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.depth,binomial_logit,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.depth,binomial_logit,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.depth,binomial_logit,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.depth,binomial_logit,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.depth,binomial_logit,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.depth,binomial_logit,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.size,ols,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.size,ols,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.size,ols,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.size,ols,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.size,ols,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.size,ols,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.size,binomial_logit,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.size,binomial_logit,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.size,binomial_logit,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.size,binomial_logit,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.size,binomial_logit,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.size,binomial_logit,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,ols,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.ComplexityMetrics.gate_based_metrics.two_qubit_count,binomial_logit,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.StructuralMetrics.volume,ols,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.StructuralMetrics.volume,ols,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.StructuralMetrics.volume,ols,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.StructuralMetrics.volume,ols,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.StructuralMetrics.volume,ols,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.StructuralMetrics.volume,ols,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.StructuralMetrics.volume,binomial_logit,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.StructuralMetrics.volume,binomial_logit,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.StructuralMetrics.volume,binomial_logit,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
-entanglement,a.StructuralMetrics.volume,binomial_logit,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
+entanglement,a.StructuralMetrics.volume,binomial_logit,unseen_algorithm,GHZ,VTP,No target jobs have a collection period represented in training
 entanglement,a.StructuralMetrics.volume,binomial_logit,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.BehavioralMetrics.program_communication,ols,slope_comparison,,,Fewer than three distinct predictor values
 entanglement,a.BehavioralMetrics.program_communication,ols,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
@@ -181,9 +103,9 @@ entanglement,a.quantum_specific.entanglement_ratio,ols,slope_comparison,,,"Rank-
 entanglement,a.quantum_specific.entanglement_ratio,ols,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.quantum_specific.entanglement_ratio,ols,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
 entanglement,a.quantum_specific.entanglement_ratio,ols,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
-entanglement,a.quantum_specific.entanglement_ratio,ols,larger_configurations,GHZ,GHZ,Fewer than three distinct predictor values
+entanglement,a.quantum_specific.entanglement_ratio,ols,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design
 entanglement,a.quantum_specific.entanglement_ratio,binomial_logit,slope_comparison,,,"Rank-deficient design: metric, campaign, or algorithm effects are confounded"
 entanglement,a.quantum_specific.entanglement_ratio,binomial_logit,unseen_algorithm,VTP,GHZ,Fewer than three distinct predictor values
 entanglement,a.quantum_specific.entanglement_ratio,binomial_logit,larger_configurations,VTP,VTP,Tied/constant sizes cannot form a larger-configuration holdout
 entanglement,a.quantum_specific.entanglement_ratio,binomial_logit,unseen_algorithm,GHZ,VTP,Too few independent configuration clusters for this design
-entanglement,a.quantum_specific.entanglement_ratio,binomial_logit,larger_configurations,GHZ,GHZ,Fewer than three distinct predictor values
+entanglement,a.quantum_specific.entanglement_ratio,binomial_logit,larger_configurations,GHZ,GHZ,Too few independent configuration clusters for this design

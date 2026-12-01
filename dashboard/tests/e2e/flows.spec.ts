@@ -264,13 +264,13 @@ test("compare decay shows matched fits, shares selections and restores range set
   await expect(panel.getByRole("heading", { name: "Phase estimation contains an inverse QFT" })).toBeVisible();
   const ratios = panel.locator("table.evidence").getByRole("row", { name: /^Entanglement ratio/ });
   await expect(panel.locator(".worked-example")).toContainText("this window counts toward the first number");
-  await expect(ratios.locator("button")).toHaveText(["4 of 6", "2 of 3 ✓", "2 of 3 ✓"]);
-  await expect(ratios.locator("td strong")).toHaveText(["4 of 6", "2 of 3", "2 of 3"]);
-  // Clicking All data shows all 6 windows across both chips with chip badges.
+  await expect(ratios.locator("button")).toHaveText([/5 of 7/, /1 of 1/, /2 of 3 ✓/, /2 of 3 ✓/]);
+  await expect(ratios.locator("td strong")).toHaveText(["5 of 7", "1 of 1", "2 of 3", "2 of 3"]);
+  // Clicking All data shows all 7 windows across chips with chip badges.
   await ratios.getByRole("button", { name: /All data/ }).click();
-  await expect(panel.locator(".gap-chart li")).toHaveCount(6);
+  await expect(panel.locator(".gap-chart li")).toHaveCount(7);
   const gates = panel.locator("table.evidence").getByRole("row", { name: /^Logical two-qubit gates/ });
-  await expect(gates.locator("td strong")).toHaveText(["2 of 6", "2 of 3", "0 of 3"]);
+  await expect(gates.locator("td strong")).toHaveText(["3 of 7", "1 of 1", "2 of 3", "0 of 3"]);
   await gates.getByRole("button", { name: /ibm_fez/ }).click();
   await expect(panel.locator(".gap-chart li strong")).toHaveText(["31.01 pp", "2.25 pp", "4.34 pp"]);
   await panel.getByText(/Observed outcomes and fitted trends/).click();
@@ -300,10 +300,10 @@ test("compare decay uses Rigetti resources and explains unavailable IonQ compari
   await chip.selectOption("Cepheus-1-108Q");
   await expect(summary).toContainText("Total logical qubits");
   await expect(summary).not.toContainText("Compiled depth");
-  await expect(panel.locator(".gap-chart li")).toHaveCount(2);
+  await expect(panel.locator(".gap-chart li")).toHaveCount(3);
   await expect(panel.getByRole("note").filter({ hasText: "IonQ" })).toHaveCount(0);
   await page.reload();
-  await expect(panel.locator(".gap-chart li")).toHaveCount(2);
+  await expect(panel.locator(".gap-chart li")).toHaveCount(3);
 
   // Old links remain explainable even when their resource is unavailable on the chip.
   await page.goto("./#section=decay&b=Forte-1&resource=b.depth&outcome=success&pair=QFT%2FRANDOM-VOLUMETRIC");
@@ -321,7 +321,7 @@ test("switching from vTP and GHZ to Rigetti opens a measured pair and both plots
   const chip = panel.getByLabel("Chip", { exact: true });
   await expect(panel.getByRole("heading", { name: "vTP and GHZ", exact: true })).toBeVisible();
   await chip.selectOption("Cepheus-1-108Q");
-  await expect(panel.locator(".panels article svg")).toHaveCount(2);
+  await expect(panel.locator(".panels article svg")).toHaveCount(3);
   await expect(panel.getByLabel("Algorithm", { exact: true }).locator("option").filter({ hasText: /vTP/i })).toHaveCount(0);
   await expect(panel.getByRole("region", { name: "Pair conclusion" })).not.toContainText("Compiled depth");
   await expect(page).toHaveURL(/b=Cepheus-1-108Q/);
@@ -381,10 +381,10 @@ test("Marrakesh validation contributes to all-data and can be inspected via All 
   const panel = page.getByRole("region", { name: "Decay comparison" });
   await panel.locator(".overview-disclosure > summary").click();
   const widths = panel.locator("table.evidence").getByRole("row", { name: /^Total logical qubits/ });
-  await expect(widths.locator("td strong")).toHaveText(["2 of 7", "0 of 3", "1 of 3"]);
+  await expect(widths.locator("td strong")).toHaveText(["2 of 8", "0 of 1", "0 of 3", "1 of 3"]);
   await expect(panel.locator("table.evidence").getByRole("columnheader")).toHaveText(["Circuit resource", "All data", "Cepheus-1-108Q", "Forte-1", "ibm_fez", "ibm_kingston"]);
   await widths.getByRole("button", { name: /All data/ }).click();
-  await expect(panel.locator(".gap-chart li")).toHaveCount(7);
+  await expect(panel.locator(".gap-chart li")).toHaveCount(8);
   await expect(panel.locator(".gap-chart li").filter({ hasText: "IBM Marrakesh" })).toContainText("Nov 16, 2026");
 });
 
@@ -589,12 +589,12 @@ test("pooled training compares the same metric across rounds @narrow", async ({ 
   const row = (name: string) => table.getByRole("row").filter({ has: page.getByRole("rowheader", { name }) });
   await expect(row("Previous pooled training")).toContainText("0.7032");
   await expect(row("IBM-only rerun")).toContainText("0.7016");
-  await expect(row("Expanded pool")).toContainText("0.6709");
-  await page.getByLabel("Target quality metric").selectOption({ label: "Hellinger Fidelity (HF) · R² 0.70" });
+  await expect(row("Expanded pool")).toContainText("0.6844");
+  await page.getByLabel("Target quality metric").selectOption({ label: "Hellinger Fidelity (HF) · R² 0.76" });
   await page.getByLabel("Chip / Scope").selectOption({ label: "IBM-only pool (Fez and Kingston)" });
   await expect(page.getByLabel("Target quality metric").locator("option:checked")).toContainText("Hellinger");
   await expect(row("Previous pooled training")).toContainText("0.7548");
-  await expect(row("Expanded pool")).toContainText("0.7047");
+  await expect(row("Expanded pool")).toContainText("0.7579");
 });
 
 test("Model training shows Rigetti results and IonQ training coverage @narrow", async ({ page }) => {
@@ -604,7 +604,7 @@ test("Model training shows Rigetti results and IonQ training coverage @narrow", 
   await expect(page.getByRole("status").filter({ hasText: "IonQ Forte-1" })).toContainText("7 jobs, need 20");
   await scope.selectOption({ label: "Rigetti Cepheus-1-108Q" });
   await expect(page.getByRole("heading", { name: /Model leaderboard/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Model training results" })).toContainText("72 jobs");
+  await expect(page.getByRole("region", { name: "Model training results" })).toContainText("148 jobs");
   await scope.selectOption({ label: "All QPUs Pooled (Cross-chip)" });
   await page.getByLabel("Thesis view").selectOption({ label: "H3 · Hardware Boundary & Cross-Chip Transfer" });
   await expect(page.getByRole("table", { name: "Leave-one-provider-out scores" })).toContainText("rigetti");
@@ -846,7 +846,8 @@ test("findings is the landing page and explains the result in plain terms @narro
   const tiles = panel.getByRole("list", { name: "Prediction accuracy per chip" }).getByRole("listitem");
   await expect(tiles).toHaveCount(5);
   const rigetti = tiles.filter({ hasText: "Rigetti" });
-  await expect(rigetti).toContainText("10.9 points");
+  await expect(rigetti).toContainText("148 train · 68 test");
+  await expect(rigetti).toContainText("11.9 points");
   await expect(rigetti).toContainText("28 circuits · 68 held-out runs");
   await expect(tiles.filter({ hasText: "IonQ" })).toContainText("3 circuits · 3 held-out runs");
   await expect(panel.getByRole("row", { name: /One model per chip/ })).toContainText("Best on IBM");
@@ -858,7 +859,7 @@ test("findings is the landing page and explains the result in plain terms @narro
   await panel.getByLabel("Chip", { exact: true }).selectOption({ label: "Rigetti Cepheus-1-108Q" });
   await panel.getByLabel("Quality measure").selectOption({ label: "Hellinger fidelity" });
   await expect(panel.getByRole("img", { name: /Hellinger fidelity for Rigetti/ }).locator("svg")).toBeVisible();
-  await expect(rigetti.locator(".tile-value")).not.toHaveText("± 10.9 points");
+  await expect(rigetti.locator(".tile-value")).not.toHaveText("± 11.9 points");
   await panel.getByRole("button", { name: "Model validation" }).click();
   const navigation = await openNavigation(page);
   await expect(navigation.getByRole("tab", { name: "Model validation", exact: true })).toHaveAttribute("aria-selected", "true");

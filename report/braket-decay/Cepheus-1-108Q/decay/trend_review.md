@@ -6,12 +6,12 @@ Profile ρ ranks the observed level means. Local ρ ranks the changes per unit b
 
 | Target | Measurement | Available jobs |
 | --- | --- | ---: |
-| Success rate | Fraction of accepted shots | 96 / 96 |
-| Adjusted success | Fraction of the chance-to-ideal success gap recovered | 96 / 96 |
-| Hellinger fidelity | Squared overlap of measured and ideal outcome distributions | 96 / 96 |
-| TVD similarity | One minus total variation distance from the ideal distribution | 96 / 96 |
-| Differential success rate | Clipped Michelson contrast of mean expected probability against the strongest unexpected outcome | 96 / 96 |
-| Chance-corrected success | Exported (success − chance) / (1 − chance), floored at zero | 96 / 96 |
+| Success rate | Fraction of accepted shots | 172 / 172 |
+| Adjusted success | Fraction of the chance-to-ideal success gap recovered | 168 / 172 |
+| Hellinger fidelity | Squared overlap of measured and ideal outcome distributions | 172 / 172 |
+| TVD similarity | One minus total variation distance from the ideal distribution | 172 / 172 |
+| Differential success rate | Clipped Michelson contrast of mean expected probability against the strongest unexpected outcome | 172 / 172 |
+| Chance-corrected success | Exported (success − chance) / (1 − chance), floored at zero | 172 / 172 |
 
 Chance-corrected success is the primary outcome for pairs involving Shor. Eight of the thirteen Shor configurations stay at their chance floor, so their raw success falls with width only because that floor falls.
 
@@ -21,6 +21,7 @@ The Fez vTP configurations use specified one-qubit payload gates with inverse va
 
 - P1 = rigetti-development-v1 / window 1
 - P2 = rigetti-development-v1 / window 2
+- P3 = rigetti-development-v1 / window 4
 
 ## QFT and Phase estimation
 
@@ -30,12 +31,12 @@ Resource measured: logical two-qubit gates.
 
 | Target | Periods × levels¹ | Slope A | Slope B | Profile ρ | Local ρ | Conclusion | Figure |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| Success rate | 0 × — | undefined | undefined | undefined | undefined | Insufficient shared levels or target coverage | — |
-| Adjusted success | 0 × — | undefined | undefined | undefined | undefined | Insufficient shared levels or target coverage | — |
-| Hellinger fidelity | 0 × — | undefined | undefined | undefined | undefined | Insufficient shared levels or target coverage | — |
-| TVD similarity | 0 × — | undefined | undefined | undefined | undefined | Insufficient shared levels or target coverage | — |
-| Differential success rate | 0 × — | undefined | undefined | undefined | undefined | Insufficient shared levels or target coverage | — |
-| Chance-corrected success | 0 × — | undefined | undefined | undefined | undefined | Insufficient shared levels or target coverage | — |
+| Success rate | 1 × 3 | -1.57 | -1.81 | 1.00 | undefined | Both decline in 1/1 periods | [plot](linear_trends/qft_phase-estimation_success.png) |
+| Adjusted success | 1 × 3 | 0.40 | -0.45 | -0.50 | undefined | Both decline in 0/1 periods | [plot](linear_trends/qft_phase-estimation_normalized.png) |
+| Hellinger fidelity | 1 × 3 | -1.59 | -1.00 | 1.00 | undefined | Both decline in 1/1 periods. Profile ρ vs success: 0 higher, 1 tied, 0 lower | [plot](linear_trends/qft_phase-estimation_hellinger_fidelity.png) |
+| TVD similarity | 1 × 3 | -1.59 | -1.00 | 1.00 | undefined | Both decline in 1/1 periods. Profile ρ vs success: 0 higher, 1 tied, 0 lower | [plot](linear_trends/qft_phase-estimation_tvd_similarity.png) |
+| Differential success rate | 1 × 3 | -0.39 | 0.00 | undefined | undefined | Both decline in 0/1 periods | [plot](linear_trends/qft_phase-estimation_dsr.png) |
+| Chance-corrected success | 1 × 3 | -0.35 | -0.47 | -0.50 | undefined | Both decline in 1/1 periods. Profile ρ vs success: 0 higher, 0 tied, 1 lower | [plot](linear_trends/qft_phase-estimation_chance_corrected.png) |
 
 ## vTP and Random volumetric
 

@@ -6,9 +6,9 @@
       "feature": "b.ComplexityMetrics.standardized_metrics.circuit_volume",
       "label": "ISA \u00b7 standardized metrics circuit volume",
       "category": "ISA Compiled",
-      "stableIn": 17,
+      "stableIn": 16,
       "of": 25,
-      "meanSelectionFrequency": 0.9921568627450981,
+      "meanSelectionFrequency": 0.9916666666666667,
       "where": [
         "ibm_fez/hellinger",
         "ibm_fez/tvd",
@@ -23,7 +23,6 @@
         "provider_ibm/tvd",
         "provider_ibm/success",
         "provider_ibm/success_adj",
-        "pooled/hellinger",
         "pooled/tvd",
         "pooled/success",
         "pooled/success_adj"
@@ -35,7 +34,7 @@
       "category": "ISA Compiled",
       "stableIn": 11,
       "of": 25,
-      "meanSelectionFrequency": 0.9212121212121214,
+      "meanSelectionFrequency": 0.9272727272727274,
       "where": [
         "ibm_fez/dsr",
         "ibm_fez/hellinger",
@@ -54,10 +53,13 @@
       "feature": "b.ComplexityMetrics.entanglement_metrics.entangling_width",
       "label": "ISA \u00b7 entanglement metrics entangling width",
       "category": "ISA Compiled",
-      "stableIn": 7,
+      "stableIn": 10,
       "of": 25,
-      "meanSelectionFrequency": 0.9238095238095239,
+      "meanSelectionFrequency": 0.9266666666666667,
       "where": [
+        "Cepheus-1-108Q/hellinger",
+        "Cepheus-1-108Q/tvd",
+        "Cepheus-1-108Q/success_adj",
         "ibm_kingston/hellinger",
         "ibm_kingston/tvd",
         "ibm_kingston/success",
@@ -68,20 +70,22 @@
       ]
     },
     {
-      "feature": "a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
-      "label": "Logical \u00b7 gate based metrics multi qubit ratio",
-      "category": "Logical Complexity",
-      "stableIn": 7,
+      "feature": "b.StructuralMetrics.vocabulary",
+      "label": "ISA \u00b7 StructuralMetrics vocabulary",
+      "category": "ISA Compiled",
+      "stableIn": 9,
       "of": 25,
-      "meanSelectionFrequency": 0.838095238095238,
+      "meanSelectionFrequency": 0.8814814814814814,
       "where": [
-        "ibm_fez/dsr",
-        "ibm_kingston/dsr",
-        "ibm_kingston/tvd",
-        "ibm_kingston/success",
-        "ibm_kingston/success_adj",
-        "provider_ibm/dsr",
-        "pooled/dsr"
+        "Cepheus-1-108Q/dsr",
+        "Cepheus-1-108Q/hellinger",
+        "Cepheus-1-108Q/tvd",
+        "Cepheus-1-108Q/success",
+        "Cepheus-1-108Q/success_adj",
+        "ibm_kingston/hellinger",
+        "provider_ibm/hellinger",
+        "pooled/hellinger",
+        "pooled/tvd"
       ]
     },
     {
@@ -90,7 +94,7 @@
       "category": "Quantum Specific",
       "stableIn": 6,
       "of": 25,
-      "meanSelectionFrequency": 0.9111111111111111,
+      "meanSelectionFrequency": 0.9,
       "where": [
         "ibm_fez/dsr",
         "ibm_fez/hellinger",
@@ -101,43 +105,44 @@
       ]
     },
     {
-      "feature": "b.StructuralMetrics.vocabulary",
-      "label": "ISA \u00b7 StructuralMetrics vocabulary",
-      "category": "ISA Compiled",
-      "stableIn": 5,
+      "feature": "a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
+      "label": "Logical \u00b7 gate based metrics multi qubit ratio",
+      "category": "Logical Complexity",
+      "stableIn": 6,
       "of": 25,
-      "meanSelectionFrequency": 0.8399999999999999,
+      "meanSelectionFrequency": 0.8444444444444444,
+      "where": [
+        "ibm_fez/dsr",
+        "ibm_kingston/dsr",
+        "ibm_kingston/tvd",
+        "ibm_kingston/success",
+        "ibm_kingston/success_adj",
+        "provider_ibm/dsr"
+      ]
+    },
+    {
+      "feature": "a.StructuralMetrics.volume",
+      "label": "Logical \u00b7 StructuralMetrics volume",
+      "category": "Logical Structural",
+      "stableIn": 3,
+      "of": 25,
+      "meanSelectionFrequency": 0.888888888888889,
       "where": [
         "Cepheus-1-108Q/dsr",
-        "Cepheus-1-108Q/success",
-        "ibm_kingston/hellinger",
-        "provider_ibm/hellinger",
-        "pooled/hellinger"
+        "Cepheus-1-108Q/tvd",
+        "Cepheus-1-108Q/success_adj"
       ]
     },
     {
       "feature": "b.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
       "label": "ISA \u00b7 gate based metrics multi qubit ratio",
       "category": "ISA Compiled",
-      "stableIn": 3,
-      "of": 25,
-      "meanSelectionFrequency": 0.9777777777777779,
-      "where": [
-        "ibm_fez/dsr",
-        "provider_ibm/dsr",
-        "pooled/dsr"
-      ]
-    },
-    {
-      "feature": "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density",
-      "label": "ISA entangling gate density",
-      "category": "ISA Compiled",
       "stableIn": 2,
       "of": 25,
-      "meanSelectionFrequency": 0.9333333333333333,
+      "meanSelectionFrequency": 1.0,
       "where": [
-        "pooled/dsr",
-        "pooled/success_adj"
+        "ibm_fez/dsr",
+        "provider_ibm/dsr"
       ]
     },
     {
@@ -153,14 +158,14 @@
       ]
     },
     {
-      "feature": "a.StructuralMetrics.avg_dens",
-      "label": "Logical \u00b7 StructuralMetrics avg dens",
-      "category": "Logical Structural",
+      "feature": "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density",
+      "label": "ISA entangling gate density",
+      "category": "ISA Compiled",
       "stableIn": 1,
       "of": 25,
-      "meanSelectionFrequency": 0.8666666666666667,
+      "meanSelectionFrequency": 1.0,
       "where": [
-        "Cepheus-1-108Q/success"
+        "pooled/dsr"
       ]
     },
     {
@@ -179,18 +184,22 @@
     "Cepheus-1-108Q": {
       "dsr": {
         "circuit_only": [
-          "b.StructuralMetrics.vocabulary",
           "a.StructuralMetrics.volume",
-          "a.BehavioralMetrics.critical_depth",
-          "a.StructuralMetrics.difficulty",
-          "a.ComplexityMetrics.standardized_metrics.gate_density",
-          "a.ElementMetrics.no_c_any_g"
+          "b.StructuralMetrics.vocabulary",
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width",
+          "a.ElementMetrics.no_c_any_g",
+          "a.BehavioralMetrics.measurement",
+          "a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
+          "a.quantum_specific.magic",
+          "a.quantum_specific.sensitivity"
         ],
         "stable": [
+          "a.StructuralMetrics.volume",
           "b.StructuralMetrics.vocabulary"
         ],
         "layout_calibration": [
-          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median"
+          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median",
+          "c.rigetti_fidelity.oneQubitFidelity.SIMULTANEOUS_RANDOMIZED_BENCHMARKING.median"
         ],
         "device_calibration": [
           "cal.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING",
@@ -202,17 +211,21 @@
       "hellinger": {
         "circuit_only": [
           "a.StructuralMetrics.volume",
-          "a.StructuralMetrics.vocabulary",
-          "a.StructuralMetrics.avg_dens",
-          "b.StructuralMetrics.avg_dens",
-          "a.BehavioralMetrics.measurement",
-          "b.ElementMetrics.no_h",
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width",
+          "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density",
+          "b.StructuralMetrics.vocabulary",
+          "a.ComplexityMetrics.standardized_metrics.gate_density",
           "a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
-          "a.ComplexityMetrics.standardized_metrics.gate_density"
+          "a.BehavioralMetrics.measurement",
+          "a.ElementMetrics.no_c_any_g"
         ],
-        "stable": [],
+        "stable": [
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width",
+          "b.StructuralMetrics.vocabulary"
+        ],
         "layout_calibration": [
-          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median"
+          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median",
+          "c.rigetti_fidelity.oneQubitFidelity.SIMULTANEOUS_RANDOMIZED_BENCHMARKING.median"
         ],
         "device_calibration": [
           "cal.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING",
@@ -225,13 +238,21 @@
         "circuit_only": [
           "b.StructuralMetrics.vocabulary",
           "a.StructuralMetrics.volume",
-          "a.StructuralMetrics.avg_dens",
-          "b.ComplexityMetrics.advanced_metrics.parallelism_factor",
-          "a.quantum_specific.spposq_ratio"
+          "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density",
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width",
+          "a.ComplexityMetrics.standardized_metrics.gate_density",
+          "a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
+          "a.BehavioralMetrics.measurement",
+          "a.ElementMetrics.no_c_gates"
         ],
-        "stable": [],
+        "stable": [
+          "b.StructuralMetrics.vocabulary",
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width",
+          "a.StructuralMetrics.volume"
+        ],
         "layout_calibration": [
-          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median"
+          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median",
+          "c.rigetti_fidelity.oneQubitFidelity.SIMULTANEOUS_RANDOMIZED_BENCHMARKING.median"
         ],
         "device_calibration": [
           "cal.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING",
@@ -243,17 +264,17 @@
       "success": {
         "circuit_only": [
           "b.StructuralMetrics.vocabulary",
-          "a.StructuralMetrics.avg_dens",
-          "b.QiskitMetrics.basic_metrics.num_clbits",
-          "b.ComplexityMetrics.advanced_metrics.parallelism_factor",
-          "a.QiskitMetrics.instruction_metrics.num_nonlocal_gates"
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width",
+          "b.ElementMetrics.no_c_any_g",
+          "a.StructuralMetrics.max_dens",
+          "b.BehavioralMetrics.critical_depth"
         ],
         "stable": [
-          "a.StructuralMetrics.avg_dens",
           "b.StructuralMetrics.vocabulary"
         ],
         "layout_calibration": [
-          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median"
+          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median",
+          "c.rigetti_fidelity.oneQubitFidelity.SIMULTANEOUS_RANDOMIZED_BENCHMARKING.median"
         ],
         "device_calibration": [
           "cal.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING",
@@ -265,15 +286,22 @@
       "success_adj": {
         "circuit_only": [
           "b.StructuralMetrics.vocabulary",
-          "a.StructuralMetrics.avg_dens",
           "a.StructuralMetrics.volume",
-          "a.BehavioralMetrics.parallelism",
-          "a.StructuralMetrics.difficulty",
-          "a.BehavioralMetrics.critical_depth"
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width",
+          "a.BehavioralMetrics.measurement",
+          "a.ComplexityMetrics.standardized_metrics.gate_density",
+          "a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
+          "a.quantum_specific.sensitivity",
+          "a.quantum_specific.magic"
         ],
-        "stable": [],
+        "stable": [
+          "b.StructuralMetrics.vocabulary",
+          "a.StructuralMetrics.volume",
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width"
+        ],
         "layout_calibration": [
-          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median"
+          "c.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING.median",
+          "c.rigetti_fidelity.oneQubitFidelity.SIMULTANEOUS_RANDOMIZED_BENCHMARKING.median"
         ],
         "device_calibration": [
           "cal.rigetti_fidelity.oneQubitFidelity.RANDOMIZED_BENCHMARKING",
@@ -823,17 +851,19 @@
         "circuit_only": [
           "a.StructuralMetrics.effort",
           "b.ComplexityMetrics.standardized_metrics.gate_density",
+          "b.ComplexityMetrics.gate_based_metrics.cnot_count",
           "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density",
-          "b.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
-          "a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
-          "a.quantum_specific.magic"
+          "a.quantum_specific.magic",
+          "b.StructuralMetrics.vocabulary",
+          "b.ElementMetrics.percent_qm",
+          "b.ComplexityMetrics.gate_based_metrics.two_qubit_count",
+          "a.quantum_specific.coherence",
+          "b.StructuralMetrics.loc_phi6_num_gate_types"
         ],
         "stable": [
           "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density",
           "b.ComplexityMetrics.standardized_metrics.gate_density",
-          "a.quantum_specific.magic",
-          "b.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
-          "a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio"
+          "a.quantum_specific.magic"
         ],
         "layout_calibration": [
           "c.one_qubit_gate_error.median",
@@ -857,18 +887,17 @@
       "hellinger": {
         "circuit_only": [
           "b.ComplexityMetrics.standardized_metrics.circuit_volume",
-          "b.ComplexityMetrics.standardized_metrics.gate_density",
-          "b.BehavioralMetrics.liveness",
           "b.ElementMetrics.no_cnot",
+          "b.ComplexityMetrics.standardized_metrics.gate_density",
+          "a.ComplexityMetrics.gate_based_metrics.multi_qubit_ratio",
+          "b.BehavioralMetrics.measurement",
+          "b.BehavioralMetrics.liveness",
           "b.ComplexityMetrics.entanglement_metrics.entangling_width",
           "b.StructuralMetrics.vocabulary",
-          "b.StructuralMetrics.effort",
-          "b.ElementMetrics.max_cnot",
-          "a.quantum_specific.magic",
-          "a.ComplexityMetrics.standardized_metrics.gate_density"
+          "a.StructuralMetrics.effort",
+          "a.quantum_specific.magic"
         ],
         "stable": [
-          "b.ComplexityMetrics.standardized_metrics.circuit_volume",
           "b.ComplexityMetrics.entanglement_metrics.entangling_width",
           "b.ComplexityMetrics.standardized_metrics.gate_density",
           "b.StructuralMetrics.vocabulary"
@@ -895,19 +924,17 @@
       "tvd": {
         "circuit_only": [
           "b.ComplexityMetrics.standardized_metrics.circuit_volume",
+          "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density",
           "b.ComplexityMetrics.standardized_metrics.gate_density",
+          "b.StructuralMetrics.vocabulary",
           "b.StructuralMetrics.effort",
           "b.ComplexityMetrics.entanglement_metrics.entangling_width",
-          "b.BehavioralMetrics.measurement",
-          "b.ElementMetrics.no_cnot",
-          "b.StructuralMetrics.vocabulary",
-          "b.BehavioralMetrics.liveness",
-          "a.quantum_specific.magic",
-          "a.ElementMetrics.percent_single_gates"
+          "a.quantum_specific.magic"
         ],
         "stable": [
           "b.ComplexityMetrics.standardized_metrics.circuit_volume",
-          "b.ComplexityMetrics.entanglement_metrics.entangling_width"
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width",
+          "b.StructuralMetrics.vocabulary"
         ],
         "layout_calibration": [
           "c.readout_error.median",
@@ -931,15 +958,10 @@
       "success": {
         "circuit_only": [
           "b.ComplexityMetrics.standardized_metrics.circuit_volume",
-          "b.ComplexityMetrics.entanglement_metrics.entangling_width",
           "b.StructuralMetrics.effort",
-          "b.ComplexityMetrics.standardized_metrics.gate_density",
+          "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density",
           "b.BehavioralMetrics.measurement",
-          "b.BehavioralMetrics.liveness",
-          "b.StructuralMetrics.vocabulary",
-          "b.ComplexityMetrics.gate_based_metrics.cnot_count",
-          "a.ElementMetrics.percent_single_gates",
-          "a.quantum_specific.magic"
+          "b.ComplexityMetrics.entanglement_metrics.entangling_width"
         ],
         "stable": [
           "b.ComplexityMetrics.standardized_metrics.circuit_volume",
@@ -967,14 +989,13 @@
       "success_adj": {
         "circuit_only": [
           "b.ComplexityMetrics.standardized_metrics.circuit_volume",
+          "b.ComplexityMetrics.standardized_metrics.gate_density",
           "b.StructuralMetrics.effort",
           "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density",
-          "a.BehavioralMetrics.critical_depth",
           "b.BehavioralMetrics.measurement"
         ],
         "stable": [
-          "b.ComplexityMetrics.standardized_metrics.circuit_volume",
-          "b.ComplexityMetrics.entanglement_metrics.entangling_gate_density"
+          "b.ComplexityMetrics.standardized_metrics.circuit_volume"
         ],
         "layout_calibration": [
           "c.readout_error.median",

@@ -218,20 +218,20 @@ a.BehavioralMetrics.program_communication,tvd_similarity,10.0,2,RANDOM-VOLUMETRI
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,5.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,5.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,5.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,5.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,10.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,10.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,10.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,2.5,2,GHZ,,insufficient overlap
@@ -254,20 +254,20 @@ a.ComplexityMetrics.gate_based_metrics.two_qubit_count,chance_corrected,10.0,2,R
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,5.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,5.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,5.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,5.0,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,10.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,10.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,10.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,2.5,2,GHZ,,insufficient overlap
@@ -290,20 +290,20 @@ a.ComplexityMetrics.gate_based_metrics.two_qubit_count,dsr,10.0,2,RANDOM-VOLUMET
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,5.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,5.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,5.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,5.0,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,10.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,10.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,10.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,10.0,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,2.5,2,GHZ,,insufficient overlap
@@ -326,20 +326,20 @@ a.ComplexityMetrics.gate_based_metrics.two_qubit_count,hellinger_fidelity,10.0,2
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,5.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,5.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,5.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,5.0,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,10.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,10.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,10.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,10.0,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,2.5,2,GHZ,,insufficient overlap
@@ -362,20 +362,20 @@ a.ComplexityMetrics.gate_based_metrics.two_qubit_count,normalized,10.0,2,RANDOM-
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,5.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,5.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,5.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,5.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,10.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,10.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,10.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,2.5,2,GHZ,,insufficient overlap
@@ -398,20 +398,20 @@ a.ComplexityMetrics.gate_based_metrics.two_qubit_count,success,10.0,2,RANDOM-VOL
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,5.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,5.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,5.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,5.0,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,10.0,1,GHZ,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,10.0,1,GROVER,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,10.0,1,QFT,,insufficient overlap
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,10.0,1,QFT,QFT,singleton
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,2.5,2,GHZ,,insufficient overlap
@@ -434,20 +434,20 @@ a.ComplexityMetrics.gate_based_metrics.two_qubit_count,tvd_similarity,10.0,2,RAN
 a.StructuralMetrics.volume,chance_corrected,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,2.5,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,2.5,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,chance_corrected,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,chance_corrected,2.5,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,chance_corrected,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.StructuralMetrics.volume,chance_corrected,2.5,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.StructuralMetrics.volume,chance_corrected,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,5.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,5.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,chance_corrected,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,chance_corrected,5.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,chance_corrected,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.StructuralMetrics.volume,chance_corrected,5.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.StructuralMetrics.volume,chance_corrected,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,10.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,10.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,chance_corrected,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,chance_corrected,10.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,chance_corrected,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.StructuralMetrics.volume,chance_corrected,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.StructuralMetrics.volume,chance_corrected,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,chance_corrected,2.5,2,GHZ,,insufficient overlap
@@ -470,20 +470,20 @@ a.StructuralMetrics.volume,chance_corrected,10.0,2,RANDOM-VOLUMETRIC,,insufficie
 a.StructuralMetrics.volume,dsr,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,dsr,2.5,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,dsr,2.5,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,dsr,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,dsr,2.5,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,dsr,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,dsr,2.5,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,dsr,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,dsr,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,dsr,5.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,dsr,5.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,dsr,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,dsr,5.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,dsr,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,dsr,5.0,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,dsr,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,dsr,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,dsr,10.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,dsr,10.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,dsr,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,dsr,10.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,dsr,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.StructuralMetrics.volume,dsr,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.StructuralMetrics.volume,dsr,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,dsr,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,dsr,2.5,2,GHZ,,insufficient overlap
@@ -506,20 +506,20 @@ a.StructuralMetrics.volume,dsr,10.0,2,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,2.5,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,2.5,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,hellinger_fidelity,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,hellinger_fidelity,2.5,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,hellinger_fidelity,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,hellinger_fidelity,2.5,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,hellinger_fidelity,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,5.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,5.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,hellinger_fidelity,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,hellinger_fidelity,5.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,hellinger_fidelity,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,hellinger_fidelity,5.0,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,hellinger_fidelity,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,10.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,10.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,hellinger_fidelity,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,hellinger_fidelity,10.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,hellinger_fidelity,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,hellinger_fidelity,10.0,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,hellinger_fidelity,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,hellinger_fidelity,2.5,2,GHZ,,insufficient overlap
@@ -542,20 +542,20 @@ a.StructuralMetrics.volume,hellinger_fidelity,10.0,2,RANDOM-VOLUMETRIC,,insuffic
 a.StructuralMetrics.volume,normalized,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,normalized,2.5,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,normalized,2.5,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,normalized,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,normalized,2.5,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,normalized,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,normalized,2.5,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,normalized,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,normalized,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,normalized,5.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,normalized,5.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,normalized,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,normalized,5.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,normalized,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,normalized,5.0,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,normalized,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,normalized,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,normalized,10.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,normalized,10.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,normalized,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,normalized,10.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,normalized,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,normalized,10.0,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,normalized,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,normalized,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,normalized,2.5,2,GHZ,,insufficient overlap
@@ -578,20 +578,20 @@ a.StructuralMetrics.volume,normalized,10.0,2,RANDOM-VOLUMETRIC,,insufficient ove
 a.StructuralMetrics.volume,success,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,success,2.5,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,success,2.5,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,success,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,success,2.5,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,success,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,success,2.5,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,success,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,success,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,success,5.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,success,5.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,success,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,success,5.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,success,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.StructuralMetrics.volume,success,5.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.StructuralMetrics.volume,success,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,success,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,success,10.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,success,10.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,success,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,success,10.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,success,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.StructuralMetrics.volume,success,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.StructuralMetrics.volume,success,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,success,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,success,2.5,2,GHZ,,insufficient overlap
@@ -614,20 +614,20 @@ a.StructuralMetrics.volume,success,10.0,2,RANDOM-VOLUMETRIC,,insufficient overla
 a.StructuralMetrics.volume,tvd_similarity,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,2.5,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,2.5,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,tvd_similarity,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,tvd_similarity,2.5,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,tvd_similarity,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,tvd_similarity,2.5,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,tvd_similarity,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,5.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,5.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,tvd_similarity,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,tvd_similarity,5.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,tvd_similarity,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,tvd_similarity,5.0,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,tvd_similarity,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,10.0,1,GHZ,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,10.0,1,GROVER,,insufficient overlap
-a.StructuralMetrics.volume,tvd_similarity,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.StructuralMetrics.volume,tvd_similarity,10.0,1,QFT,,insufficient overlap
+a.StructuralMetrics.volume,tvd_similarity,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.StructuralMetrics.volume,tvd_similarity,10.0,1,QFT,QFT,singleton
 a.StructuralMetrics.volume,tvd_similarity,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.StructuralMetrics.volume,tvd_similarity,2.5,2,GHZ,,insufficient overlap
@@ -866,21 +866,21 @@ a.depth,tvd_similarity,10.0,2,RANDOM-VOLUMETRIC,,insufficient overlap
 a.num_qubits,chance_corrected,2.5,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,chance_corrected,2.5,1,GHZ,,insufficient overlap
 a.num_qubits,chance_corrected,2.5,1,GROVER,GROVER,singleton
-a.num_qubits,chance_corrected,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.num_qubits,chance_corrected,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION / RANDOM-VOLUMETRIC,grouped
 a.num_qubits,chance_corrected,2.5,1,QFT,QFT,singleton
-a.num_qubits,chance_corrected,2.5,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.num_qubits,chance_corrected,2.5,1,RANDOM-VOLUMETRIC,PHASE-ESTIMATION / RANDOM-VOLUMETRIC,grouped
 a.num_qubits,chance_corrected,5.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,chance_corrected,5.0,1,GHZ,,insufficient overlap
 a.num_qubits,chance_corrected,5.0,1,GROVER,GROVER,singleton
-a.num_qubits,chance_corrected,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.num_qubits,chance_corrected,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / RANDOM-VOLUMETRIC,grouped
 a.num_qubits,chance_corrected,5.0,1,QFT,QFT,singleton
-a.num_qubits,chance_corrected,5.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.num_qubits,chance_corrected,5.0,1,RANDOM-VOLUMETRIC,PHASE-ESTIMATION / RANDOM-VOLUMETRIC,grouped
 a.num_qubits,chance_corrected,10.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,chance_corrected,10.0,1,GHZ,,insufficient overlap
 a.num_qubits,chance_corrected,10.0,1,GROVER,GROVER,singleton
-a.num_qubits,chance_corrected,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.num_qubits,chance_corrected,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / RANDOM-VOLUMETRIC,grouped
 a.num_qubits,chance_corrected,10.0,1,QFT,QFT,singleton
-a.num_qubits,chance_corrected,10.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.num_qubits,chance_corrected,10.0,1,RANDOM-VOLUMETRIC,PHASE-ESTIMATION / RANDOM-VOLUMETRIC,grouped
 a.num_qubits,chance_corrected,2.5,2,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,chance_corrected,2.5,2,GHZ,,insufficient overlap
 a.num_qubits,chance_corrected,2.5,2,GROVER,GROVER,singleton
@@ -893,10 +893,10 @@ a.num_qubits,chance_corrected,5.0,2,GROVER,GROVER,singleton
 a.num_qubits,chance_corrected,5.0,2,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
 a.num_qubits,chance_corrected,5.0,2,QFT,QFT,singleton
 a.num_qubits,chance_corrected,5.0,2,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
-a.num_qubits,chance_corrected,10.0,2,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
+a.num_qubits,chance_corrected,10.0,2,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI / PHASE-ESTIMATION,grouped
 a.num_qubits,chance_corrected,10.0,2,GHZ,,insufficient overlap
 a.num_qubits,chance_corrected,10.0,2,GROVER,GROVER,singleton
-a.num_qubits,chance_corrected,10.0,2,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.num_qubits,chance_corrected,10.0,2,PHASE-ESTIMATION,BERNSTEIN-VAZIRANI / PHASE-ESTIMATION,grouped
 a.num_qubits,chance_corrected,10.0,2,QFT,QFT,singleton
 a.num_qubits,chance_corrected,10.0,2,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.num_qubits,dsr,2.5,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
@@ -915,8 +915,8 @@ a.num_qubits,dsr,10.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI / PHASE-ESTIMATION
 a.num_qubits,dsr,10.0,1,GHZ,,insufficient overlap
 a.num_qubits,dsr,10.0,1,GROVER,GROVER,singleton
 a.num_qubits,dsr,10.0,1,PHASE-ESTIMATION,BERNSTEIN-VAZIRANI / PHASE-ESTIMATION,grouped
-a.num_qubits,dsr,10.0,1,QFT,QFT,singleton
-a.num_qubits,dsr,10.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.num_qubits,dsr,10.0,1,QFT,QFT / RANDOM-VOLUMETRIC,grouped
+a.num_qubits,dsr,10.0,1,RANDOM-VOLUMETRIC,QFT / RANDOM-VOLUMETRIC,grouped
 a.num_qubits,dsr,2.5,2,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,dsr,2.5,2,GHZ,,insufficient overlap
 a.num_qubits,dsr,2.5,2,GROVER,GROVER,singleton
@@ -980,14 +980,14 @@ a.num_qubits,normalized,2.5,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.num_qubits,normalized,5.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,normalized,5.0,1,GHZ,,insufficient overlap
 a.num_qubits,normalized,5.0,1,GROVER,GROVER,singleton
-a.num_qubits,normalized,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
-a.num_qubits,normalized,5.0,1,QFT,QFT,singleton
+a.num_qubits,normalized,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.num_qubits,normalized,5.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.num_qubits,normalized,5.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.num_qubits,normalized,10.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,normalized,10.0,1,GHZ,,insufficient overlap
 a.num_qubits,normalized,10.0,1,GROVER,GROVER,singleton
-a.num_qubits,normalized,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
-a.num_qubits,normalized,10.0,1,QFT,QFT,singleton
+a.num_qubits,normalized,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.num_qubits,normalized,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.num_qubits,normalized,10.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.num_qubits,normalized,2.5,2,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,normalized,2.5,2,GHZ,,insufficient overlap
@@ -998,14 +998,14 @@ a.num_qubits,normalized,2.5,2,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.num_qubits,normalized,5.0,2,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,normalized,5.0,2,GHZ,,insufficient overlap
 a.num_qubits,normalized,5.0,2,GROVER,GROVER,singleton
-a.num_qubits,normalized,5.0,2,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
-a.num_qubits,normalized,5.0,2,QFT,QFT,singleton
+a.num_qubits,normalized,5.0,2,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.num_qubits,normalized,5.0,2,QFT,PHASE-ESTIMATION / QFT,grouped
 a.num_qubits,normalized,5.0,2,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.num_qubits,normalized,10.0,2,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,normalized,10.0,2,GHZ,,insufficient overlap
 a.num_qubits,normalized,10.0,2,GROVER,GROVER,singleton
-a.num_qubits,normalized,10.0,2,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
-a.num_qubits,normalized,10.0,2,QFT,QFT,singleton
+a.num_qubits,normalized,10.0,2,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.num_qubits,normalized,10.0,2,QFT,PHASE-ESTIMATION / QFT,grouped
 a.num_qubits,normalized,10.0,2,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.num_qubits,success,2.5,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.num_qubits,success,2.5,1,GHZ,,insufficient overlap
@@ -1082,20 +1082,20 @@ a.num_qubits,tvd_similarity,10.0,2,RANDOM-VOLUMETRIC,GROVER / RANDOM-VOLUMETRIC,
 a.quantum_specific.entanglement_ratio,chance_corrected,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,2.5,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,2.5,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,chance_corrected,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,chance_corrected,2.5,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,chance_corrected,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,chance_corrected,2.5,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,chance_corrected,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,5.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,5.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,chance_corrected,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,chance_corrected,5.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,chance_corrected,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,chance_corrected,5.0,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,chance_corrected,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,10.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,10.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,chance_corrected,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,chance_corrected,10.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,chance_corrected,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.quantum_specific.entanglement_ratio,chance_corrected,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.quantum_specific.entanglement_ratio,chance_corrected,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,chance_corrected,2.5,2,GHZ,,insufficient overlap
@@ -1118,20 +1118,20 @@ a.quantum_specific.entanglement_ratio,chance_corrected,10.0,2,RANDOM-VOLUMETRIC,
 a.quantum_specific.entanglement_ratio,dsr,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,2.5,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,2.5,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,dsr,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,dsr,2.5,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,dsr,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.quantum_specific.entanglement_ratio,dsr,2.5,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.quantum_specific.entanglement_ratio,dsr,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,5.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,5.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,dsr,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,dsr,5.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,dsr,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.quantum_specific.entanglement_ratio,dsr,5.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.quantum_specific.entanglement_ratio,dsr,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,10.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,10.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,dsr,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,dsr,10.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,dsr,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.quantum_specific.entanglement_ratio,dsr,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.quantum_specific.entanglement_ratio,dsr,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,dsr,2.5,2,GHZ,,insufficient overlap
@@ -1154,20 +1154,20 @@ a.quantum_specific.entanglement_ratio,dsr,10.0,2,RANDOM-VOLUMETRIC,,insufficient
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,5.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,5.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,hellinger_fidelity,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,hellinger_fidelity,5.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,hellinger_fidelity,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,hellinger_fidelity,5.0,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,10.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,10.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,hellinger_fidelity,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,hellinger_fidelity,10.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,hellinger_fidelity,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,hellinger_fidelity,10.0,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,hellinger_fidelity,2.5,2,GHZ,,insufficient overlap
@@ -1190,20 +1190,20 @@ a.quantum_specific.entanglement_ratio,hellinger_fidelity,10.0,2,RANDOM-VOLUMETRI
 a.quantum_specific.entanglement_ratio,normalized,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,2.5,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,2.5,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,normalized,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,normalized,2.5,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,normalized,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,normalized,2.5,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,normalized,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,5.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,5.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,normalized,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,normalized,5.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,normalized,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,normalized,5.0,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,normalized,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,10.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,10.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,normalized,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,normalized,10.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,normalized,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,normalized,10.0,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,normalized,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,normalized,2.5,2,GHZ,,insufficient overlap
@@ -1226,20 +1226,20 @@ a.quantum_specific.entanglement_ratio,normalized,10.0,2,RANDOM-VOLUMETRIC,,insuf
 a.quantum_specific.entanglement_ratio,success,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,2.5,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,2.5,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,success,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,success,2.5,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,success,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,success,2.5,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,success,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,5.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,5.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,success,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,success,5.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,success,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.quantum_specific.entanglement_ratio,success,5.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.quantum_specific.entanglement_ratio,success,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,10.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,10.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,success,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,success,10.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,success,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.quantum_specific.entanglement_ratio,success,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
 a.quantum_specific.entanglement_ratio,success,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,success,2.5,2,GHZ,,insufficient overlap
@@ -1262,20 +1262,20 @@ a.quantum_specific.entanglement_ratio,success,10.0,2,RANDOM-VOLUMETRIC,,insuffic
 a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,5.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,5.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,tvd_similarity,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,tvd_similarity,5.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,tvd_similarity,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,tvd_similarity,5.0,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,tvd_similarity,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,1,GHZ,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,1,GROVER,,insufficient overlap
-a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,1,QFT,,insufficient overlap
+a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,1,QFT,QFT,singleton
 a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,2.5,2,GHZ,,insufficient overlap
@@ -1295,24 +1295,24 @@ a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,2,GROVER,,insufficient
 a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,2,PHASE-ESTIMATION,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,2,QFT,,insufficient overlap
 a.quantum_specific.entanglement_ratio,tvd_similarity,10.0,2,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,chance_corrected,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,chance_corrected,2.5,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,chance_corrected,2.5,1,GHZ,,insufficient overlap
 a.size,chance_corrected,2.5,1,GROVER,,insufficient overlap
-a.size,chance_corrected,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,chance_corrected,2.5,1,QFT,,insufficient overlap
-a.size,chance_corrected,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,chance_corrected,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,chance_corrected,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,chance_corrected,2.5,1,QFT,QFT,singleton
+a.size,chance_corrected,2.5,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,chance_corrected,5.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,chance_corrected,5.0,1,GHZ,,insufficient overlap
 a.size,chance_corrected,5.0,1,GROVER,,insufficient overlap
-a.size,chance_corrected,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,chance_corrected,5.0,1,QFT,,insufficient overlap
-a.size,chance_corrected,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,chance_corrected,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,chance_corrected,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.size,chance_corrected,5.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
+a.size,chance_corrected,5.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,chance_corrected,10.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,chance_corrected,10.0,1,GHZ,,insufficient overlap
 a.size,chance_corrected,10.0,1,GROVER,,insufficient overlap
-a.size,chance_corrected,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,chance_corrected,10.0,1,QFT,,insufficient overlap
-a.size,chance_corrected,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
+a.size,chance_corrected,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.size,chance_corrected,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
+a.size,chance_corrected,10.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.size,chance_corrected,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.size,chance_corrected,2.5,2,GHZ,,insufficient overlap
 a.size,chance_corrected,2.5,2,GROVER,,insufficient overlap
@@ -1331,24 +1331,24 @@ a.size,chance_corrected,10.0,2,GROVER,,insufficient overlap
 a.size,chance_corrected,10.0,2,PHASE-ESTIMATION,,insufficient overlap
 a.size,chance_corrected,10.0,2,QFT,,insufficient overlap
 a.size,chance_corrected,10.0,2,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,dsr,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,dsr,2.5,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,dsr,2.5,1,GHZ,,insufficient overlap
 a.size,dsr,2.5,1,GROVER,,insufficient overlap
-a.size,dsr,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,dsr,2.5,1,QFT,,insufficient overlap
-a.size,dsr,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,dsr,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,dsr,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,dsr,2.5,1,QFT,QFT,singleton
+a.size,dsr,2.5,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,dsr,5.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,dsr,5.0,1,GHZ,,insufficient overlap
 a.size,dsr,5.0,1,GROVER,,insufficient overlap
-a.size,dsr,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,dsr,5.0,1,QFT,,insufficient overlap
-a.size,dsr,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,dsr,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,dsr,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,dsr,5.0,1,QFT,QFT,singleton
+a.size,dsr,5.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,dsr,10.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,dsr,10.0,1,GHZ,,insufficient overlap
 a.size,dsr,10.0,1,GROVER,,insufficient overlap
-a.size,dsr,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,dsr,10.0,1,QFT,,insufficient overlap
-a.size,dsr,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
+a.size,dsr,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.size,dsr,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
+a.size,dsr,10.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.size,dsr,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.size,dsr,2.5,2,GHZ,,insufficient overlap
 a.size,dsr,2.5,2,GROVER,,insufficient overlap
@@ -1367,24 +1367,24 @@ a.size,dsr,10.0,2,GROVER,,insufficient overlap
 a.size,dsr,10.0,2,PHASE-ESTIMATION,,insufficient overlap
 a.size,dsr,10.0,2,QFT,,insufficient overlap
 a.size,dsr,10.0,2,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,hellinger_fidelity,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,hellinger_fidelity,2.5,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,hellinger_fidelity,2.5,1,GHZ,,insufficient overlap
 a.size,hellinger_fidelity,2.5,1,GROVER,,insufficient overlap
-a.size,hellinger_fidelity,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,hellinger_fidelity,2.5,1,QFT,,insufficient overlap
-a.size,hellinger_fidelity,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,hellinger_fidelity,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,hellinger_fidelity,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,hellinger_fidelity,2.5,1,QFT,QFT,singleton
+a.size,hellinger_fidelity,2.5,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,hellinger_fidelity,5.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,hellinger_fidelity,5.0,1,GHZ,,insufficient overlap
 a.size,hellinger_fidelity,5.0,1,GROVER,,insufficient overlap
-a.size,hellinger_fidelity,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,hellinger_fidelity,5.0,1,QFT,,insufficient overlap
-a.size,hellinger_fidelity,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,hellinger_fidelity,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,hellinger_fidelity,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,hellinger_fidelity,5.0,1,QFT,QFT,singleton
+a.size,hellinger_fidelity,5.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,hellinger_fidelity,10.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,hellinger_fidelity,10.0,1,GHZ,,insufficient overlap
 a.size,hellinger_fidelity,10.0,1,GROVER,,insufficient overlap
-a.size,hellinger_fidelity,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,hellinger_fidelity,10.0,1,QFT,,insufficient overlap
-a.size,hellinger_fidelity,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
+a.size,hellinger_fidelity,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,hellinger_fidelity,10.0,1,QFT,QFT,singleton
+a.size,hellinger_fidelity,10.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.size,hellinger_fidelity,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.size,hellinger_fidelity,2.5,2,GHZ,,insufficient overlap
 a.size,hellinger_fidelity,2.5,2,GROVER,,insufficient overlap
@@ -1403,24 +1403,24 @@ a.size,hellinger_fidelity,10.0,2,GROVER,,insufficient overlap
 a.size,hellinger_fidelity,10.0,2,PHASE-ESTIMATION,,insufficient overlap
 a.size,hellinger_fidelity,10.0,2,QFT,,insufficient overlap
 a.size,hellinger_fidelity,10.0,2,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,normalized,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,normalized,2.5,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,normalized,2.5,1,GHZ,,insufficient overlap
 a.size,normalized,2.5,1,GROVER,,insufficient overlap
-a.size,normalized,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,normalized,2.5,1,QFT,,insufficient overlap
-a.size,normalized,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,normalized,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,normalized,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,normalized,2.5,1,QFT,QFT,singleton
+a.size,normalized,2.5,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,normalized,5.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,normalized,5.0,1,GHZ,,insufficient overlap
 a.size,normalized,5.0,1,GROVER,,insufficient overlap
-a.size,normalized,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,normalized,5.0,1,QFT,,insufficient overlap
-a.size,normalized,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,normalized,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,normalized,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,normalized,5.0,1,QFT,QFT,singleton
+a.size,normalized,5.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,normalized,10.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,normalized,10.0,1,GHZ,,insufficient overlap
 a.size,normalized,10.0,1,GROVER,,insufficient overlap
-a.size,normalized,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,normalized,10.0,1,QFT,,insufficient overlap
-a.size,normalized,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
+a.size,normalized,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,normalized,10.0,1,QFT,QFT,singleton
+a.size,normalized,10.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.size,normalized,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.size,normalized,2.5,2,GHZ,,insufficient overlap
 a.size,normalized,2.5,2,GROVER,,insufficient overlap
@@ -1439,24 +1439,24 @@ a.size,normalized,10.0,2,GROVER,,insufficient overlap
 a.size,normalized,10.0,2,PHASE-ESTIMATION,,insufficient overlap
 a.size,normalized,10.0,2,QFT,,insufficient overlap
 a.size,normalized,10.0,2,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,success,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,success,2.5,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,success,2.5,1,GHZ,,insufficient overlap
 a.size,success,2.5,1,GROVER,,insufficient overlap
-a.size,success,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,success,2.5,1,QFT,,insufficient overlap
-a.size,success,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,success,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,success,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,success,2.5,1,QFT,QFT,singleton
+a.size,success,2.5,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,success,5.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,success,5.0,1,GHZ,,insufficient overlap
 a.size,success,5.0,1,GROVER,,insufficient overlap
-a.size,success,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,success,5.0,1,QFT,,insufficient overlap
-a.size,success,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,success,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,success,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.size,success,5.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
+a.size,success,5.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,success,10.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,success,10.0,1,GHZ,,insufficient overlap
 a.size,success,10.0,1,GROVER,,insufficient overlap
-a.size,success,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,success,10.0,1,QFT,,insufficient overlap
-a.size,success,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
+a.size,success,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION / QFT,grouped
+a.size,success,10.0,1,QFT,PHASE-ESTIMATION / QFT,grouped
+a.size,success,10.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.size,success,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.size,success,2.5,2,GHZ,,insufficient overlap
 a.size,success,2.5,2,GROVER,,insufficient overlap
@@ -1475,24 +1475,24 @@ a.size,success,10.0,2,GROVER,,insufficient overlap
 a.size,success,10.0,2,PHASE-ESTIMATION,,insufficient overlap
 a.size,success,10.0,2,QFT,,insufficient overlap
 a.size,success,10.0,2,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,tvd_similarity,2.5,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,tvd_similarity,2.5,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,tvd_similarity,2.5,1,GHZ,,insufficient overlap
 a.size,tvd_similarity,2.5,1,GROVER,,insufficient overlap
-a.size,tvd_similarity,2.5,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,tvd_similarity,2.5,1,QFT,,insufficient overlap
-a.size,tvd_similarity,2.5,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,tvd_similarity,5.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,tvd_similarity,2.5,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,tvd_similarity,2.5,1,QFT,QFT,singleton
+a.size,tvd_similarity,2.5,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,tvd_similarity,5.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,tvd_similarity,5.0,1,GHZ,,insufficient overlap
 a.size,tvd_similarity,5.0,1,GROVER,,insufficient overlap
-a.size,tvd_similarity,5.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,tvd_similarity,5.0,1,QFT,,insufficient overlap
-a.size,tvd_similarity,5.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
-a.size,tvd_similarity,10.0,1,BERNSTEIN-VAZIRANI,,insufficient overlap
+a.size,tvd_similarity,5.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,tvd_similarity,5.0,1,QFT,QFT,singleton
+a.size,tvd_similarity,5.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
+a.size,tvd_similarity,10.0,1,BERNSTEIN-VAZIRANI,BERNSTEIN-VAZIRANI,singleton
 a.size,tvd_similarity,10.0,1,GHZ,,insufficient overlap
 a.size,tvd_similarity,10.0,1,GROVER,,insufficient overlap
-a.size,tvd_similarity,10.0,1,PHASE-ESTIMATION,,insufficient overlap
-a.size,tvd_similarity,10.0,1,QFT,,insufficient overlap
-a.size,tvd_similarity,10.0,1,RANDOM-VOLUMETRIC,,insufficient overlap
+a.size,tvd_similarity,10.0,1,PHASE-ESTIMATION,PHASE-ESTIMATION,singleton
+a.size,tvd_similarity,10.0,1,QFT,QFT,singleton
+a.size,tvd_similarity,10.0,1,RANDOM-VOLUMETRIC,RANDOM-VOLUMETRIC,singleton
 a.size,tvd_similarity,2.5,2,BERNSTEIN-VAZIRANI,,insufficient overlap
 a.size,tvd_similarity,2.5,2,GHZ,,insufficient overlap
 a.size,tvd_similarity,2.5,2,GROVER,,insufficient overlap

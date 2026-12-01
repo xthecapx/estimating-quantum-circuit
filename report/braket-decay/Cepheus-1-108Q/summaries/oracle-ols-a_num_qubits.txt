@@ -1,27 +1,28 @@
                             OLS Regression Results                            
 ==============================================================================
-Dep. Variable:                success   R-squared:                       0.555
-Model:                            OLS   Adj. R-squared:                  0.489
-Method:                 Least Squares   F-statistic:                     18.22
-Date:                Mon, 30 Nov 2026   Prob (F-statistic):           0.000836
-Time:                        18:58:50   Log-Likelihood:                 5.2214
-No. Observations:                  32   AIC:                           -0.4429
-Df Residuals:                      27   BIC:                             6.886
-Df Model:                           4                                         
+Dep. Variable:                success   R-squared:                       0.628
+Model:                            OLS   Adj. R-squared:                  0.593
+Method:                 Least Squares   F-statistic:                     26.90
+Date:                Tue, 01 Dec 2026   Prob (F-statistic):           1.85e-08
+Time:                        09:12:05   Log-Likelihood:                 17.630
+No. Observations:                  60   AIC:                            -23.26
+Df Residuals:                      54   BIC:                            -10.69
+Df Model:                           5                                         
 Covariance Type:              cluster                                         
 ========================================================================================
                            coef    std err          t      P>|t|      [0.025      0.975]
 ----------------------------------------------------------------------------------------
-intercept               -0.1891      0.091     -2.074      0.077      -0.405       0.027
-x                       -0.8387      0.107     -7.830      0.000      -1.092      -0.585
-period_1                -0.0282      0.030     -0.944      0.377      -0.099       0.042
-algorithm_difference     0.7441      0.184      4.040      0.005       0.309       1.180
-slope_difference         0.6251      0.132      4.721      0.002       0.312       0.938
+intercept               -0.1346      0.095     -1.414      0.172      -0.332       0.063
+x                       -0.8414      0.084    -10.040      0.000      -1.016      -0.667
+period_1                -0.0302      0.096     -0.314      0.757      -0.231       0.170
+period_2                -0.0584      0.079     -0.739      0.468      -0.223       0.106
+algorithm_difference     0.7698      0.116      6.635      0.000       0.529       1.011
+slope_difference         0.6257      0.097      6.480      0.000       0.425       0.827
 ==============================================================================
-Omnibus:                        3.690   Durbin-Watson:                   1.943
-Prob(Omnibus):                  0.158   Jarque-Bera (JB):                2.245
-Skew:                           0.486   Prob(JB):                        0.326
-Kurtosis:                       3.859   Cond. No.                         11.8
+Omnibus:                        2.710   Durbin-Watson:                   2.125
+Prob(Omnibus):                  0.258   Jarque-Bera (JB):                2.231
+Skew:                          -0.017   Prob(JB):                        0.328
+Kurtosis:                       3.944   Cond. No.                         11.6
 ==============================================================================
 
 Notes:

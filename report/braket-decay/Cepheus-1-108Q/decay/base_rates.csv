@@ -1,4 +1,4 @@
 comparison_class,pairs,windows,windows_point_match,share_point_match,mean_p_match,cells_with_min_periods,cells_repeated_match,share_repeated_match
-family,1,2,0,0.0,0.0,1,0,0.0
-random-volumetric control,1,2,0,0.0,0.0,1,0,0.0
-unrelated,2,4,0,0.0,0.0015,2,0,0.0
+family,1,7,4,0.5714285714285714,0.4122857142857143,1,0,0.0
+random-volumetric control,4,7,0,0.0,0.0,1,0,0.0
+unrelated,2,6,0,0.0,0.001,2,0,0.0

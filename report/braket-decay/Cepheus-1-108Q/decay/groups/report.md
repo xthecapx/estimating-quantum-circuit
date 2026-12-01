@@ -43,7 +43,7 @@ Bootstrap: 1000 draws; jobs are resampled with replacement within each configura
 | a.num_qubits | chance_corrected | 4 | — | BV, Grover, PE, QFT, RV | GHZ |
 | a.num_qubits | dsr | 4 | — | BV, Grover, PE, QFT, RV | GHZ |
 | a.num_qubits | hellinger_fidelity | 4 | — | BV, Grover, PE, QFT, RV | GHZ |
-| a.num_qubits | normalized | 4 | — | BV, Grover, PE, QFT, RV | GHZ |
+| a.num_qubits | normalized | 4 | PE + QFT | BV, Grover, RV | GHZ |
 | a.num_qubits | success | 4 | — | BV, Grover, PE, QFT, RV | GHZ |
 | a.num_qubits | tvd_similarity | 4 | — | BV, Grover, PE, QFT, RV | GHZ |
 | a.quantum_specific.entanglement_ratio | chance_corrected | 0 | — | — | BV, GHZ, Grover, PE, QFT, RV |

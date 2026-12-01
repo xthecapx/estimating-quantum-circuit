@@ -124,6 +124,9 @@
   const rigettiTemporal = $derived(
     (rigettiTrain?.temporal ?? []).find((r) => r.regime === "circuit_only")?.holdout,
   );
+  const rigettiTrainJobs = $derived(rigettiEst?.trainJobs ?? 148);
+  const rigettiH4Combined = $derived((rigettiTrain?.h4Contrasts ?? []).find((c) => c.a === "combined" && c.b === "random_only"));
+  const rigettiH4Matched = $derived((rigettiTrain?.h4Contrasts ?? []).find((c) => c.a === "paradigm_matched"));
   const h4IbmAdded = $derived((ibmTrain?.h4Contrasts ?? []).find((c) => c.a === "combined" && c.b === "random_only"));
   const h4Pooled = $derived((pooledTrain?.h4Contrasts ?? []).find((c) => c.a === "paradigm_matched"));
   const h4Added = $derived((pooledTrain?.h4Contrasts ?? []).find((c) => c.a === "combined" && c.b === "random_only"));
@@ -230,7 +233,7 @@
         {@const rec = recFor(c.backend)}
         {@const r = rec?.row}
         {@const noChipId = c.backend === "Cepheus-1-108Q" || c.backend === "Forte-1" ? scoreFor(c.backend, "pooled", "circuit_only") : undefined}
-        {@const chipOnly = c.backend === "Cepheus-1-108Q" ? scoreFor(c.backend, c.backend, "circuit_only") : undefined}
+        {@const pooledChip = c.backend === "Cepheus-1-108Q" ? scoreFor(c.backend, "pooled", "circuit_chip") : undefined}
         <article class="tile" role="listitem">
           <p class="tile-chip">
             <span>{chipName(c.backend)}</span>
@@ -239,7 +242,7 @@
             {:else if c.backend === "Forte-1"}
               <span class="tag warm">7 train · {c.jobs} test</span>
             {:else if c.backend === "Cepheus-1-108Q"}
-              <span class="tag">72 train · {c.jobs} test</span>
+              <span class="tag">{rigettiTrainJobs} train · {c.jobs} test</span>
             {:else}
               <span class="tag">trained on</span>
             {/if}
@@ -259,11 +262,11 @@
               <br />
               {r.configs} circuits · {r.jobs} held-out runs
             </p>
-            {#if noChipId || chipOnly}
+            {#if pooledChip || noChipId}
               <p class="tile-extra">
+                {#if pooledChip}Pooled + chip name: ± {points(pooledChip.mae)} (Score {fmt(pooledChip.r2)}){/if}
+                {#if pooledChip && noChipId}<br />{/if}
                 {#if noChipId}No chip id: ± {points(noChipId.mae)}{/if}
-                {#if noChipId && chipOnly}<br />{/if}
-                {#if chipOnly}Rigetti-only (72 train): ± {points(chipOnly.mae)}{/if}
               </p>
             {/if}
           {:else}
@@ -369,12 +372,14 @@
           </table>
         </div>
         <p class="note">
-          <strong>Decision.</strong> Use one model per chip on well-sampled IBM
-          chips (Fez, Kingston), the shared IBM model on an unseen IBM chip
-          (Marrakesh), and <strong>pooled + chip name</strong> on small-sample
-          chips from other providers (Rigetti: error drops from ± {points(scoreFor("Cepheus-1-108Q", "Cepheus-1-108Q")?.mae)}
-          chip-only to ± {points(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.mae)}
-          with pooled + chip name).
+          <strong>Decision.</strong> Use one model per chip on chips with
+          dedicated training data (IBM Fez, IBM Kingston, and Rigetti Cepheus-1-108Q
+          with {rigettiTrainJobs} training runs: ± {points(scoreFor("Cepheus-1-108Q", "Cepheus-1-108Q")?.mae)}
+          held-out error), the shared IBM model on an unseen IBM chip
+          (Marrakesh), and <strong>pooled + chip name</strong> on ultra-small
+          chips (IonQ, 7 train runs) or when pooling boosts distributional targets
+          on Rigetti (TVD R² {fmt(findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "pooled", target: "tvd", regime: "circuit_chip", group: "all" })?.r2)},
+          Hellinger R² {fmt(findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "pooled", target: "hellinger", regime: "circuit_chip", group: "all" })?.r2)}).
         </p>
       </article>
     {/if}
@@ -405,10 +410,13 @@
             In training folds, Kingston clears {BAR.toFixed(2)} for Hellinger and
             TVD, while Fez is capped by its own repeat-to-repeat noise ceiling
             ({fmt(ibmTrain?.ceiling)} shared ceiling; config-mean R²
-            {fmt(ibmTrain?.configMean)}). On Rigetti ({recFor("Cepheus-1-108Q")?.row.jobs ?? 68} held-out runs across {recFor("Cepheus-1-108Q")?.row.configs ?? 28} circuits),
-            pooled + chip name reaches {fmt(recFor("Cepheus-1-108Q")?.row.r2)}
-            (± {points(recFor("Cepheus-1-108Q")?.row.mae)}) held-out and
-            {fmt(rigettiTemporal?.r2)} across calibration windows.
+            {fmt(ibmTrain?.configMean)}). On Rigetti ({rigettiTrainJobs} train → {recFor("Cepheus-1-108Q")?.row.jobs ?? 68} held-out runs across {recFor("Cepheus-1-108Q")?.row.configs ?? 28} circuits),
+            the standalone chip-specific model reaches {fmt(recFor("Cepheus-1-108Q")?.row.r2)}
+            (± {points(recFor("Cepheus-1-108Q")?.row.mae)}), while pooled + chip name reaches
+            {fmt(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.r2)}
+            (± {points(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.mae)};
+            TVD clears the {BAR.toFixed(2)} 95% CI bar at {fmt(findScore(valData.scores, { backend: "Cepheus-1-108Q", scope: "pooled", target: "tvd", regime: "circuit_chip", group: "all" })?.r2)}).
+            Across calibration windows, Rigetti reaches {fmt(rigettiTemporal?.r2)}.
           {/if}
         </p>
       </article>
@@ -481,8 +489,10 @@
                 .join("; ")}.
             {/if}
             Hardware noise floors differ too strongly for a single provider-blind
-            model; adding a chip indicator with 72 Rigetti runs recovers
-            R² {fmt(recFor("Cepheus-1-108Q")?.row.r2)} (± {points(recFor("Cepheus-1-108Q")?.row.mae)}).
+            model; adding a chip indicator or training {rigettiTrainJobs} Rigetti
+            runs recovers R² {fmt(recFor("Cepheus-1-108Q")?.row.r2)}
+            (± {points(recFor("Cepheus-1-108Q")?.row.mae)} chip-specific;
+            {fmt(scoreFor("Cepheus-1-108Q", "pooled", "circuit_chip")?.r2)} pooled + chip name).
           </p>
         </div>
       </article>
@@ -510,10 +520,13 @@
           On IBM, Random Volumetric covers 2–9 qubits and depth 77–1,028, whereas
           the paradigm families reach wider shallow circuits (up to 20 qubits on
           GHZ, 15 on BV, 13 on QFT) and deeper narrow circuits (depth 4–1,538 on
-          Grover). At matched sample size, per-sample accuracy is similar
-          ({fmt(h4Pooled?.diff, 3)}, range {fmt(h4Pooled?.ciLow)} to
-          {fmt(h4Pooled?.ciHigh)}), confirming the gain comes from broader
-          operational-range coverage and added training volume.
+          Grover). At matched sample size on the IBM-dominated pool, per-sample
+          accuracy is similar ({fmt(h4Pooled?.diff, 3)}, range {fmt(h4Pooled?.ciLow)} to
+          {fmt(h4Pooled?.ciHigh)}), whereas on Rigetti alone ({rigettiTrainJobs}
+          train runs) paradigm circuits beat Random Volumetric both combined
+          {#if rigettiH4Combined}(+{fmt(rigettiH4Combined.diff, 2)} R²){/if}
+          and at matched sample size
+          {#if rigettiH4Matched}(+{fmt(rigettiH4Matched.diff, 2)} R², range {fmt(rigettiH4Matched.ciLow)} to {fmt(rigettiH4Matched.ciHigh)}){/if}.
         </p>
       </article>
     </div>
@@ -558,7 +571,7 @@
         <p class="claim-head">Braket decay &amp; calibration stability</p>
         <p>
           {#if rigettiDecay && rigettiPairs.length}
-            On Rigetti ({rigettiDecay.jobs} jobs across 2 windows),
+            On Rigetti ({rigettiDecay.jobs} jobs across 3 development windows),
             <strong>{rigettiRepeated} of {rigettiPairs.length} comparable pairs</strong>
             showed similar success-rate decay within {rigettiDecay.tolerance} pp.
           {:else if rigettiDecay}
@@ -581,9 +594,10 @@
       <ul class="limits">
         <li>
           <strong>Provider sample sizes:</strong> training holds 2,409 IBM jobs
-          vs 72 Rigetti and 7 IonQ jobs (IonQ skipped development window 2 to
-          stay inside the Braket budget cap; 4 IonQ prospective validation tasks
-          remain prepared for after IonQ Forte-1 maintenance ends on Dec 18, 2026).
+          vs {rigettiTrainJobs} Rigetti and 7 IonQ jobs (IonQ skipped development
+          window 2 to stay inside the Braket budget cap; 4 IonQ prospective
+          validation tasks remain prepared for after IonQ Forte-1 maintenance
+          ends on Dec 18, 2026).
         </li>
         <li>
           <strong>Compiled vs submitted circuits on Braket:</strong> Braket

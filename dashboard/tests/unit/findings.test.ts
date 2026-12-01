@@ -39,18 +39,18 @@ describe("findings model", () => {
     expect(points(0.054)).toBe("5.4 points");
     expect(points(null)).toBe("—");
   });
-  it("selects per-chip for trained IBM, shared IBM for unseen IBM, and pooled+chip for small Braket chips", () => {
+  it("selects per-chip for trained chips with their own model, shared IBM for unseen IBM, and pooled+chip for tiny chips", () => {
     const scores = [
       { backend: "ibm_fez", scope: "ibm_fez", target: "success", regime: "circuit_only", group: "all", mae: 0.054 },
       { backend: "ibm_fez", scope: "pooled", target: "success", regime: "circuit_only", group: "all", mae: 0.049 },
       { backend: "ibm_marrakesh", scope: "provider_ibm", target: "success", regime: "circuit_only", group: "all", mae: 0.079 },
-      { backend: "Cepheus-1-108Q", scope: "Cepheus-1-108Q", target: "success", regime: "circuit_only", group: "all", mae: 0.207 },
-      { backend: "Cepheus-1-108Q", scope: "pooled", target: "success", regime: "circuit_chip", group: "all", mae: 0.076 },
+      { backend: "Cepheus-1-108Q", scope: "Cepheus-1-108Q", target: "success", regime: "circuit_only", group: "all", mae: 0.119 },
+      { backend: "Cepheus-1-108Q", scope: "pooled", target: "success", regime: "circuit_chip", group: "all", mae: 0.163 },
       { backend: "Forte-1", scope: "pooled", target: "success", regime: "circuit_chip", group: "all", mae: 0.266 },
     ] as unknown as ScoreRow[];
     expect(recommendedValidationRow(scores, "ibm_fez", "success")?.row.scope).toBe("ibm_fez");
     expect(recommendedValidationRow(scores, "ibm_marrakesh", "success")?.row.scope).toBe("provider_ibm");
-    expect(recommendedValidationRow(scores, "Cepheus-1-108Q", "success")?.row.regime).toBe("circuit_chip");
+    expect(recommendedValidationRow(scores, "Cepheus-1-108Q", "success")?.row.scope).toBe("Cepheus-1-108Q");
     expect(recommendedValidationRow(scores, "Forte-1", "success")?.row.regime).toBe("circuit_chip");
   });
   it("orders IBM chips before Braket chips", () => {

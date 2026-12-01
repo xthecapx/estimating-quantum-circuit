@@ -43,7 +43,7 @@ The thesis R² ≥ 0.80 criterion is displayed per prespecified candidate. Every
 rmse_skill is 1 − RMSE / baseline RMSE, where the baseline predicts the per-period mean success of the largest third of the training configurations. The earlier baseline, the per-period mean of all training configurations, overpredicts larger targets by construction; it remains in period_mean_rmse_skill for comparison.
 
 <!-- replication-summary:start -->
-Replication across chips and directions (Cepheus-1-108Q, Forte-1): no held-out scores.
+Replication across chips and directions (Cepheus-1-108Q, Forte-1), unseen-algorithm transfer, R² ≥ 0.80: 0 of 46 candidates pass. 0 combination(s) pass in the same direction on every chip, 0 pass in both directions on at least one chip, and 0 candidate(s) keep the lower end of their 95% interval at or above 0.80. **No family, metric and model combination reaches the criterion in both directions on every chip.**
 <!-- replication-summary:end -->
 
 ## Artifacts

@@ -80,7 +80,7 @@ PHASE-ESTIMATION,RANDOM-VOLUMETRIC,control,tvd_similarity,7,0,0,0
 QFT,PHASE-ESTIMATION,fourier,chance_corrected,7,1,0,0
 QFT,PHASE-ESTIMATION,fourier,dsr,7,1,0,0
 QFT,PHASE-ESTIMATION,fourier,hellinger_fidelity,7,1,0,0
-QFT,PHASE-ESTIMATION,fourier,normalized,7,1,0,0
+QFT,PHASE-ESTIMATION,fourier,normalized,7,1,1,1
 QFT,PHASE-ESTIMATION,fourier,success,7,1,0,0
 QFT,PHASE-ESTIMATION,fourier,tvd_similarity,7,1,0,0
 QFT,RANDOM-VOLUMETRIC,control,chance_corrected,7,0,0,0

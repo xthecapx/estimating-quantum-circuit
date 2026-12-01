@@ -82,10 +82,11 @@ export const chipName = (id: string) => CHIPS[id] ?? id;
 
 /**
  * Pick the recommended validation model for a chip based solely on training design:
- * 1. Trained IBM chips (1,100+ train jobs): chip-specific footprint model.
+ * 1. Trained chips with their own fitted model (IBM Fez, IBM Kingston, Rigetti Cepheus-1-108Q):
+ *    chip-specific footprint model.
  * 2. Unseen IBM chip: shared IBM footprint model.
- * 3. Small-sample non-IBM chips (Rigetti 72 train, IonQ 7 train): pooled + chip name
- *    (shares circuit-structure learning from IBM while adjusting for device offset).
+ * 3. Ultra-small chips without a standalone fitted model (IonQ Forte-1, 7 train jobs):
+ *    pooled + chip name (shares circuit-structure learning while adjusting for device offset).
  */
 export function recommendedValidationRow(
   scores: ScoreRow[],
@@ -97,15 +98,14 @@ export function recommendedValidationRow(
       (s) => s.backend === backend && s.scope === scope && s.target === target && s.regime === regime && s.group === "all",
     );
 
+  const local = pick(backend, "circuit_only");
+  if (local) return { row: local, modelLabel: "Chip-specific model" };
   if (backend.startsWith("ibm_")) {
-    const local = pick(backend, "circuit_only");
-    if (local) return { row: local, modelLabel: "Chip-specific model" };
     const ibmShared = pick("provider_ibm", "circuit_only");
     if (ibmShared) return { row: ibmShared, modelLabel: "IBM shared model" };
-  } else {
-    const pooledChip = pick("pooled", "circuit_chip");
-    if (pooledChip) return { row: pooledChip, modelLabel: "Pooled + chip name" };
   }
+  const pooledChip = pick("pooled", "circuit_chip");
+  if (pooledChip) return { row: pooledChip, modelLabel: "Pooled + chip name" };
   const pooled = pick("pooled", "circuit_only");
   if (pooled) return { row: pooled, modelLabel: "Pooled model" };
   return undefined;
