@@ -1,0 +1,13 @@
+{
+  "deviceArn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+  "action": "{\"braketSchemaHeader\": {\"name\": \"braket.ir.openqasm.program\", \"version\": \"1\"}, \"inputs\": {}, \"source\": \"OPENQASM 3.0;\\nbit[2] b;\\nqubit[2] q;\\nh q[0];\\nrz(-1.5707963267948966) q[0];\\nrx(3.141592653589793) q[0];\\nh q[1];\\nrz(1.5707963267948966) q[1];\\nrx(2.3561944901923444) q[1];\\ncnot q[0], q[1];\\nrx(-1.5707963267948963) q[0];\\nrz(2.1862760354652835) q[1];\\nrx(2.0943951023931953) q[1];\\nrz(-2.1862760354652835) q[1];\\ncnot q[0], q[1];\\nrx(1.5707963267948966) q[0];\\nrx(-2.356194490192345) q[1];\\nb[0] = measure q[0];\\nb[1] = measure q[1];\"}",
+  "deviceParameters": "{\"braketSchemaHeader\": {\"name\": \"braket.device_schema.rigetti.rigetti_device_parameters\", \"version\": \"1\"}, \"paradigmParameters\": {\"braketSchemaHeader\": {\"name\": \"braket.device_schema.gate_model_parameters\", \"version\": \"1\"}, \"qubitCount\": 2, \"disableQubitRewiring\": false}}",
+  "shots": 1024,
+  "outputS3Bucket": "amazon-braket-us-west-1-265556963705",
+  "outputS3KeyPrefix": "qward/braket-study-v1/8a6b99a0-4369-412f-a4e2-4f0da3141328",
+  "clientToken": "8a6b99a0-4369-412f-a4e2-4f0da3141328",
+  "tags": {
+    "qward-run-id": "8a6b99a0-4369-412f-a4e2-4f0da3141328",
+    "qward-config": "S2-1"
+  }
+}

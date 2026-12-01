@@ -51,11 +51,20 @@ VALIDATION = (
     ("pe", "PE-Z7", "larger"),
     ("rv", "RV8-D8", "larger"),
 )
+# Rigetti-only training expansion strictly within development-1/2 width limits (zero overlap with test/validation).
+DEVELOPMENT_3 = {
+    "ghz": ("GHZ2", "GHZ9"),
+    "bv": ("BV2-ONES", "BV3-ONES", "BV4-ALT", "BV5-ALT", "BV6-ONES", "BV6-ALT", "BV8-ALT"),
+    "qft": ("SR2", "SP3-P2", "SP4-P2", "SP5-P4", "SP6-P8", "PV4-P2", "PV4-P8", "IV4-0000"),
+    "pe": ("PE-T2", "PE-S2", "PE-S3", "PE-Z3", "PE-Z4", "PE-T6", "PE-S6"),
+    "grover": ("S2-1", "S2-11", "M3-1", "M3-4", "H3-0", "H3-3", "M4-1"),
+    "rv": ("RV2-D4", "RV2-D6", "RV3-D3", "RV4-D4", "RV4-D12", "RV5-D5", "RV5-D15"),
+}
 # Fully measured circuits allow the same post-processing on both devices.
 IONQ_DEV = {"GHZ3", "GHZ10", "SR3", "SR6", "S3-1", "RV2-D2", "RV5-D10", "SR4", "RV4-D8", "H3-2"}
 IONQ_VAL = {"GHZ3", "IV3-011", "RV2-D4-S7", "RV7-D14"}
-STAGES = ("development-1", "development-2", "validation")
-CAP = Decimal("225")
+STAGES = ("development-1", "development-2", "validation", "development-3")
+CAP = Decimal("280")
 CAMPAIGN = "braket-repetitions-v1"
 CAMPAIGN_DIR = PAPERS / "data" / CAMPAIGN
 IONQ_CHECK_KEY = "ionq-1-SR6-r1"
@@ -95,13 +104,19 @@ def plan():
     for vendor in DEVICES:
         matched = vendor == "ionq"
         for window, stage in enumerate(STAGES, 1):
-            if window == 2 and matched:
+            if matched and stage in {"development-2", "development-3"}:
                 continue
             if stage == "validation":
                 selected = [
                     (a, c, "validation", g)
                     for a, c, g in VALIDATION
                     if not matched or c in IONQ_VAL
+                ]
+            elif stage == "development-3":
+                selected = [
+                    (a, c, "train", "development")
+                    for a, configs in DEVELOPMENT_3.items()
+                    for c in configs
                 ]
             else:
                 selected = [
@@ -384,11 +399,11 @@ def submit_stage(root, connections, stage, available, *, first_per_device=False,
         entries = list(records(root))
         check_budget([r for r, *_ in entries], available)
         for row, _, _, journal in entries:
-            if STAGES.index(row["stage"]) < STAGES.index(stage) and journal["status"] not in {
-                "completed",
-                "failed",
-                "cancelled",
-            }:
+            if (
+                (vendor is None or row["vendor"] == vendor)
+                and STAGES.index(row["stage"]) < STAGES.index(stage)
+                and journal["status"] not in {"completed", "failed", "cancelled"}
+            ):
                 raise ValueError(f"Recover the earlier stage first: {row['key']}")
         if stage == "validation":
             verify_predictions(root, entries)

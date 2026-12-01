@@ -515,11 +515,18 @@ def test_dual_device_git_checkpoint_and_budget(tmp_path, monkeypatch, capsys):
     from experiments.ml_dataset import load_ml_dataset, TARGETS
     import pandas as pd
 
-    assert study.estimate(study.plan()) == study.Decimal("219.1280")
+    assert study.estimate(study.plan()) == study.Decimal("275.0032")
     with pytest.raises(ValueError, match="costs"):
-        study.check_budget(study.plan(), "200")
+        study.check_budget(study.plan(), "270")
     with pytest.raises(ValueError, match="costs"):
-        study.check_budget(study.plan(), "226")
+        study.check_budget(study.plan(), "281")
+    rigetti_rows = [r for r in study.plan() if r["vendor"] == "rigetti"]
+    dev3_cfgs = {(r["algorithm"], r["config"]) for r in rigetti_rows if r["stage"] == "development-3"}
+    heldout_cfgs = {
+        (r["algorithm"], r["config"]) for r in rigetti_rows if r["split"] in {"test", "validation"}
+    }
+    assert len(dev3_cfgs) == 38
+    assert dev3_cfgs.isdisjoint(heldout_cfgs)
     rows = [
         r
         for r in study.plan()

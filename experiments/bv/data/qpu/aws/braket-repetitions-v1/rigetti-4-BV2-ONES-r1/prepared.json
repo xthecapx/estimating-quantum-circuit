@@ -1,0 +1,380 @@
+{
+  "algorithm": "bv",
+  "algorithm_name": "BERNSTEIN-VAZIRANI",
+  "config_id": "BV2-ONES",
+  "config": {
+    "config_id": "BV2-ONES",
+    "num_qubits": 2,
+    "secret_string": "11",
+    "expected_outcome": "11",
+    "search_space": 4,
+    "classical_random_prob": 0.25,
+    "theoretical_success": 1.0,
+    "description": "2 qubits, all-ones secret"
+  },
+  "logical_circuit_hash": "4580ba59d38ddbbcb3bfa00d019a3083b168aefe38f305e7aa3673bde759943c",
+  "clbit_to_qubit": [
+    0,
+    1
+  ],
+  "logical_clbit_to_qubit": [
+    0,
+    1
+  ],
+  "reference": {
+    "11": 1.0
+  },
+  "success_set": [
+    "11"
+  ],
+  "optimization_level": 3,
+  "seed_transpiler": 11,
+  "compiler_policy": "Qiskit portable basis opt=3; adapter opt=0; Rigetti rewiring enabled",
+  "native_isa_available": false,
+  "physical_mapping": null,
+  "logical_features": {
+    "available": true,
+    "qward_metrics": {
+      "QiskitMetrics": {
+        "basic_metrics.depth": 6,
+        "basic_metrics.width": 5,
+        "basic_metrics.size": 10,
+        "basic_metrics.num_qubits": 3,
+        "basic_metrics.num_clbits": 2,
+        "basic_metrics.num_ancillas": 0,
+        "basic_metrics.num_parameters": 0,
+        "basic_metrics.has_calibrations": false,
+        "basic_metrics.has_layout": false,
+        "basic_metrics.count_ops.h": 5,
+        "basic_metrics.count_ops.barrier": 2,
+        "basic_metrics.count_ops.cx": 2,
+        "basic_metrics.count_ops.measure": 2,
+        "basic_metrics.count_ops.x": 1,
+        "instruction_metrics.num_connected_components": 1,
+        "instruction_metrics.num_nonlocal_gates": 2,
+        "instruction_metrics.num_tensor_factors": 1,
+        "instruction_metrics.num_unitary_factors": 1,
+        "instruction_metrics.instructions.h": [
+          "CircuitInstruction(operation=Instruction(name='h', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>,), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='h', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=1>,), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='h', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=2>,), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='h', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>,), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='h', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=1>,), clbits=())"
+        ],
+        "instruction_metrics.instructions.barrier": [
+          "CircuitInstruction(operation=Instruction(name='barrier', num_qubits=3, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>, <Qubit register=(3, \"q\"), index=1>, <Qubit register=(3, \"q\"), index=2>), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='barrier', num_qubits=3, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>, <Qubit register=(3, \"q\"), index=1>, <Qubit register=(3, \"q\"), index=2>), clbits=())"
+        ],
+        "instruction_metrics.instructions.cx": [
+          "CircuitInstruction(operation=Instruction(name='cx', num_qubits=2, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>, <Qubit register=(3, \"q\"), index=2>), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='cx', num_qubits=2, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=1>, <Qubit register=(3, \"q\"), index=2>), clbits=())"
+        ],
+        "instruction_metrics.instructions.measure": [
+          "CircuitInstruction(operation=Instruction(name='measure', num_qubits=1, num_clbits=1, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>,), clbits=(<Clbit register=(2, \"c\"), index=0>,))",
+          "CircuitInstruction(operation=Instruction(name='measure', num_qubits=1, num_clbits=1, params=[]), qubits=(<Qubit register=(3, \"q\"), index=1>,), clbits=(<Clbit register=(2, \"c\"), index=1>,))"
+        ],
+        "instruction_metrics.instructions.x": [
+          "CircuitInstruction(operation=Instruction(name='x', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=2>,), clbits=())"
+        ],
+        "scheduling_metrics.is_scheduled": false,
+        "scheduling_metrics.layout": null,
+        "scheduling_metrics.op_start_times": null,
+        "scheduling_metrics.qubit_duration": null,
+        "scheduling_metrics.qubit_start_time": null,
+        "scheduling_metrics.qubit_stop_time": null
+      },
+      "ComplexityMetrics": {
+        "gate_based_metrics.gate_count": 10.0,
+        "gate_based_metrics.circuit_depth": 6.0,
+        "gate_based_metrics.t_count": 0.0,
+        "gate_based_metrics.cnot_count": 2.0,
+        "gate_based_metrics.two_qubit_count": 2.0,
+        "gate_based_metrics.multi_qubit_ratio": 0.0,
+        "entanglement_metrics.entangling_gate_density": 0.2,
+        "entanglement_metrics.entangling_width": 3.0,
+        "standardized_metrics.circuit_volume": 18.0,
+        "standardized_metrics.gate_density": 0.667,
+        "standardized_metrics.clifford_ratio": 1.0,
+        "standardized_metrics.non_clifford_ratio": 0.0,
+        "advanced_metrics.parallelism_factor": 1.667,
+        "advanced_metrics.parallelism_efficiency": 0.556,
+        "advanced_metrics.circuit_efficiency": 0.556,
+        "advanced_metrics.quantum_resource_utilization": 0.694,
+        "derived_metrics.square_ratio": 0.5,
+        "derived_metrics.weighted_complexity": 46.0,
+        "derived_metrics.normalized_weighted_complexity": 15.333
+      },
+      "StructuralMetrics": {
+        "loc_phi1_total_loc": 12.0,
+        "loc_phi2_gate_loc": 8.0,
+        "loc_phi3_measure_loc": 2.0,
+        "loc_phi4_quantum_total_loc": 10.0,
+        "loc_phi5_num_qubits": 3.0,
+        "loc_phi6_num_gate_types": 3.0,
+        "unique_operators": 4.0,
+        "unique_operands": 5.0,
+        "total_operators": 10.0,
+        "total_operands": 14.0,
+        "program_length": 24.0,
+        "vocabulary": 9.0,
+        "estimated_length": 19.60964047443681,
+        "volume": 76.07820003461549,
+        "difficulty": 5.6,
+        "effort": 426.03792019384673,
+        "width": 3.0,
+        "depth": 6.0,
+        "max_dens": 3.0,
+        "avg_dens": 1.5,
+        "size": 12.0
+      },
+      "BehavioralMetrics": {
+        "normalized_depth": 8.0,
+        "program_communication": 1.0,
+        "critical_depth": 1.0,
+        "measurement": 0.125,
+        "liveness": 0.5,
+        "parallelism": 0.16666666666666663
+      },
+      "ElementMetrics": {
+        "no_p_x": 1.0,
+        "no_p_y": 0.0,
+        "no_p_z": 0.0,
+        "t_no_p": 1.0,
+        "no_h": 5.0,
+        "percent_sppos_q": 0.6666666666666666,
+        "no_other_sg": 0.0,
+        "t_no_csqg": 0.0,
+        "t_no_sqg": 6.0,
+        "no_c_or": 0.0,
+        "no_c_any_g": 2.0,
+        "no_swap": 0.0,
+        "no_cnot": 2.0,
+        "percent_q_in_cnot": 1.0,
+        "avg_cnot": 0.6666666666666666,
+        "max_cnot": 2.0,
+        "no_toff": 0.0,
+        "percent_q_in_toff": 0.0,
+        "avg_toff": 0.0,
+        "max_toff": 0.0,
+        "no_gates": 8.0,
+        "no_c_gates": 2.0,
+        "percent_single_gates": 0.75,
+        "no_or": 0.0,
+        "percent_q_in_or": 0.0,
+        "percent_q_in_c_or": 0.0,
+        "avg_or_d": 0.0,
+        "max_or_d": 0.0,
+        "no_qm": 2.0,
+        "percent_qm": 0.6666666666666666,
+        "percent_anc": 0.0
+      }
+    },
+    "num_qubits": 3,
+    "num_clbits": 2,
+    "depth": 6,
+    "size": 10,
+    "dynamic": false,
+    "quantum_specific": {
+      "available": true,
+      "coherence": 0.9973740577697754,
+      "compute_seconds": 0.937,
+      "entanglement_ratio": 0.25,
+      "magic": 0.0,
+      "seed": 11,
+      "sensitivity": 1.000000238418579,
+      "spposq_ratio": 0.6666666666666666,
+      "cached": true
+    }
+  },
+  "submitted_qiskit_features": {
+    "available": true,
+    "qward_metrics": {
+      "QiskitMetrics": {
+        "basic_metrics.depth": 5,
+        "basic_metrics.width": 5,
+        "basic_metrics.size": 9,
+        "basic_metrics.num_qubits": 3,
+        "basic_metrics.num_clbits": 2,
+        "basic_metrics.num_ancillas": 0,
+        "basic_metrics.num_parameters": 0,
+        "basic_metrics.has_calibrations": false,
+        "basic_metrics.has_layout": false,
+        "basic_metrics.count_ops.h": 4,
+        "basic_metrics.count_ops.cx": 2,
+        "basic_metrics.count_ops.measure": 2,
+        "basic_metrics.count_ops.ry": 1,
+        "instruction_metrics.num_connected_components": 1,
+        "instruction_metrics.num_nonlocal_gates": 2,
+        "instruction_metrics.num_tensor_factors": 1,
+        "instruction_metrics.num_unitary_factors": 1,
+        "instruction_metrics.instructions.h": [
+          "CircuitInstruction(operation=Instruction(name='h', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>,), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='h', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=1>,), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='h', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>,), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='h', num_qubits=1, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=1>,), clbits=())"
+        ],
+        "instruction_metrics.instructions.cx": [
+          "CircuitInstruction(operation=Instruction(name='cx', num_qubits=2, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>, <Qubit register=(3, \"q\"), index=2>), clbits=())",
+          "CircuitInstruction(operation=Instruction(name='cx', num_qubits=2, num_clbits=0, params=[]), qubits=(<Qubit register=(3, \"q\"), index=1>, <Qubit register=(3, \"q\"), index=2>), clbits=())"
+        ],
+        "instruction_metrics.instructions.measure": [
+          "CircuitInstruction(operation=Instruction(name='measure', num_qubits=1, num_clbits=1, params=[]), qubits=(<Qubit register=(3, \"q\"), index=0>,), clbits=(<Clbit register=(2, \"c\"), index=0>,))",
+          "CircuitInstruction(operation=Instruction(name='measure', num_qubits=1, num_clbits=1, params=[]), qubits=(<Qubit register=(3, \"q\"), index=1>,), clbits=(<Clbit register=(2, \"c\"), index=1>,))"
+        ],
+        "instruction_metrics.instructions.ry": [
+          "CircuitInstruction(operation=Instruction(name='ry', num_qubits=1, num_clbits=0, params=[-1.5707963267948966]), qubits=(<Qubit register=(3, \"q\"), index=2>,), clbits=())"
+        ],
+        "scheduling_metrics.is_scheduled": false,
+        "scheduling_metrics.layout": null,
+        "scheduling_metrics.op_start_times": null,
+        "scheduling_metrics.qubit_duration": null,
+        "scheduling_metrics.qubit_start_time": null,
+        "scheduling_metrics.qubit_stop_time": null
+      },
+      "ComplexityMetrics": {
+        "gate_based_metrics.gate_count": 9.0,
+        "gate_based_metrics.circuit_depth": 5.0,
+        "gate_based_metrics.t_count": 0.0,
+        "gate_based_metrics.cnot_count": 2.0,
+        "gate_based_metrics.two_qubit_count": 2.0,
+        "gate_based_metrics.multi_qubit_ratio": 0.222,
+        "entanglement_metrics.entangling_gate_density": 0.222,
+        "entanglement_metrics.entangling_width": 3.0,
+        "standardized_metrics.circuit_volume": 15.0,
+        "standardized_metrics.gate_density": 0.6,
+        "standardized_metrics.clifford_ratio": 0.857,
+        "standardized_metrics.non_clifford_ratio": 0.143,
+        "advanced_metrics.parallelism_factor": 1.8,
+        "advanced_metrics.parallelism_efficiency": 0.6,
+        "advanced_metrics.circuit_efficiency": 0.6,
+        "advanced_metrics.quantum_resource_utilization": 0.68,
+        "derived_metrics.square_ratio": 0.6,
+        "derived_metrics.weighted_complexity": 36.0,
+        "derived_metrics.normalized_weighted_complexity": 12.0
+      },
+      "StructuralMetrics": {
+        "loc_phi1_total_loc": 9.0,
+        "loc_phi2_gate_loc": 7.0,
+        "loc_phi3_measure_loc": 2.0,
+        "loc_phi4_quantum_total_loc": 9.0,
+        "loc_phi5_num_qubits": 3.0,
+        "loc_phi6_num_gate_types": 3.0,
+        "unique_operators": 4.0,
+        "unique_operands": 5.0,
+        "total_operators": 9.0,
+        "total_operands": 13.0,
+        "program_length": 22.0,
+        "vocabulary": 9.0,
+        "estimated_length": 19.60964047443681,
+        "volume": 69.73835003173087,
+        "difficulty": 5.2,
+        "effort": 362.63942016500056,
+        "width": 3.0,
+        "depth": 5.0,
+        "max_dens": 3.0,
+        "avg_dens": 1.8,
+        "size": 9.0
+      },
+      "BehavioralMetrics": {
+        "normalized_depth": 7.0,
+        "program_communication": 0.6666666666666666,
+        "critical_depth": 1.0,
+        "measurement": 0.4,
+        "liveness": 0.7333333333333333,
+        "parallelism": 0.19999999999999996
+      },
+      "ElementMetrics": {
+        "no_p_x": 0.0,
+        "no_p_y": 0.0,
+        "no_p_z": 0.0,
+        "t_no_p": 0.0,
+        "no_h": 4.0,
+        "percent_sppos_q": 0.6666666666666666,
+        "no_other_sg": 1.0,
+        "t_no_csqg": 0.0,
+        "t_no_sqg": 5.0,
+        "no_c_or": 0.0,
+        "no_c_any_g": 2.0,
+        "no_swap": 0.0,
+        "no_cnot": 2.0,
+        "percent_q_in_cnot": 1.0,
+        "avg_cnot": 0.6666666666666666,
+        "max_cnot": 2.0,
+        "no_toff": 0.0,
+        "percent_q_in_toff": 0.0,
+        "avg_toff": 0.0,
+        "max_toff": 0.0,
+        "no_gates": 7.0,
+        "no_c_gates": 2.0,
+        "percent_single_gates": 0.7142857142857143,
+        "no_or": 0.0,
+        "percent_q_in_or": 0.0,
+        "percent_q_in_c_or": 0.0,
+        "avg_or_d": 0.0,
+        "max_or_d": 0.0,
+        "no_qm": 2.0,
+        "percent_qm": 0.6666666666666666,
+        "percent_anc": 0.0
+      }
+    },
+    "physical_layout": null,
+    "active_qubits": 3,
+    "depth": 5,
+    "size": 9,
+    "two_qubit_gates": 2,
+    "two_qubit_depth": 2,
+    "count_ops": {
+      "h": 4,
+      "cx": 2,
+      "measure": 2,
+      "ry": 1
+    }
+  },
+  "braket_operations": [
+    "cnot",
+    "h",
+    "ry"
+  ],
+  "local_check": {
+    "max_probability_error": 4.440892098500626e-16,
+    "shots": 1024,
+    "counts": {
+      "11": 1024
+    }
+  },
+  "collection": {
+    "key": "rigetti-4-BV2-ONES-r1",
+    "vendor": "rigetti",
+    "stage": "development-3",
+    "window": 4,
+    "repetition": 1,
+    "algorithm": "bv",
+    "config": "BV2-ONES",
+    "split": "train",
+    "group": "development",
+    "shots": 1024
+  },
+  "schema_version": "aws-pilot-1.0",
+  "run_id": "271a8535-927e-4db0-af6d-5b8b93a43d43",
+  "prepared_at": "2026-12-01T13:15:43.125341+00:00",
+  "device_arn": "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q",
+  "region": "us-west-1",
+  "shots": 1024,
+  "task_budget": 1,
+  "package_versions": {
+    "qiskit": "2.6.2",
+    "qiskit-braket-provider": "0.23.2",
+    "amazon-braket-sdk": "1.126.1",
+    "qiskit-qward": "0.30.0",
+    "boto3": "1.44.1"
+  },
+  "cost_estimate_usd": 0.7352,
+  "price_reference": "https://aws.amazon.com/braket/pricing/",
+  "price_checked_on": "2026-11-18",
+  "artifact_hashes": {
+    "logical.qpy": "1406e87a54f9653bd74ebd29a9ad6a4c13bd1c81b1541e883334755bae60a94d",
+    "submitted.qpy": "608ac1a6acf742f1cd7d8f15d91e00975b4e7947b31118b125682a1bc7963011",
+    "action.json": "7dbe76e420af64e2e8ca6c75d2a02f7fa505a4a76f42e3ed82e37726c0f8fa20",
+    "request.json": "2fdb07a8402f6e33066421139d544e31e15457f5d4b5d5a8f8d22b4b6bae64bb"
+  }
+}
