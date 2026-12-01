@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "echarts": "6.1.0",
+    "embla-carousel": "8.6.0",
     "zustand": "5.1.0"
   },
   "devDependencies": {

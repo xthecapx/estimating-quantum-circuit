@@ -2,6 +2,7 @@
   import type { ProspectiveChoices } from "../../lib/state/dashboard";
   import { validationData } from "../../lib/data/load";
   import EChart from "../../lib/charts/EChart.svelte";
+  import CardCarousel from "../../lib/ui/CardCarousel.svelte";
   import Select from "../../lib/ui/Select.svelte";
   import {
     CHIP_LABELS,
@@ -91,20 +92,20 @@
   };
 </script>
 
-<section class="prospective" aria-label="Model validation">
+<section class="prospective" aria-label="Models in action">
   {#if $resource.error}
-    <p role="alert">The validation results could not be loaded. Reload to try again.</p>
+    <p role="alert">The held-out evaluation results could not be loaded. Reload to try again.</p>
   {:else if !reports["current"]}
-    <p class="note">Validation scores will appear after training the models on the current export.</p>
+    <p class="note">Held-out scores will appear after training the models on the current export.</p>
   {:else if !data}
-    <p role="status">Loading validation results…</p>
+    <p role="status">Loading held-out evaluation results…</p>
   {:else}
     <div class="lead">
-      <p class="eyebrow">Current model evaluation</p>
-      <h2>How well do the latest models predict held-out runs?</h2>
+      <p class="eyebrow">Models in action · unseen hardware runs</p>
+      <h2>How well do the models predict runs never used in training?</h2>
       <p class="intro-text">
-        The latest fitted models are evaluated on reserved runs from IBM, Rigetti and IonQ.
-        Scores refresh with each training round. Each table row identifies the chip and the model used.
+        Every score here uses reserved IBM, Rigetti and IonQ runs excluded from training so you can see the fitted models in action.
+        To inspect how candidate models were split and graded during training, open <a class="inline-link" href="#section=estimation">Model training &amp; CV</a>.
       </p>
     </div>
 
@@ -125,41 +126,43 @@
       />
     </div>
 
-    <div class="tiles" role="list">
+    <CardCarousel label="Held-out accuracy per chip" itemLabels={chips.map((c) => CHIP_LABELS[c.backend] ?? c.backend)}>
       {#each chips as c (c.backend)}
         {@const h = headline(c)}
         {@const s = h?.score}
         {@const badge = chipBadge(c)}
         {@const smallSample = (s?.configs ?? 0) < 5}
-        <article class="tile" role="listitem">
-          <p class="tile-chip">
-            <span>{CHIP_LABELS[c.backend] ?? c.backend}</span>
-            <span class="qpu" class:unseen={badge.warm}>{badge.text}</span>
-          </p>
-          {#if smallSample}
-            <p class="tile-value">± {points(s?.mae)}</p>
-            <p class="tile-sub">typical error · {transferLabel(c, h?.scope ?? "")}</p>
-            <p class="tile-meta">
-              R² {fmt(s?.r2)} <span class="dim">(too few circuits for CI)</span><br />
-              {s?.configs ?? 0} circuits · {s?.jobs ?? 0} held-out jobs
+        <div class="carousel-slide" role="none">
+          <article class="tile" role="listitem">
+            <p class="tile-chip">
+              <span>{CHIP_LABELS[c.backend] ?? c.backend}</span>
+              <span class="qpu" class:unseen={badge.warm}>{badge.text}</span>
             </p>
-          {:else}
-            <p class="tile-value">R² {fmt(s?.r2)}</p>
-            <p class="tile-sub">MAE ± {points(s?.mae)} · {transferLabel(c, h?.scope ?? "")}</p>
-            <p class="tile-meta">
-              95% CI [{fmt(s?.r2CiLow)}, {fmt(s?.r2CiHigh)}]<br />
-              {s?.configs ?? 0} circuits · {s?.jobs ?? 0} held-out jobs
+            {#if smallSample}
+              <p class="tile-value">± {points(s?.mae)}</p>
+              <p class="tile-sub">typical error · {transferLabel(c, h?.scope ?? "")}</p>
+              <p class="tile-meta">
+                R² {fmt(s?.r2)} <span class="dim">(too few circuits for CI)</span><br />
+                {s?.configs ?? 0} circuits · {s?.jobs ?? 0} held-out jobs
+              </p>
+            {:else}
+              <p class="tile-value">R² {fmt(s?.r2)}</p>
+              <p class="tile-sub">MAE ± {points(s?.mae)} · {transferLabel(c, h?.scope ?? "")}</p>
+              <p class="tile-meta">
+                95% CI [{fmt(s?.r2CiLow)}, {fmt(s?.r2CiHigh)}]<br />
+                {s?.configs ?? 0} circuits · {s?.jobs ?? 0} held-out jobs
+              </p>
+            {/if}
+            <p class="tile-foot">
+              <span class="verdict {verdictClass(s?.h1Verdict)}">
+                {s ? VERDICT_LABELS[s.h1Verdict] : "—"}
+              </span>
+              <span>vs H1 ≥ {H1_THRESHOLD.toFixed(2)}</span>
             </p>
-          {/if}
-          <p class="tile-foot">
-            <span class="verdict {verdictClass(s?.h1Verdict)}">
-              {s ? VERDICT_LABELS[s.h1Verdict] : "—"}
-            </span>
-            <span>vs H1 ≥ {H1_THRESHOLD.toFixed(2)}</span>
-          </p>
-        </article>
+          </article>
+        </div>
       {/each}
-    </div>
+    </CardCarousel>
 
     <article class="card">
       <h3>Held-out runs on every chip and model</h3>
@@ -287,10 +290,11 @@
   .prospective { padding: 4px 0 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
   .lead h2 { font: 500 clamp(1.5rem, 2.8vw, 2.3rem) / 1.18 Georgia, serif; letter-spacing: -0.02em; margin: 2px 0 10px; }
   .intro-text { max-width: 780px; color: var(--muted); line-height: 1.6; }
+  .inline-link { color: var(--teal); font-weight: 600; text-decoration: none; }
+  .inline-link:hover { text-decoration: underline; }
   .controls { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin: 0; }
   .controls :global(label) { flex: 1 1 200px; min-width: 0; }
   .controls :global(select) { width: 100%; min-width: 0; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr)); gap: 12px; }
   .tile { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .tile-chip { font-weight: 650; font-size: 0.94rem; display: flex; justify-content: space-between; gap: 4px 8px; align-items: center; flex-wrap: wrap; }
   .tile-value { font-size: 1.85rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 6px; }

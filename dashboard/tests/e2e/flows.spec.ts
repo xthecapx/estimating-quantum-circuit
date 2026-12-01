@@ -419,8 +419,8 @@ test("footprint tab traces metric selection, subset scores and model results @na
   await expect(metrics.locator("tbody tr")).toHaveCount(15);
   await expect(panel.getByLabel("Target quality metric").locator("option:checked")).toHaveText("Success Rate");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await selectSection(page, "Model training");
-  await expect(page.getByLabel("Thesis view")).toBeVisible();
+  await selectSection(page, "Model training & CV");
+  await expect(page.getByRole("tablist", { name: "Training analysis views" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -597,16 +597,16 @@ test("pooled training compares the same metric across rounds @narrow", async ({ 
   await expect(row("Expanded pool")).toContainText("0.7579");
 });
 
-test("Model training shows Rigetti results and IonQ training coverage @narrow", async ({ page }) => {
+test("Model training & CV shows Rigetti results and IonQ training coverage @narrow", async ({ page }) => {
   const errors = await openApp(page, "#section=estimation");
   const scope = page.getByLabel("Chip / Scope");
   await scope.selectOption({ label: "IonQ Forte-1" });
   await expect(page.getByRole("status").filter({ hasText: "IonQ Forte-1" })).toContainText("7 jobs, need 20");
   await scope.selectOption({ label: "Rigetti Cepheus-1-108Q" });
   await expect(page.getByRole("heading", { name: /Model leaderboard/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Model training results" })).toContainText("148 jobs");
+  await expect(page.getByRole("region", { name: "Model training & CV" })).toContainText("148 jobs");
   await scope.selectOption({ label: "All QPUs Pooled (Cross-chip)" });
-  await page.getByLabel("Thesis view").selectOption({ label: "H3 · Hardware Boundary & Cross-Chip Transfer" });
+  await page.getByRole("tab", { name: "Hardware & cross-chip" }).click();
   await expect(page.getByRole("table", { name: "Leave-one-provider-out scores" })).toContainText("rigetti");
   expect(errors).toEqual([]);
 });
@@ -635,13 +635,13 @@ test("report tabs share the pooled export and load other reports on demand", asy
   expect(requests).toEqual(["index.json"]);
   await page.getByRole("tab", { name: "Footprint" }).click();
   await expect(page.getByRole("region", { name: "Selected footprint" })).toBeVisible();
-  await page.getByRole("tab", { name: "Model training" }).click();
+  await page.getByRole("tab", { name: "Model training & CV" }).click();
   await expect(page.getByRole("heading", { name: /Model leaderboard/ })).toBeVisible();
   expect(requests.filter(name => name.startsWith("training-pooled"))).toHaveLength(1);
   await page.getByRole("tab", { name: "Execution cost" }).click();
   await expect(page.getByRole("heading", { name: "What will a job cost before it runs?" })).toBeVisible();
-  await page.getByRole("tab", { name: "Model validation" }).click();
-  await expect(page.getByRole("heading", { name: "How well do the latest models predict held-out runs?" })).toBeVisible();
+  await page.getByRole("tab", { name: "Models in action" }).click();
+  await expect(page.getByRole("heading", { name: "How well do the models predict runs never used in training?" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -756,7 +756,7 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
   const tabs = navigation.getByRole("tab");
   await expect(tabs).toHaveText([
     "Findings", "Operating range", "Compare decay", "Footprint",
-    "Model validation", "Model training", "Execution cost model",
+    "Models in action", "Model training & CV", "Execution cost model",
   ]);
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(tabs.first()).toHaveAccessibleDescription("Summary");
@@ -811,7 +811,7 @@ test("execution cost label stays on one line without moving on selection", async
   for (const width of [1280, 1024, 901, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(toggle).toHaveAttribute("aria-expanded", width >= 960 ? "true" : "false");
-    await selectSection(page, "Model training");
+    await selectSection(page, "Model training & CV");
     const navigation = await openNavigation(page);
     const cost = navigation.getByRole("tab", { name: "Execution cost model" });
     const before = await cost.boundingBox();
@@ -845,6 +845,11 @@ test("findings is the landing page and explains the result in plain terms @narro
   await expect(panel.getByRole("heading", { name: /before paying to run it/ })).toBeVisible();
   const tiles = panel.getByRole("list", { name: "Prediction accuracy per chip" }).getByRole("listitem");
   await expect(tiles).toHaveCount(5);
+  await expect(panel.getByRole("group", { name: "Slide pagination" }).getByRole("button")).toHaveCount(5);
+  await panel.getByRole("button", { name: "Previous card" }).click();
+  await expect(panel.getByRole("button", { name: "Show IonQ Forte-1" })).toHaveAttribute("aria-current", "true");
+  await panel.getByRole("button", { name: "Show IBM Fez" }).click();
+  await expect(panel.getByRole("button", { name: "Show IBM Fez" })).toHaveAttribute("aria-current", "true");
   const rigetti = tiles.filter({ hasText: "Rigetti" });
   await expect(rigetti).toContainText("148 train · 68 test");
   await expect(rigetti).toContainText("11.9 points");
@@ -860,9 +865,9 @@ test("findings is the landing page and explains the result in plain terms @narro
   await panel.getByLabel("Quality measure").selectOption({ label: "Hellinger fidelity" });
   await expect(panel.getByRole("img", { name: /Hellinger fidelity for Rigetti/ }).locator("svg")).toBeVisible();
   await expect(rigetti.locator(".tile-value")).not.toHaveText("± 11.9 points");
-  await panel.getByRole("button", { name: "Model validation" }).click();
+  await panel.getByRole("button", { name: "Models in action" }).click();
   const navigation = await openNavigation(page);
-  await expect(navigation.getByRole("tab", { name: "Model validation", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(navigation.getByRole("tab", { name: "Models in action", exact: true })).toHaveAttribute("aria-selected", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   expect(errors).toEqual([]);
 });

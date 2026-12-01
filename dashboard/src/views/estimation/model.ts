@@ -214,10 +214,16 @@ export const TARGET_LABELS: Record<string, string> = {
 };
 
 export const VIEW_LABELS: Record<string, string> = {
-  h1: "H1 · Model Leaderboard & Predictions",
-  footprint: "O2 · Circuit Footprint & SHAP",
-  h3: "H3 · Hardware Boundary & Cross-Chip Transfer",
-  h2_h4: "H2 · Scalability & H4 · Random vs. Paradigm",
+  h1: "Model comparison",
+  footprint: "Circuit features",
+  h3: "Hardware & cross-chip",
+  h2_h4: "Scaling & circuit design",
+};
+
+export const VERDICT_LABELS: Record<string, string> = {
+  pass: "Meets H1",
+  inconclusive: "Inconclusive",
+  fail: "Below 0.80",
 };
 
 /**

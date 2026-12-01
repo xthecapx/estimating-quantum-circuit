@@ -22,8 +22,8 @@ export const sectionGroups: TabGroup[] = [
     label: "Prediction models", icon: "qubits",
     tabs: [
       { id: "footprint", label: "Footprint", icon: "qubits" },
-      { id: "validation", label: "Model validation", icon: "validation" },
-      { id: "estimation", label: "Model training", icon: "sliders" },
+      { id: "validation", label: "Models in action", icon: "validation" },
+      { id: "estimation", label: "Model training & CV", icon: "sliders" },
       { id: "cost", label: "Execution cost model", icon: "cost" },
     ],
   },

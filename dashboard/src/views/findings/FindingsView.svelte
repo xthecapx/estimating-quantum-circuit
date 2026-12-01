@@ -1,6 +1,7 @@
 <script lang="ts">
   import EChart from "../../lib/charts/EChart.svelte";
   import { comparisonData, decayData, estimationData, validationData } from "../../lib/data/load";
+  import CardCarousel from "../../lib/ui/CardCarousel.svelte";
   import Select from "../../lib/ui/Select.svelte";
   import { matchingWindows } from "../decay/model";
   import { footprintMetric } from "../estimation/footprintMetrics";
@@ -232,53 +233,55 @@
       <p class="note measure">{T.name}: {T.plain}.</p>
     </div>
 
-    <div class="tiles" role="list" aria-label="Prediction accuracy per chip">
+    <CardCarousel label="Prediction accuracy per chip" itemLabels={orderedChips.map((c) => chipName(c.backend))}>
       {#each orderedChips as c (c.backend)}
         {@const rec = recFor(c.backend)}
         {@const r = rec?.row}
         {@const noChipId = c.backend === "Cepheus-1-108Q" || c.backend === "Forte-1" ? scoreFor(c.backend, "pooled", "circuit_only") : undefined}
         {@const pooledChip = c.backend === "Cepheus-1-108Q" ? scoreFor(c.backend, "pooled", "circuit_chip") : undefined}
-        <article class="tile" role="listitem">
-          <p class="tile-chip">
-            <span>{chipName(c.backend)}</span>
-            {#if c.qpu === "unseen"}
-              <span class="tag warm">never trained on</span>
-            {:else if c.backend === "Forte-1"}
-              <span class="tag warm">7 train · {c.jobs} test</span>
-            {:else if c.backend === "Cepheus-1-108Q"}
-              <span class="tag">{rigettiTrainJobs} train · {c.jobs} test</span>
-            {:else}
-              <span class="tag">trained on</span>
-            {/if}
-          </p>
-          {#if r}
-            <p class="tile-value">± {points(r.mae)}</p>
-            <p class="tile-sub">typical error · {rec?.modelLabel}</p>
-            <p class="tile-meta">
-              {#if c.backend === "Forte-1"}
-                Too few circuits for R²
+        <div class="carousel-slide" role="none">
+          <article class="tile" role="listitem">
+            <p class="tile-chip">
+              <span>{chipName(c.backend)}</span>
+              {#if c.qpu === "unseen"}
+                <span class="tag warm">never trained on</span>
+              {:else if c.backend === "Forte-1"}
+                <span class="tag warm">7 train · {c.jobs} test</span>
+              {:else if c.backend === "Cepheus-1-108Q"}
+                <span class="tag">{rigettiTrainJobs} train · {c.jobs} test</span>
               {:else}
-                Score {fmt(r.r2)}
-                {#if r.r2CiLow != null && r.r2CiHigh != null}
-                  <span class="dim">(likely {fmt(r.r2CiLow)} to {fmt(r.r2CiHigh)})</span>
-                {/if}
+                <span class="tag">trained on</span>
               {/if}
-              <br />
-              {r.configs} circuits · {r.jobs} held-out runs
             </p>
-            {#if pooledChip || noChipId}
-              <p class="tile-extra">
-                {#if pooledChip}Pooled + chip name: ± {points(pooledChip.mae)} (Score {fmt(pooledChip.r2)}){/if}
-                {#if pooledChip && noChipId}<br />{/if}
-                {#if noChipId}No chip id: ± {points(noChipId.mae)}{/if}
+            {#if r}
+              <p class="tile-value">± {points(r.mae)}</p>
+              <p class="tile-sub">typical error · {rec?.modelLabel}</p>
+              <p class="tile-meta">
+                {#if c.backend === "Forte-1"}
+                  Too few circuits for R²
+                {:else}
+                  Score {fmt(r.r2)}
+                  {#if r.r2CiLow != null && r.r2CiHigh != null}
+                    <span class="dim">(likely {fmt(r.r2CiLow)} to {fmt(r.r2CiHigh)})</span>
+                  {/if}
+                {/if}
+                <br />
+                {r.configs} circuits · {r.jobs} held-out runs
               </p>
+              {#if pooledChip || noChipId}
+                <p class="tile-extra">
+                  {#if pooledChip}Pooled + chip name: ± {points(pooledChip.mae)} (Score {fmt(pooledChip.r2)}){/if}
+                  {#if pooledChip && noChipId}<br />{/if}
+                  {#if noChipId}No chip id: ± {points(noChipId.mae)}{/if}
+                </p>
+              {/if}
+            {:else}
+              <p class="tile-meta">No held-out score for this measure.</p>
             {/if}
-          {:else}
-            <p class="tile-meta">No held-out score for this measure.</p>
-          {/if}
-        </article>
+          </article>
+        </div>
       {/each}
-    </div>
+    </CardCarousel>
     <p class="note">
       How to read it: a prediction of 80% with an error of ± 5 points means the
       chip usually measures between 75% and 85%. Score (R²) is the share of
@@ -646,10 +649,10 @@
       </ul>
       <p class="links">
         Details:
-        <button type="button" onclick={() => onnavigate("validation")}>Model validation</button>
+        <button type="button" onclick={() => onnavigate("validation")}>Models in action</button>
         <button type="button" onclick={() => onnavigate("decay")}>Compare decay</button>
         <button type="button" onclick={() => onnavigate("footprint")}>Footprint metrics</button>
-        <button type="button" onclick={() => onnavigate("estimation")}>Model training</button>
+        <button type="button" onclick={() => onnavigate("estimation")}>Model training &amp; CV</button>
         <button type="button" onclick={() => onnavigate("cost")}>Execution cost</button>
         <button type="button" onclick={() => onnavigate("range")}>Raw experiment data</button>
       </p>
@@ -696,11 +699,6 @@
   .measure {
     flex: 1 1 260px;
     margin: 0;
-  }
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
-    gap: 12px;
   }
   .tile {
     border: 1px solid var(--line);
