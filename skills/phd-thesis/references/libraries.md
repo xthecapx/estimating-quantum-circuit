@@ -22,14 +22,17 @@ The thesis repository's `experiments/<algo>/` adds its own `*_configs.py` and `*
 ### `qward.qaqs`
 
 ```python
-from qward.qaqs import predict, compute_footprint, available_models, model_card
-result = predict(circuit, backend)        # a real IBM backend or FakeFez()
+from qward.qaqs import predict, compute_footprint, available_models, model_card, calculate_braket_cost
+result = predict(circuit, backend)        # real IBM backend, FakeFez(), or "Cepheus-1-108Q" / None
 result.footprint                          # pre-runtime metrics
 result.quality["ibm_fez/success"]         # prediction with its validation score
-result.cost                               # billed QPU time and resource units
+result.quality["Cepheus-1-108Q/tvd"]      # Rigetti Cepheus-1-108Q prediction (portable basis)
+result.quality["pooled/hellinger"]        # cross-chip pooled model (validates on unseen Marrakesh)
+result.cost                               # IBM billed QPU time and resource units (RU, per-chip)
+result.braket_cost                        # exact AWS Braket on-demand USD price
 ```
 
-Models: Fez and Kingston quality models (circuit-only) and one cost model validated at 1,024 shots. The footprint is barrier-sensitive: every training circuit had a barrier, so `predict()` adds one if it is missing. The models are exported by `THESIS/scripts/export_qaqs_models.py` and parity-tested against sklearn and XGBoost. QWARD 1.0.0 is not released yet. The user releases it.
+Models (snapshot 2026-12-02): 25 circuit-footprint quality models across 5 scopes (`ibm_fez`, `ibm_kingston`, `Cepheus-1-108Q`, `provider_ibm`, `pooled`) × 5 targets (`success`, `hellinger`, `tvd`, `dsr`, `success_adj`) — no calibration `mixed_submit` models — plus the updated IBM `HybridCostModel` (per-chip offsets for Fez/Kingston/Marrakesh + unseen-chip fallback, 1,024-shot residual gating, optional USD `price_per_ru`) and exact AWS Braket calculator (`Cepheus-1-108Q`, `Forte-1`). Pure-NumPy inference supports Ridge, RBF SVR, RF, GBR, LightGBM, XGBoost, and Stacking ensembles. The footprint is barrier-sensitive: every training circuit had a barrier, so `predict()` adds one if missing. Rigetti models compile locally to portable Qiskit gates (`rx, ry, rz, cx, x, h, id`) with barriers stripped after transpilation. Exported by `THESIS/scripts/export_qaqs_models.py` and parity-tested against sklearn, XGBoost, and LightGBM. QWARD 1.0.0 is not released yet. The user releases it.
 
 ### Rules for QWARD
 
