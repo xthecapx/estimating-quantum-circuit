@@ -1,0 +1,982 @@
+[
+  {
+    "key": "18ee61406e640a3c951d3599951ac87b",
+    "old_type": "misc",
+    "new_type": "inproceedings",
+    "fields": {
+      "author": {
+        "before": "Nirmal Kumar Jingar",
+        "after": "Jingar, Nirmal Kumar"
+      },
+      "booktitle": {
+        "before": null,
+        "after": "2026 International Conference on Computational Modelling, Simulation and Optimization (ICCMSO)"
+      },
+      "journal": {
+        "before": "2026 International Conference on Computational Modelling, Simulation and Optimization (ICCMSO)",
+        "after": null
+      },
+      "pages": {
+        "before": null,
+        "after": "237--242"
+      },
+      "title": {
+        "before": "Policy-Governed Post-Quantum Migration for Legacy Microservices Using Ephemeral Sidecar Architectures",
+        "after": "{Policy-Governed Post-Quantum Migration for Legacy Microservices Using Ephemeral Sidecar Architectures}"
+      },
+      "url": {
+        "before": "https://arxiv.org/pdf/2609.14286",
+        "after": "https://doi.org/10.23919/ICCMSOCPS00092.2026.00051"
+      }
+    }
+  },
+  {
+    "key": "18ee61406e65521ede96415126778517",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Stanley Nwakamma and John Ojukwu and Serif Oyindamola Oyesiji",
+        "after": "Nwakamma, Stanley and Ojukwu, John and Oyesiji, Serif Oyindamola"
+      },
+      "number": {
+        "before": null,
+        "after": "2"
+      },
+      "pages": {
+        "before": null,
+        "after": "16--45"
+      },
+      "title": {
+        "before": "Crypto-Agile migration to Hybrid Post-Quantum Cryptography in Enterprise TLS PKI VPN and Cloud-Native Systems and services",
+        "after": "{Crypto-Agile migration to Hybrid Post-Quantum Cryptography in Enterprise TLS PKI VPN and Cloud-Native Systems and services}"
+      },
+      "url": {
+        "before": "https://www.fegulf.com/index.php/gjcs/article/download/216/233",
+        "after": "https://doi.org/10.51594/gjcs.v2i2.216"
+      },
+      "volume": {
+        "before": null,
+        "after": "2"
+      }
+    }
+  },
+  {
+    "key": "18ee61406e6ba6731f07a08ddabf2d3b",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Robert Campbell",
+        "after": "Campbell, Robert"
+      },
+      "journal": {
+        "before": "Cryptogr.",
+        "after": "Cryptography"
+      },
+      "number": {
+        "before": null,
+        "after": "3"
+      },
+      "pages": {
+        "before": null,
+        "after": "41"
+      },
+      "title": {
+        "before": "Mythos-Class Frontier Models and the Compression of Post-Quantum Cryptography Migration Timelines",
+        "after": "{Mythos-Class Frontier Models and the Compression of Post-Quantum Cryptography Migration Timelines}"
+      },
+      "volume": {
+        "before": null,
+        "after": "10"
+      }
+    }
+  },
+  {
+    "key": "18ee61406e62b15a8e21a29203c5edaa",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Ankit Gupta and Shilpi Mittal",
+        "after": "Gupta, Ankit and Mittal, Shilpi"
+      },
+      "journal": {
+        "before": "Cybersecur.",
+        "after": "Cybersecurity"
+      },
+      "number": {
+        "before": null,
+        "after": "1"
+      },
+      "pages": {
+        "before": null,
+        "after": "147"
+      },
+      "title": {
+        "before": "Post-quantum readiness and cryptographic transition planning for enterprise cloud",
+        "after": "{Post-quantum readiness and cryptographic transition planning for enterprise cloud}"
+      },
+      "url": {
+        "before": "https://link.springer.com/content/pdf/10.1186/s42400-026-00579-2.pdf",
+        "after": "https://doi.org/10.1186/s42400-026-00579-2"
+      },
+      "volume": {
+        "before": null,
+        "after": "9"
+      }
+    }
+  },
+  {
+    "key": "18ee61406e677688b7a1b3d8bfa470a7",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Mini T. V.",
+        "after": "T V, Mini"
+      },
+      "number": {
+        "before": null,
+        "after": "3"
+      },
+      "pages": {
+        "before": null,
+        "after": "26"
+      },
+      "title": {
+        "before": "Post-Quantum Cryptography Migration for Enterprise Security",
+        "after": "{Post-Quantum Cryptography Migration for Enterprise Security}"
+      },
+      "volume": {
+        "before": null,
+        "after": "2"
+      }
+    }
+  },
+  {
+    "key": "18ee61406e71b2d4cd7c0696470a28b5",
+    "old_type": "misc",
+    "new_type": "inproceedings",
+    "fields": {
+      "author": {
+        "before": "Abhinav Patel and Aryan Upadhyay and Ayush Vashishth and Dhruv Aggarawal and Harsh Vishwakarma",
+        "after": "Patel, Abhinav and Upadhyay, Aryan and Vashishth, Ayush and Aggarawal, Dhruv and Vishwakarma, Harsh"
+      },
+      "booktitle": {
+        "before": null,
+        "after": "Multidisciplinary Perspectives in Advanced Computing and Technology (IMPACT-26)"
+      },
+      "journal": {
+        "before": "DMPedia Lecture Notes in Multidisciplinary Research",
+        "after": null
+      },
+      "pages": {
+        "before": null,
+        "after": "494--515"
+      },
+      "series": {
+        "before": null,
+        "after": "DMPedia Lecture Notes in Multidisciplinary Research"
+      },
+      "title": {
+        "before": "Architectural Integration and Strategic Risk Management of Post-Quantum Cryptography in Hybrid Enterprise Networks: A Systematic Review of Crypto-Agility, Implementation, and Policy Compliance.",
+        "after": "{Architectural Integration and Strategic Risk Management of Post-Quantum Cryptography in Hybrid Enterprise Networks: A Systematic Review of Crypto-Agility, Implementation, and Policy Compliance.}"
+      },
+      "url": {
+        "before": "https://digitalmanuscriptpedia.com/conferences/index.php/DMP-LNMR/article/download/91/90",
+        "after": "https://digitalmanuscriptpedia.com/conferences/index.php/DMP-LNMR/article/view/91"
+      },
+      "volume": {
+        "before": null,
+        "after": "1"
+      }
+    }
+  },
+  {
+    "key": "18ee61406e8e121b95e7f81c71fb4bd0",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": null,
+        "after": "Makwana, Vaibhav S. and Bhatt, Hirenkumar and Chandarana, Dhaval Sir"
+      },
+      "journal": {
+        "before": "International Research Journal of Modernization in Engineering Technology \\&amp; Science",
+        "after": "International Research Journal of Modernization in Engineering Technology and Science"
+      },
+      "number": {
+        "before": null,
+        "after": "6"
+      },
+      "pages": {
+        "before": null,
+        "after": "3543--3566"
+      },
+      "title": {
+        "before": "HYBRID POST-QUANTUM CRYPTOGRAPHIC FRAMEWORK FOR SECURE AND SCALABLE NEXT-GENERATION NETWORKS",
+        "after": "{HYBRID POST-QUANTUM CRYPTOGRAPHIC FRAMEWORK FOR SECURE AND SCALABLE NEXT-GENERATION NETWORKS}"
+      },
+      "volume": {
+        "before": null,
+        "after": "8"
+      }
+    }
+  },
+  {
+    "key": "18ee61406e7f02024d2011d28fab99d4",
+    "old_type": "misc",
+    "new_type": "inproceedings",
+    "fields": {
+      "author": {
+        "before": "F. Naa and N. Boulahia-Cuppens and F. Cuppens",
+        "after": "Naa, Francis and Boulahia-Cuppens, Nora and Cuppens, Frederic"
+      },
+      "booktitle": {
+        "before": null,
+        "after": "Proceedings of the 23rd International Conference on Security and Cryptography"
+      },
+      "journal": {
+        "before": "International Conference on Security and Cryptography",
+        "after": null
+      },
+      "pages": {
+        "before": null,
+        "after": "181--192"
+      },
+      "title": {
+        "before": "A Capability-Driven Framework for Prioritizing Post-Quantum Cryptography Migration in Enterprise Architectures",
+        "after": "{A Capability-Driven Framework for Prioritizing Post-Quantum Cryptography Migration in Enterprise Architectures}"
+      }
+    }
+  },
+  {
+    "key": "https:__www_nccoe_nist_gov_applied-cryptography_mi",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "author": {
+        "before": null,
+        "after": "{National Cybersecurity Center of Excellence}"
+      },
+      "note": {
+        "before": null,
+        "after": "NIST project page; undated; accessed 5 December 2026"
+      },
+      "title": {
+        "before": "Migration to Post-Quantum Cryptography | NCCoE",
+        "after": "{Migration to Post-Quantum Cryptography}"
+      },
+      "urldate": {
+        "before": null,
+        "after": "2026-12-05"
+      }
+    }
+  },
+  {
+    "key": "https:__blog_cloudflare_com_the-tls-post-quantum-e",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "author": {
+        "before": null,
+        "after": "Kwiatkowski, Kris and Valenta, Luke"
+      },
+      "date": {
+        "before": null,
+        "after": "2019-10-30"
+      },
+      "month": {
+        "before": null,
+        "after": "10"
+      },
+      "note": {
+        "before": null,
+        "after": "Cloudflare Blog; 30 October 2019"
+      },
+      "title": {
+        "before": "The TLS Post-Quantum Experiment | Cloudflare Blog",
+        "after": "{The TLS Post-Quantum Experiment}"
+      },
+      "urldate": {
+        "before": null,
+        "after": "2026-12-05"
+      }
+    }
+  },
+  {
+    "key": "18ee61142a1cbaba53257662205a4130",
+    "old_type": "techreport",
+    "new_type": "techreport",
+    "fields": {
+      "month": {
+        "before": null,
+        "after": "9"
+      },
+      "url": {
+        "before": "https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-34843.pdf",
+        "after": "https://www.osti.gov/biblio/2204867"
+      }
+    }
+  },
+  {
+    "key": "https:__www_cisa_gov_resources-tools_resources_str",
+    "old_type": "misc",
+    "new_type": "techreport",
+    "fields": {
+      "author": {
+        "before": null,
+        "after": "{Cybersecurity and Infrastructure Security Agency}"
+      },
+      "date": {
+        "before": null,
+        "after": "2024-08-15"
+      },
+      "institution": {
+        "before": null,
+        "after": "Cybersecurity and Infrastructure Security Agency"
+      },
+      "month": {
+        "before": null,
+        "after": "8"
+      },
+      "title": {
+        "before": "Strategy for Migrating to Automated Post-Quantum Cryptography Discovery and Inventory Tools | CISA",
+        "after": "{Strategy for Migrating to Automated Post-Quantum Cryptography Discovery and Inventory Tools}"
+      },
+      "url": {
+        "before": "https://www.cisa.gov/resources-tools/resources/strategy-migrating-automated-post-quantum-cryptography-discovery-and-inventory-tools",
+        "after": "https://www.cisa.gov/sites/default/files/2024-09/Strategy-for-Migrating-to-Automated-PQC-Discovery-and-Inventory-Tools.pdf"
+      },
+      "urldate": {
+        "before": null,
+        "after": "2026-12-05"
+      },
+      "year": {
+        "before": null,
+        "after": "2024"
+      }
+    }
+  },
+  {
+    "key": "https:__cyclonedx_org_capabilities_cbom_",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "author": {
+        "before": null,
+        "after": "{OWASP Foundation}"
+      },
+      "note": {
+        "before": null,
+        "after": "CycloneDX capability documentation; undated; accessed 5 December 2026"
+      },
+      "title": {
+        "before": "Cryptography Bill of Materials (CBOM) | CycloneDX",
+        "after": "{Cryptography Bill of Materials (CBOM)}"
+      },
+      "urldate": {
+        "before": null,
+        "after": "2026-12-05"
+      }
+    }
+  },
+  {
+    "key": "https:__security_googleblog_com_2016_07_experiment",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "author": {
+        "before": null,
+        "after": "Braithwaite, Matt"
+      },
+      "date": {
+        "before": null,
+        "after": "2016-07-07"
+      },
+      "month": {
+        "before": null,
+        "after": "7"
+      },
+      "note": {
+        "before": null,
+        "after": "Google Security Blog; 7 July 2016"
+      },
+      "title": {
+        "before": "Google Online Security Blog: Experimenting with Post-Quantum Cryptography",
+        "after": "{Experimenting with Post-Quantum Cryptography}"
+      },
+      "urldate": {
+        "before": null,
+        "after": "2026-12-05"
+      }
+    }
+  },
+  {
+    "key": "https:__csrc_nist_gov_CSRC_media_Events_Second-PQC",
+    "old_type": "misc",
+    "new_type": "inproceedings",
+    "fields": {
+      "author": {
+        "before": "Krzysztof Kwiatkowski",
+        "after": "Kwiatkowski, Krzysztof and Sullivan, Nick and Langley, Adam and Levin, Dave and Mislove, Alan"
+      },
+      "booktitle": {
+        "before": null,
+        "after": "Second PQC Standardization Conference"
+      },
+      "month": {
+        "before": null,
+        "after": "8"
+      },
+      "note": {
+        "before": null,
+        "after": "NIST conference contribution; presented 22 August 2019"
+      },
+      "title": {
+        "before": "Measuring TLS key exchange with post-quantum KEM",
+        "after": "{Measuring TLS key exchange with post-quantum KEM}"
+      },
+      "year": {
+        "before": null,
+        "after": "2019"
+      }
+    }
+  },
+  {
+    "key": "18ee603d3509a69687ff7ef39ca59ee0",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Mirko Amico and Zain Saleem and M. Kumph",
+        "after": "Amico, Mirko and Saleem, Zain H. and Kumph, Muir"
+      },
+      "number": {
+        "before": null,
+        "after": "1"
+      },
+      "pages": {
+        "before": null,
+        "after": "012305"
+      },
+      "title": {
+        "before": "Experimental study of Shor's factoring algorithm using the IBM Q Experience",
+        "after": "{Experimental study of Shor's factoring algorithm using the IBM Q Experience}"
+      },
+      "url": {
+        "before": "https://arxiv.org/pdf/1903.00768",
+        "after": "https://doi.org/10.1103/PhysRevA.100.012305"
+      },
+      "volume": {
+        "before": null,
+        "after": "100"
+      }
+    }
+  },
+  {
+    "key": "18ee603d34fb9fcf0a20fc58c3cf77db",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Unathi Skosana and M. Tame",
+        "after": "Skosana, Unathi and Tame, Mark"
+      },
+      "number": {
+        "before": null,
+        "after": "1"
+      },
+      "pages": {
+        "before": null,
+        "after": "16599"
+      },
+      "title": {
+        "before": "Demonstration of Shor’s factoring algorithm for N \\textbackslash{}documentclass[12pt]\\{minimal\\} \\textbackslash{}usepackage\\{amsmath\\} \\textbackslash{}usepackage\\{wasysym\\} \\textbackslash{}usepackage\\{amsfonts\\} \\textbackslash{}usepackage\\{amssymb\\} \\textbackslash{}usepackage\\{amsbsy\\} \\textbackslash{}usepackage\\{mathrsfs\\} \\textbackslash{}usepackage\\{upgreek\\} \\textbackslash{}setlength\\{\\textbackslash{}oddsidemargin\\}\\{-69pt\\} \\textbackslash{}begin\\{document\\}\\$\\$=\\$\\$\\textbackslash{}end\\{document\\}= 2",
+        "after": "{Demonstration of Shor's factoring algorithm for N = 21 on IBM quantum processors}"
+      },
+      "url": {
+        "before": "https://www.nature.com/articles/s41598-021-95973-w.pdf",
+        "after": "https://doi.org/10.1038/s41598-021-95973-w"
+      },
+      "volume": {
+        "before": null,
+        "after": "11"
+      }
+    }
+  },
+  {
+    "key": "18ee6042eadd2f66858b0530b5aff9d0",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "M. AbuGhanem",
+        "after": "AbuGhanem, Muhammad"
+      },
+      "number": {
+        "before": null,
+        "after": "1"
+      },
+      "pages": {
+        "before": null,
+        "after": "1281"
+      },
+      "title": {
+        "before": "Characterizing Grover search algorithm on large-scale superconducting quantum computers",
+        "after": "{Characterizing Grover search algorithm on large-scale superconducting quantum computers}"
+      },
+      "url": {
+        "before": "https://www.nature.com/articles/s41598-024-80188-6.pdf",
+        "after": "https://doi.org/10.1038/s41598-024-80188-6"
+      },
+      "volume": {
+        "before": null,
+        "after": "15"
+      },
+      "year": {
+        "before": "2024",
+        "after": "2025"
+      }
+    }
+  },
+  {
+    "key": "18ee60556694ce4ac3b3bf3409d40120",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Jun-Chao Wang and Guo-Ping Guo and Shan Zheng",
+        "after": "Wang, Junchao and Guo, Guoping and Shan, Zheng"
+      },
+      "number": {
+        "before": null,
+        "after": "10"
+      },
+      "pages": {
+        "before": null,
+        "after": "1467"
+      },
+      "title": {
+        "before": "SoK: Benchmarking the Performance of a Quantum Computer",
+        "after": "{SoK: Benchmarking the Performance of a Quantum Computer}"
+      },
+      "url": {
+        "before": "https://www.mdpi.com/1099-4300/24/10/1467/pdf?version=1665749411",
+        "after": "https://doi.org/10.3390/e24101467"
+      },
+      "volume": {
+        "before": null,
+        "after": "24"
+      }
+    }
+  },
+  {
+    "key": "18ee605566847c3f4b279abc0e0d3458",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "S. Martiel and T. Ayral and C. Allouche",
+        "after": "Martiel, Simon and Ayral, Thomas and Allouche, Cyril"
+      },
+      "pages": {
+        "before": null,
+        "after": "1--11"
+      },
+      "title": {
+        "before": "Benchmarking Quantum Coprocessors in an Application-Centric, Hardware-Agnostic, and Scalable Way",
+        "after": "{Benchmarking Quantum Coprocessors in an Application-Centric, Hardware-Agnostic, and Scalable Way}"
+      },
+      "url": {
+        "before": "https://ieeexplore.ieee.org/ielx7/8924785/9347847/09459509.pdf",
+        "after": "https://doi.org/10.1109/TQE.2021.3090207"
+      },
+      "volume": {
+        "before": null,
+        "after": "2"
+      }
+    }
+  },
+  {
+    "key": "18ee60556682c838b319c4173dcd21b0",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Thomas Lubinski and S. Johri and P. Varosy and J. Coleman and Lu-Ning Zhao and Jason Necaise and C. Baldwin and K. Mayer and T. Proctor",
+        "after": "Lubinski, Thomas and Johri, Sonika and Varosy, Paul and Coleman, Jeremiah and Zhao, Luning and Necaise, Jason and Baldwin, Charles H. and Mayer, Karl and Proctor, Timothy"
+      },
+      "note": {
+        "before": null,
+        "after": "Preprint first posted in 2021; journal publication 2023"
+      },
+      "pages": {
+        "before": null,
+        "after": "1--32"
+      },
+      "title": {
+        "before": "Application-Oriented Performance Benchmarks for Quantum Computing",
+        "after": "{Application-Oriented Performance Benchmarks for Quantum Computing}"
+      },
+      "url": {
+        "before": "https://ieeexplore.ieee.org/ielx7/8924785/8961200/10061574.pdf",
+        "after": "https://doi.org/10.1109/TQE.2023.3253761"
+      },
+      "volume": {
+        "before": null,
+        "after": "4"
+      },
+      "year": {
+        "before": "2021",
+        "after": "2023"
+      }
+    }
+  },
+  {
+    "key": "18ee605566867a06bd57197d46e91925",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "archivePrefix": {
+        "before": null,
+        "after": "arXiv"
+      },
+      "author": {
+        "before": "Huub Donkers and K. Mesman and Z. Al-Ars and M. Möller",
+        "after": "Donkers, Huub and Mesman, Koen and Al-Ars, Zaid and Möller, Matthias"
+      },
+      "eprint": {
+        "before": null,
+        "after": "2205.12142"
+      },
+      "journal": {
+        "before": "arXiv.org",
+        "after": null
+      },
+      "note": {
+        "before": null,
+        "after": "arXiv preprint; the cited version is not a journal publication"
+      },
+      "url": {
+        "before": "http://arxiv.org/pdf/2205.12142",
+        "after": "https://arxiv.org/abs/2205.12142"
+      }
+    }
+  },
+  {
+    "key": "18ee5fc2c0082f9d6397c94cbdfddee5",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "archivePrefix": {
+        "before": null,
+        "after": "arXiv"
+      },
+      "author": {
+        "before": "C. Gidney",
+        "after": "Gidney, Craig"
+      },
+      "eprint": {
+        "before": null,
+        "after": "2505.15917"
+      },
+      "note": {
+        "before": null,
+        "after": "arXiv preprint; the cited version is not a journal publication"
+      },
+      "url": {
+        "before": "https://www.semanticscholar.org/paper/f2b96188bc087d6b539daae8a8fec8475a9a37ef",
+        "after": "https://arxiv.org/abs/2505.15917"
+      }
+    }
+  },
+  {
+    "key": "18ee5fc2c0163553b4e2fba5e528e267",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "archivePrefix": {
+        "before": null,
+        "after": "arXiv"
+      },
+      "author": {
+        "before": "Paul Webster and Lucas Berent and Omprakash Chandra and Evan T. Hockings and Nouédyn Baspin and Felix Thomsen and Samuel C. Smith and Lawrence Z. Cohen",
+        "after": "Webster, Paul and Berent, Lucas and Chandra, Omprakash and Hockings, Evan T. and Baspin, Nouédyn and Thomsen, Felix and Smith, Samuel C. and Cohen, Lawrence Z."
+      },
+      "eprint": {
+        "before": null,
+        "after": "2602.11457"
+      },
+      "note": {
+        "before": null,
+        "after": "arXiv preprint; the cited version is not a journal publication"
+      },
+      "url": {
+        "before": "https://www.semanticscholar.org/paper/5d2a534f0569aa0b246dfb6a1ce4e46647983ebc",
+        "after": "https://arxiv.org/abs/2602.11457"
+      }
+    }
+  },
+  {
+    "key": "18ee5fc2c679d838d0777f09f1de7421",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "archivePrefix": {
+        "before": null,
+        "after": "arXiv"
+      },
+      "author": {
+        "before": "R. Babbush and A. Zalcman and C. Gidney and M. Broughton and T. Khattar and H. Neven and Thiago T. Bergamaschi and Justin Drake and D. Boneh",
+        "after": "Babbush, Ryan and Zalcman, Adam and Gidney, Craig and Broughton, Michael and Khattar, Tanuj and Neven, Hartmut and Bergamaschi, Thiago and Drake, Justin and Boneh, Dan"
+      },
+      "eprint": {
+        "before": null,
+        "after": "2603.28846"
+      },
+      "journal": {
+        "before": "IACR Cryptology ePrint Archive",
+        "after": null
+      },
+      "note": {
+        "before": null,
+        "after": "arXiv preprint; the cited version is not a journal publication"
+      },
+      "url": {
+        "before": "https://www.semanticscholar.org/paper/5118e9c404f20579df81dad104853515a0f6133e",
+        "after": "https://arxiv.org/abs/2603.28846"
+      }
+    }
+  },
+  {
+    "key": "18ee5fc2c6761c27b1c1c7d419f6e4b4",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "archivePrefix": {
+        "before": null,
+        "after": "arXiv"
+      },
+      "author": {
+        "before": "Thomas Häner and Felix Tripier and Jacob Young and M. Naehrig and Andrii O. Maksymov and Safwan Alam and D. Maslov and Matthew Parrott and Yvette de Sereville and Jordan Sullivan and Mark A. Webster and Nicolas Delfosse and J. Gamble and M. Roetteler",
+        "after": "Häner, Thomas and Tripier, Felix and Young, Jacob and Naehrig, Michael and Maksymov, Andrii and Alam, Safwan and Maslov, Dmitri and Parrott, Matthew and de Sereville, Yvette and Sullivan, Jordan and Webster, Mark and Delfosse, Nicolas and Gamble, John and Roetteler, Martin"
+      },
+      "eprint": {
+        "before": null,
+        "after": "2609.05625"
+      },
+      "note": {
+        "before": null,
+        "after": "arXiv preprint; the cited version is not a journal publication"
+      },
+      "url": {
+        "before": "https://www.semanticscholar.org/paper/a33ed0d36af5db447da37ca608ed1ff33491bb3d",
+        "after": "https://arxiv.org/abs/2609.05625"
+      }
+    }
+  },
+  {
+    "key": "18ee5fc2c3162f6e95dc0b07f2b64811",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "archivePrefix": {
+        "before": null,
+        "after": "arXiv"
+      },
+      "author": {
+        "before": "Furqan Nasir and S. Ahmad",
+        "after": "Nasir, Furqan and Ahmad, Sher Jeel"
+      },
+      "eprint": {
+        "before": null,
+        "after": "2610.10490"
+      },
+      "note": {
+        "before": null,
+        "after": "arXiv preprint; the cited version is not a journal publication"
+      },
+      "url": {
+        "before": "https://www.semanticscholar.org/paper/48a43a69f94029ca5a7105569077d5aa21418b3f",
+        "after": "https://arxiv.org/abs/2610.10490"
+      }
+    }
+  },
+  {
+    "key": "18ee5ffd93afba15204a4b390729f4ac",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Kyungbae Jang and Anubhab Baksi and Hyunji Kim and Gyeongju Song and Hwajeong Seo and A. Chattopadhyay",
+        "after": "Jang, Kyungbae and Baksi, Anubhab and Kim, Hyunji and Song, Gyeongju and Seo, Hwajeong and Chattopadhyay, Anupam"
+      },
+      "journal": {
+        "before": "IACR Cryptology ePrint Archive",
+        "after": "IACR Communications in Cryptology"
+      },
+      "number": {
+        "before": null,
+        "after": "1"
+      },
+      "pages": {
+        "before": null,
+        "after": "cc2-1-36"
+      },
+      "title": {
+        "before": "Quantum Analysis of AES",
+        "after": "{Quantum Analysis of AES}"
+      },
+      "url": {
+        "before": "https://cic.iacr.org/p/2/1/25/pdf",
+        "after": "https://doi.org/10.62056/ay11zo-3y"
+      },
+      "volume": {
+        "before": null,
+        "after": "2"
+      }
+    }
+  },
+  {
+    "key": "18ee5ffd9a52308dd8d17d57d635e7f2",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Jongheon Lee and Sokjoon Lee and You-Seok Lee and Dooho Choi",
+        "after": "Lee, Jongheon and Lee, Sokjoon and Lee, You-Seok and Choi, Dooho"
+      },
+      "journal": {
+        "before": "International Conference on Information Security and Cryptology",
+        "after": "IET Information Security"
+      },
+      "note": {
+        "before": null,
+        "after": "Published online 28 June 2022; issue year 2023"
+      },
+      "number": {
+        "before": null,
+        "after": "1"
+      },
+      "pages": {
+        "before": null,
+        "after": "46--65"
+      },
+      "title": {
+        "before": "T-depth Reduction Method for Efficient SHA-256 Quantum Circuit Construction",
+        "after": "{T-depth reduction method for efficient SHA-256 quantum circuit construction}"
+      },
+      "url": {
+        "before": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1049/ise2.12074",
+        "after": "https://doi.org/10.1049/ise2.12074"
+      },
+      "volume": {
+        "before": null,
+        "after": "17"
+      },
+      "year": {
+        "before": "2022",
+        "after": "2023"
+      }
+    }
+  },
+  {
+    "key": "18ee5ff60ad91141e356640d2fe160df",
+    "old_type": "misc",
+    "new_type": "inproceedings",
+    "fields": {
+      "author": {
+        "before": "M. Amy and O. Di Matteo and Vlad Gheorghiu and M. Mosca and A. Parent and John M. Schanck",
+        "after": "Amy, Matthew and Di Matteo, Olivia and Gheorghiu, Vlad and Mosca, Michele and Parent, Alex and Schanck, John"
+      },
+      "booktitle": {
+        "before": null,
+        "after": "Selected Areas in Cryptography – SAC 2016"
+      },
+      "journal": {
+        "before": "ACM Symposium on Applied Computing",
+        "after": null
+      },
+      "note": {
+        "before": null,
+        "after": "SAC means Selected Areas in Cryptography; conference held in 2016, proceedings published in 2017"
+      },
+      "pages": {
+        "before": null,
+        "after": "317--337"
+      },
+      "series": {
+        "before": null,
+        "after": "Lecture Notes in Computer Science"
+      },
+      "title": {
+        "before": "Estimating the Cost of Generic Quantum Pre-image Attacks on SHA-2 and SHA-3",
+        "after": "{Estimating the Cost of Generic Quantum Pre-image Attacks on SHA-2 and SHA-3}"
+      },
+      "url": {
+        "before": "https://arxiv.org/pdf/1603.09383",
+        "after": "https://doi.org/10.1007/978-3-319-69453-5_18"
+      },
+      "year": {
+        "before": "2016",
+        "after": "2017"
+      }
+    }
+  },
+  {
+    "key": "18ee5ff5fd356f1561b2a34bf55784fb",
+    "old_type": "misc",
+    "new_type": "article",
+    "fields": {
+      "author": {
+        "before": "Panjin Kim and Daewan Han and K. Jeong",
+        "after": "Kim, Panjin and Han, Daewan and Jeong, Kyung Chul"
+      },
+      "number": {
+        "before": null,
+        "after": "12"
+      },
+      "pages": {
+        "before": null,
+        "after": "339"
+      },
+      "title": {
+        "before": "Time–space complexity of quantum search algorithms in symmetric cryptanalysis: applying to AES and SHA-2",
+        "after": "{Time–space complexity of quantum search algorithms in symmetric cryptanalysis: applying to AES and SHA-2}"
+      },
+      "url": {
+        "before": "https://link.springer.com/content/pdf/10.1007/s11128-018-2107-3.pdf",
+        "after": "https://doi.org/10.1007/s11128-018-2107-3"
+      },
+      "volume": {
+        "before": null,
+        "after": "17"
+      }
+    }
+  },
+  {
+    "key": "aws2026awslcpqc",
+    "old_type": "misc",
+    "new_type": "misc",
+    "fields": {
+      "author": {
+        "before": "{Amazon Web Services}",
+        "after": "Williams, Josh and Massimo, Jake and Panjala, Rohit"
+      },
+      "day": {
+        "before": null,
+        "after": "25"
+      },
+      "month": {
+        "before": null,
+        "after": "11"
+      },
+      "note": {
+        "before": "AWS Security Blog; vendor measurement report; accessed 5 December 2026",
+        "after": "AWS Security Blog, 25 November 2026; vendor measurement report; accessed 5 December 2026"
+      }
+    }
+  }
+]

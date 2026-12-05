@@ -1,0 +1,801 @@
+[
+  {
+    "type": "article",
+    "key": "18ee61406e60d917f1ae0438aa303dc8",
+    "fields": {
+      "author": "Campbell, Robert",
+      "title": "{Enterprise Migration to Post-Quantum Cryptography: Timeline Analysis and Strategic Frameworks}",
+      "year": "2026",
+      "journal": "Computers",
+      "volume": "15",
+      "number": "1",
+      "pages": "9",
+      "note": "Published online 24 December 2025; issue year 2026",
+      "doi": "10.3390/computers15010009",
+      "url": "https://doi.org/10.3390/computers15010009"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee61406e640a3c951d3599951ac87b",
+    "fields": {
+      "title": "Policy-Governed Post-Quantum Migration for Legacy Microservices Using Ephemeral Sidecar Architectures",
+      "author": "Nirmal Kumar Jingar",
+      "year": "2026",
+      "journal": "2026 International Conference on Computational Modelling, Simulation and Optimization (ICCMSO)",
+      "url": "https://arxiv.org/pdf/2609.14286",
+      "doi": "10.23919/ICCMSOCPS00092.2026.00051"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee61406e65521ede96415126778517",
+    "fields": {
+      "title": "Crypto-Agile migration to Hybrid Post-Quantum Cryptography in Enterprise TLS PKI VPN and Cloud-Native Systems and services",
+      "author": "Stanley Nwakamma and John Ojukwu and Serif Oyindamola Oyesiji",
+      "year": "2026",
+      "journal": "Gulf Journal of Computer Sciences",
+      "url": "https://www.fegulf.com/index.php/gjcs/article/download/216/233",
+      "doi": "10.51594/gjcs.v2i2.216"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee61406e6ba6731f07a08ddabf2d3b",
+    "fields": {
+      "title": "Mythos-Class Frontier Models and the Compression of Post-Quantum Cryptography Migration Timelines",
+      "author": "Robert Campbell",
+      "year": "2026",
+      "journal": "Cryptogr.",
+      "url": "https://doi.org/10.3390/cryptography10030041",
+      "doi": "10.3390/cryptography10030041"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee61406e62b15a8e21a29203c5edaa",
+    "fields": {
+      "title": "Post-quantum readiness and cryptographic transition planning for enterprise cloud",
+      "author": "Ankit Gupta and Shilpi Mittal",
+      "year": "2026",
+      "journal": "Cybersecur.",
+      "url": "https://link.springer.com/content/pdf/10.1186/s42400-026-00579-2.pdf",
+      "doi": "10.1186/s42400-026-00579-2"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee61406e677688b7a1b3d8bfa470a7",
+    "fields": {
+      "title": "Post-Quantum Cryptography Migration for Enterprise Security",
+      "author": "Mini T. V.",
+      "year": "2026",
+      "journal": "International Journal of Information Technology Research Studies (IJITRS)",
+      "url": "https://doi.org/10.63090/ijitrs/3139.3209.0032",
+      "doi": "10.63090/ijitrs/3139.3209.0032"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee61406e71b2d4cd7c0696470a28b5",
+    "fields": {
+      "title": "Architectural Integration and Strategic Risk Management of Post-Quantum Cryptography in Hybrid Enterprise Networks: A Systematic Review of Crypto-Agility, Implementation, and Policy Compliance.",
+      "author": "Abhinav Patel and Aryan Upadhyay and Ayush Vashishth and Dhruv Aggarawal and Harsh Vishwakarma",
+      "year": "2026",
+      "journal": "DMPedia Lecture Notes in Multidisciplinary Research",
+      "url": "https://digitalmanuscriptpedia.com/conferences/index.php/DMP-LNMR/article/download/91/90",
+      "doi": "10.65890/dmp.lnmr.impact26.91"
+    }
+  },
+  {
+    "type": "article",
+    "key": "18ee61406e8ab6be15287d3340211ecb",
+    "fields": {
+      "author": "Näther, Christian and Herzinger, Daniel and Gazdag, Stefan-Lukas and Steghöfer, Jan-Philipp and Daum, Simon and Loebenberger, Daniel",
+      "title": "{Migrating Software Systems Toward Post-Quantum Cryptography-A Systematic Literature Review}",
+      "year": "2024",
+      "journal": "IEEE Access",
+      "volume": "12",
+      "pages": "132107--132126",
+      "doi": "10.1109/ACCESS.2024.3450306",
+      "url": "https://doi.org/10.1109/ACCESS.2024.3450306"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee61406e8e121b95e7f81c71fb4bd0",
+    "fields": {
+      "title": "HYBRID POST-QUANTUM CRYPTOGRAPHIC FRAMEWORK FOR SECURE AND SCALABLE NEXT-GENERATION NETWORKS",
+      "year": "2026",
+      "journal": "International Research Journal of Modernization in Engineering Technology \\&amp; Science",
+      "url": "https://doi.org/10.56726/irjmets100540",
+      "doi": "10.56726/irjmets100540"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee61406e7f02024d2011d28fab99d4",
+    "fields": {
+      "title": "A Capability-Driven Framework for Prioritizing Post-Quantum Cryptography Migration in Enterprise Architectures",
+      "author": "F. Naa and N. Boulahia-Cuppens and F. Cuppens",
+      "year": "2026",
+      "journal": "International Conference on Security and Cryptography",
+      "url": "https://doi.org/10.5220/0015138600004103",
+      "doi": "10.5220/0015138600004103"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "https:__www_nccoe_nist_gov_applied-cryptography_mi",
+    "fields": {
+      "title": "Migration to Post-Quantum Cryptography | NCCoE",
+      "url": "https://www.nccoe.nist.gov/applied-cryptography/migration-to-pqc"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "https:__blog_cloudflare_com_the-tls-post-quantum-e",
+    "fields": {
+      "title": "The TLS Post-Quantum Experiment | Cloudflare Blog",
+      "year": "2019",
+      "url": "https://blog.cloudflare.com/the-tls-post-quantum-experiment/"
+    }
+  },
+  {
+    "type": "techreport",
+    "key": "18ee61142a1cbaba53257662205a4130",
+    "fields": {
+      "author": "Carroll, Thomas E. and Redington, Lindsey M. and Moran-Schmoker, Addy M. and Murray, Andrew J.",
+      "title": "{Inventory of Public Key Cryptography in US Electric Vehicle Charging}",
+      "institution": "Pacific Northwest National Laboratory",
+      "number": "PNNL-34843",
+      "year": "2023",
+      "doi": "10.2172/2204867",
+      "url": "https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-34843.pdf"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "https:__www_cisa_gov_resources-tools_resources_str",
+    "fields": {
+      "title": "Strategy for Migrating to Automated Post-Quantum Cryptography Discovery and Inventory Tools | CISA",
+      "url": "https://www.cisa.gov/resources-tools/resources/strategy-migrating-automated-post-quantum-cryptography-discovery-and-inventory-tools"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "https:__cyclonedx_org_capabilities_cbom_",
+    "fields": {
+      "title": "Cryptography Bill of Materials (CBOM) | CycloneDX",
+      "url": "https://cyclonedx.org/capabilities/cbom/"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "https:__security_googleblog_com_2016_07_experiment",
+    "fields": {
+      "title": "Google Online Security Blog: Experimenting with Post-Quantum Cryptography",
+      "year": "2016",
+      "url": "https://security.googleblog.com/2016/07/experimenting-with-post-quantum.html"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "https:__csrc_nist_gov_CSRC_media_Events_Second-PQC",
+    "fields": {
+      "title": "Measuring TLS key exchange with post-quantum KEM",
+      "author": "Krzysztof Kwiatkowski",
+      "url": "https://csrc.nist.gov/CSRC/media/Events/Second-PQC-Standardization-Conference/documents/accepted-papers/kwiatkowski-measuring-tls.pdf"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee603d3509a69687ff7ef39ca59ee0",
+    "fields": {
+      "title": "Experimental study of Shor's factoring algorithm using the IBM Q Experience",
+      "author": "Mirko Amico and Zain Saleem and M. Kumph",
+      "year": "2019",
+      "journal": "Physical Review A",
+      "url": "https://arxiv.org/pdf/1903.00768",
+      "doi": "10.1103/PhysRevA.100.012305"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee603d34fb9fcf0a20fc58c3cf77db",
+    "fields": {
+      "title": "Demonstration of Shor’s factoring algorithm for N \\textbackslash{}documentclass[12pt]\\{minimal\\} \\textbackslash{}usepackage\\{amsmath\\} \\textbackslash{}usepackage\\{wasysym\\} \\textbackslash{}usepackage\\{amsfonts\\} \\textbackslash{}usepackage\\{amssymb\\} \\textbackslash{}usepackage\\{amsbsy\\} \\textbackslash{}usepackage\\{mathrsfs\\} \\textbackslash{}usepackage\\{upgreek\\} \\textbackslash{}setlength\\{\\textbackslash{}oddsidemargin\\}\\{-69pt\\} \\textbackslash{}begin\\{document\\}\\$\\$=\\$\\$\\textbackslash{}end\\{document\\}= 2",
+      "author": "Unathi Skosana and M. Tame",
+      "year": "2021",
+      "journal": "Scientific Reports",
+      "url": "https://www.nature.com/articles/s41598-021-95973-w.pdf",
+      "doi": "10.1038/s41598-021-95973-w"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee6042eadd2f66858b0530b5aff9d0",
+    "fields": {
+      "title": "Characterizing Grover search algorithm on large-scale superconducting quantum computers",
+      "author": "M. AbuGhanem",
+      "year": "2024",
+      "journal": "Scientific Reports",
+      "url": "https://www.nature.com/articles/s41598-024-80188-6.pdf",
+      "doi": "10.1038/s41598-024-80188-6"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee60556694ce4ac3b3bf3409d40120",
+    "fields": {
+      "title": "SoK: Benchmarking the Performance of a Quantum Computer",
+      "author": "Jun-Chao Wang and Guo-Ping Guo and Shan Zheng",
+      "year": "2022",
+      "journal": "Entropy",
+      "url": "https://www.mdpi.com/1099-4300/24/10/1467/pdf?version=1665749411",
+      "doi": "10.3390/e24101467"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee605566847c3f4b279abc0e0d3458",
+    "fields": {
+      "title": "Benchmarking Quantum Coprocessors in an Application-Centric, Hardware-Agnostic, and Scalable Way",
+      "author": "S. Martiel and T. Ayral and C. Allouche",
+      "year": "2021",
+      "journal": "IEEE Transactions on Quantum Engineering",
+      "url": "https://ieeexplore.ieee.org/ielx7/8924785/9347847/09459509.pdf",
+      "doi": "10.1109/TQE.2021.3090207"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee60556682c838b319c4173dcd21b0",
+    "fields": {
+      "title": "Application-Oriented Performance Benchmarks for Quantum Computing",
+      "author": "Thomas Lubinski and S. Johri and P. Varosy and J. Coleman and Lu-Ning Zhao and Jason Necaise and C. Baldwin and K. Mayer and T. Proctor",
+      "year": "2021",
+      "journal": "IEEE Transactions on Quantum Engineering",
+      "url": "https://ieeexplore.ieee.org/ielx7/8924785/8961200/10061574.pdf",
+      "doi": "10.1109/TQE.2023.3253761"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee605566867a06bd57197d46e91925",
+    "fields": {
+      "title": "QPack Scores: Quantitative performance metrics for application-oriented quantum computer benchmarking",
+      "author": "Huub Donkers and K. Mesman and Z. Al-Ars and M. Möller",
+      "year": "2022",
+      "journal": "arXiv.org",
+      "url": "http://arxiv.org/pdf/2205.12142",
+      "doi": "10.48550/arXiv.2205.12142"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee5fc2c0082f9d6397c94cbdfddee5",
+    "fields": {
+      "title": "How to factor 2048 bit RSA integers with less than a million noisy qubits",
+      "author": "C. Gidney",
+      "year": "2025",
+      "url": "https://www.semanticscholar.org/paper/f2b96188bc087d6b539daae8a8fec8475a9a37ef"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee5fc2c0163553b4e2fba5e528e267",
+    "fields": {
+      "title": "The Pinnacle Architecture: Reducing the cost of breaking RSA-2048 to 100 000 physical qubits using quantum LDPC codes",
+      "author": "Paul Webster and Lucas Berent and Omprakash Chandra and Evan T. Hockings and Nouédyn Baspin and Felix Thomsen and Samuel C. Smith and Lawrence Z. Cohen",
+      "year": "2026",
+      "url": "https://www.semanticscholar.org/paper/5d2a534f0569aa0b246dfb6a1ce4e46647983ebc"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee5fc2c679d838d0777f09f1de7421",
+    "fields": {
+      "title": "Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations",
+      "author": "R. Babbush and A. Zalcman and C. Gidney and M. Broughton and T. Khattar and H. Neven and Thiago T. Bergamaschi and Justin Drake and D. Boneh",
+      "year": "2026",
+      "journal": "IACR Cryptology ePrint Archive",
+      "url": "https://www.semanticscholar.org/paper/5118e9c404f20579df81dad104853515a0f6133e",
+      "doi": "10.48550/arXiv.2603.28846"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee5fc2c6761c27b1c1c7d419f6e4b4",
+    "fields": {
+      "title": "Computing 256-bit elliptic curve discrete logarithms in 26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits",
+      "author": "Thomas Häner and Felix Tripier and Jacob Young and M. Naehrig and Andrii O. Maksymov and Safwan Alam and D. Maslov and Matthew Parrott and Yvette de Sereville and Jordan Sullivan and Mark A. Webster and Nicolas Delfosse and J. Gamble and M. Roetteler",
+      "year": "2026",
+      "url": "https://www.semanticscholar.org/paper/a33ed0d36af5db447da37ca608ed1ff33491bb3d"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee5fc2c3162f6e95dc0b07f2b64811",
+    "fields": {
+      "title": "Standard estimators cannot represent fault-tolerant workloads at measured error rates: evaluated, evidence-based uncertainty for quantum resource estimation",
+      "author": "Furqan Nasir and S. Ahmad",
+      "year": "2026",
+      "url": "https://www.semanticscholar.org/paper/48a43a69f94029ca5a7105569077d5aa21418b3f"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee5ffd93afba15204a4b390729f4ac",
+    "fields": {
+      "title": "Quantum Analysis of AES",
+      "author": "Kyungbae Jang and Anubhab Baksi and Hyunji Kim and Gyeongju Song and Hwajeong Seo and A. Chattopadhyay",
+      "year": "2025",
+      "journal": "IACR Cryptology ePrint Archive",
+      "url": "https://cic.iacr.org/p/2/1/25/pdf",
+      "doi": "10.62056/ay11zo-3y"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee5ffd9a52308dd8d17d57d635e7f2",
+    "fields": {
+      "title": "T-depth Reduction Method for Efficient SHA-256 Quantum Circuit Construction",
+      "author": "Jongheon Lee and Sokjoon Lee and You-Seok Lee and Dooho Choi",
+      "year": "2022",
+      "journal": "International Conference on Information Security and Cryptology",
+      "url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1049/ise2.12074",
+      "doi": "10.1049/ise2.12074"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee5ff60ad91141e356640d2fe160df",
+    "fields": {
+      "title": "Estimating the Cost of Generic Quantum Pre-image Attacks on SHA-2 and SHA-3",
+      "author": "M. Amy and O. Di Matteo and Vlad Gheorghiu and M. Mosca and A. Parent and John M. Schanck",
+      "year": "2016",
+      "journal": "ACM Symposium on Applied Computing",
+      "url": "https://arxiv.org/pdf/1603.09383",
+      "doi": "10.1007/978-3-319-69453-5_18"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "18ee5ff5fd356f1561b2a34bf55784fb",
+    "fields": {
+      "title": "Time–space complexity of quantum search algorithms in symmetric cryptanalysis: applying to AES and SHA-2",
+      "author": "Panjin Kim and Daewan Han and K. Jeong",
+      "year": "2018",
+      "journal": "Quantum Information Processing",
+      "url": "https://link.springer.com/content/pdf/10.1007/s11128-018-2107-3.pdf",
+      "doi": "10.1007/s11128-018-2107-3"
+    }
+  },
+  {
+    "type": "article",
+    "key": "hasan2024migration",
+    "fields": {
+      "author": "Hasan, Khondokar Fida and Simpson, Leonie and Baee, Mir Ali Rezazadeh and Islam, Chadni and Rahman, Ziaur and Armstrong, Warren and Gauravaram, Praveen and McKague, Matthew",
+      "title": "{A Framework for Migrating to Post-Quantum Cryptography: Security Dependency Analysis and Case Studies}",
+      "year": "2024",
+      "journal": "IEEE Access",
+      "volume": "12",
+      "pages": "23427--23450",
+      "doi": "10.1109/ACCESS.2024.3360412",
+      "url": "https://doi.org/10.1109/ACCESS.2024.3360412"
+    }
+  },
+  {
+    "type": "article",
+    "key": "thabet2026pki",
+    "fields": {
+      "author": "Thabet, Maya and Tsili, Antonia and Krilakis, Konstantinos and Syvridis, Dimitris",
+      "title": "{Post-Quantum PKI: A Survey of Applications and Benchmarking Practices}",
+      "year": "2026",
+      "journal": "Cryptography",
+      "volume": "10",
+      "number": "1",
+      "pages": "11",
+      "doi": "10.3390/cryptography10010011",
+      "url": "https://doi.org/10.3390/cryptography10010011"
+    }
+  },
+  {
+    "type": "article",
+    "key": "cai2023mitigation",
+    "fields": {
+      "author": "Cai, Zhenyu and Babbush, Ryan and Benjamin, Simon C. and Endo, Suguru and Huggins, William J. and Li, Ying and McClean, Jarrod R. and O'Brien, Thomas E.",
+      "title": "{Quantum error mitigation}",
+      "year": "2023",
+      "journal": "Reviews of Modern Physics",
+      "volume": "95",
+      "number": "4",
+      "pages": "045005",
+      "doi": "10.1103/RevModPhys.95.045005",
+      "url": "https://doi.org/10.1103/RevModPhys.95.045005"
+    }
+  },
+  {
+    "type": "article",
+    "key": "takagi2022limits",
+    "fields": {
+      "author": "Takagi, Ryuji and Endo, Suguru and Minagawa, Shintaro and Gu, Mile",
+      "title": "{Fundamental limits of quantum error mitigation}",
+      "year": "2022",
+      "journal": "npj Quantum Information",
+      "volume": "8",
+      "number": "1",
+      "pages": "114",
+      "doi": "10.1038/s41534-022-00618-z",
+      "url": "https://doi.org/10.1038/s41534-022-00618-z"
+    }
+  },
+  {
+    "type": "article",
+    "key": "takagi2023sampling",
+    "fields": {
+      "author": "Takagi, Ryuji and Tajima, Hiroyasu and Gu, Mile",
+      "title": "{Universal Sampling Lower Bounds for Quantum Error Mitigation}",
+      "year": "2023",
+      "journal": "Physical Review Letters",
+      "volume": "131",
+      "number": "21",
+      "pages": "210602",
+      "doi": "10.1103/PhysRevLett.131.210602",
+      "url": "https://doi.org/10.1103/PhysRevLett.131.210602"
+    }
+  },
+  {
+    "type": "article",
+    "key": "quek2024bounds",
+    "fields": {
+      "author": "Quek, Yihui and Stilck França, Daniel and Khatri, Sumeet and Meyer, Johannes Jakob and Eisert, Jens",
+      "title": "{Exponentially tighter bounds on limitations of quantum error mitigation}",
+      "year": "2024",
+      "journal": "Nature Physics",
+      "volume": "20",
+      "number": "10",
+      "pages": "1648--1658",
+      "doi": "10.1038/s41567-024-02536-7",
+      "url": "https://doi.org/10.1038/s41567-024-02536-7"
+    }
+  },
+  {
+    "type": "article",
+    "key": "vandenberg2023pec",
+    "fields": {
+      "author": "van den Berg, Ewout and Minev, Zlatko K. and Kandala, Abhinav and Temme, Kristan",
+      "title": "{Probabilistic error cancellation with sparse Pauli--Lindblad models on noisy quantum processors}",
+      "year": "2023",
+      "journal": "Nature Physics",
+      "volume": "19",
+      "number": "8",
+      "pages": "1116--1121",
+      "doi": "10.1038/s41567-023-02042-2",
+      "url": "https://doi.org/10.1038/s41567-023-02042-2"
+    }
+  },
+  {
+    "type": "article",
+    "key": "viola1999decoupling",
+    "fields": {
+      "author": "Viola, Lorenza and Knill, Emanuel and Lloyd, Seth",
+      "title": "{Dynamical Decoupling of Open Quantum Systems}",
+      "year": "1999",
+      "journal": "Physical Review Letters",
+      "volume": "82",
+      "number": "12",
+      "pages": "2417--2421",
+      "doi": "10.1103/PhysRevLett.82.2417",
+      "url": "https://doi.org/10.1103/PhysRevLett.82.2417"
+    }
+  },
+  {
+    "type": "article",
+    "key": "kordzanganeh2023benchmarking",
+    "fields": {
+      "author": "Kordzanganeh, Mohammad and Buchberger, Markus and Kyriacou, Basil and Povolotskii, Maxim and Fischer, Wilhelm and Kurkin, Andrii and Somogyi, Wilfrid and Sagingalieva, Asel and Pflitsch, Markus and Melnikov, Alexey",
+      "title": "{Benchmarking Simulated and Physical Quantum Processing Units Using Quantum and Hybrid Algorithms}",
+      "year": "2023",
+      "journal": "Advanced Quantum Technologies",
+      "volume": "6",
+      "number": "8",
+      "pages": "2300043",
+      "doi": "10.1002/qute.202300043",
+      "url": "https://doi.org/10.1002/qute.202300043"
+    }
+  },
+  {
+    "type": "article",
+    "key": "alvarado2024providers",
+    "fields": {
+      "author": "Alvarado-Valiente, Jaime and Romero-Álvarez, Javier and Moguel, Enrique and García-Alonso, José and Murillo, Juan M.",
+      "title": "{Technological diversity of quantum computing providers: a comparative study and a proposal for API Gateway integration}",
+      "year": "2024",
+      "journal": "Software Quality Journal",
+      "volume": "32",
+      "number": "1",
+      "pages": "53--73",
+      "note": "Published online 22 May 2023; issue year 2024",
+      "doi": "10.1007/s11219-023-09633-5",
+      "url": "https://doi.org/10.1007/s11219-023-09633-5"
+    }
+  },
+  {
+    "type": "inproceedings",
+    "key": "ravi2021cloud",
+    "fields": {
+      "author": "Ravi, Gokul Subramanian and Smith, Kaitlin N. and Gokhale, Pranav and Chong, Frederic T.",
+      "title": "{Quantum Computing in the Cloud: Analyzing job and machine characteristics}",
+      "year": "2021",
+      "booktitle": "2021 IEEE International Symposium on Workload Characterization (IISWC)",
+      "pages": "39--50",
+      "doi": "10.1109/IISWC53511.2021.00015",
+      "url": "https://doi.org/10.1109/IISWC53511.2021.00015"
+    }
+  },
+  {
+    "type": "article",
+    "key": "dubetskyy2026tls",
+    "fields": {
+      "author": "Dubetskyy, Volodymyr and Cano, Maria-Dolores",
+      "title": "{A Systems-Level Performance Study of Post-Quantum TLS with ML-KEM and ML-DSA in Modern OpenSSL}",
+      "year": "2026",
+      "journal": "Information",
+      "volume": "17",
+      "number": "11",
+      "pages": "1098",
+      "doi": "10.3390/info17111098",
+      "url": "https://doi.org/10.3390/info17111098"
+    }
+  },
+  {
+    "type": "article",
+    "key": "demir2026tls",
+    "fields": {
+      "author": "Demir, Elif Dicle and Gorgulu, Idil and Onbaşli, Mehmet Cengiz",
+      "title": "{Micro and Transport Layer Security Benchmarking of Post-Quantum Versus Classical Cryptography}",
+      "year": "2026",
+      "journal": "IEEE Access",
+      "volume": "14",
+      "pages": "56099--56111",
+      "doi": "10.1109/ACCESS.2026.3682760",
+      "url": "https://doi.org/10.1109/ACCESS.2026.3682760"
+    }
+  },
+  {
+    "type": "inproceedings",
+    "key": "paquin2020tls",
+    "fields": {
+      "author": "Paquin, Christian and Stebila, Douglas and Tamvada, Goutam",
+      "title": "{Benchmarking Post-quantum Cryptography in TLS}",
+      "year": "2020",
+      "booktitle": "Post-Quantum Cryptography (PQCrypto 2020)",
+      "pages": "72--91",
+      "series": "Lecture Notes in Computer Science",
+      "volume": "12100",
+      "publisher": "Springer",
+      "doi": "10.1007/978-3-030-44223-1_5",
+      "url": "https://doi.org/10.1007/978-3-030-44223-1_5"
+    }
+  },
+  {
+    "type": "inproceedings",
+    "key": "sikeridis2020tls",
+    "fields": {
+      "author": "Sikeridis, Dimitrios and Kampanakis, Panos and Devetsikiotis, Michael",
+      "title": "{Post-Quantum Authentication in TLS 1.3: A Performance Study}",
+      "year": "2020",
+      "booktitle": "Proceedings 2020 Network and Distributed System Security Symposium",
+      "doi": "10.14722/ndss.2020.24203",
+      "url": "https://doi.org/10.14722/ndss.2020.24203"
+    }
+  },
+  {
+    "type": "article",
+    "key": "bravyi2024memory",
+    "fields": {
+      "author": "Bravyi, Sergey and Cross, Andrew W. and Gambetta, Jay M. and Maslov, Dmitri and Rall, Patrick and Yoder, Theodore J.",
+      "title": "{High-threshold and low-overhead fault-tolerant quantum memory}",
+      "year": "2024",
+      "journal": "Nature",
+      "volume": "627",
+      "number": "8005",
+      "pages": "778--782",
+      "doi": "10.1038/s41586-024-07107-7",
+      "url": "https://doi.org/10.1038/s41586-024-07107-7"
+    }
+  },
+  {
+    "type": "article",
+    "key": "google2025belowthreshold",
+    "fields": {
+      "author": "{Google Quantum AI and Collaborators}",
+      "title": "{Quantum error correction below the surface code threshold}",
+      "year": "2025",
+      "journal": "Nature",
+      "volume": "638",
+      "number": "8052",
+      "pages": "920--926",
+      "note": "Published online 9 December 2024; issue year 2025",
+      "doi": "10.1038/s41586-024-08449-y",
+      "url": "https://doi.org/10.1038/s41586-024-08449-y"
+    }
+  },
+  {
+    "type": "article",
+    "key": "malcolm2026qldpc",
+    "fields": {
+      "author": "Malcolm, Alexander J. and Glaudell, Andrew N. and Fuentes, Patricio and Chandra, Daryus and Schotte, Alexis and DeLisle, Colby and Haenel, Rafael and Ebrahimi, Amir and Roffe, Joschka and Quintavalle, Armanda O. and Beale, Stefanie J. and Lee-Hone, Nicholas R. and Simmons, Stephanie",
+      "title": "{Computing efficiently in QLDPC codes}",
+      "year": "2026",
+      "journal": "Nature Communications",
+      "volume": "17",
+      "number": "1",
+      "pages": "7286",
+      "doi": "10.1038/s41467-026-73061-9",
+      "url": "https://doi.org/10.1038/s41467-026-73061-9"
+    }
+  },
+  {
+    "type": "article",
+    "key": "field2024multichip",
+    "fields": {
+      "author": "Field, Mark and Chen, Angela Q. and Scharmann, Ben and Sete, Eyob A. and Oruc, Feyza and Vu, Kim and Kosenko, Valentin and Mutus, Joshua Y. and Poletto, Stefano and Bestwick, Andrew",
+      "title": "{Modular superconducting-qubit architecture with a multichip tunable coupler}",
+      "year": "2024",
+      "journal": "Physical Review Applied",
+      "volume": "21",
+      "number": "5",
+      "pages": "054063",
+      "doi": "10.1103/PhysRevApplied.21.054063",
+      "url": "https://doi.org/10.1103/PhysRevApplied.21.054063"
+    }
+  },
+  {
+    "type": "article",
+    "key": "mollenhauer2025network",
+    "fields": {
+      "author": "Mollenhauer, Michael and Irfan, Abdullah and Cao, Xi and Mandal, Supriya and Pfaff, Wolfgang",
+      "title": "{A high-efficiency elementary network of interchangeable superconducting qubit devices}",
+      "year": "2025",
+      "journal": "Nature Electronics",
+      "volume": "8",
+      "number": "7",
+      "pages": "610--619",
+      "doi": "10.1038/s41928-025-01404-3",
+      "url": "https://doi.org/10.1038/s41928-025-01404-3"
+    }
+  },
+  {
+    "type": "article",
+    "key": "main2025distributed",
+    "fields": {
+      "author": "Main, D. and Drmota, P. and Nadlinger, D. P. and Ainley, E. M. and Agrawal, A. and Nichol, B. C. and Srinivas, R. and Araneda, G. and Lucas, D. M.",
+      "title": "{Distributed quantum computing across an optical network link}",
+      "year": "2025",
+      "journal": "Nature",
+      "volume": "638",
+      "number": "8050",
+      "pages": "383--388",
+      "doi": "10.1038/s41586-024-08404-x",
+      "url": "https://doi.org/10.1038/s41586-024-08404-x"
+    }
+  },
+  {
+    "type": "techreport",
+    "key": "marcus2025hybridpki",
+    "fields": {
+      "author": "Marcus, M. J. H. and Amadori, A.",
+      "title": "{D6.2 Hybrid PKI Migration Challenges and Solutions}",
+      "institution": "TNO",
+      "number": "TNO 2025 R12487",
+      "year": "2025",
+      "url": "https://hapkido.tno.nl/publish/pages/7993/tno_2025_r12487_d6-2_hybrid_pki_migration_challenges_and_solutions.pdf",
+      "note": "HAPKIDO technical report, 1 August 2025"
+    }
+  },
+  {
+    "type": "techreport",
+    "key": "nist2024fips203",
+    "fields": {
+      "author": "{National Institute of Standards and Technology}",
+      "title": "{Module-Lattice-Based Key-Encapsulation Mechanism Standard}",
+      "institution": "National Institute of Standards and Technology",
+      "type": "Federal Information Processing Standards Publication",
+      "number": "203",
+      "year": "2024",
+      "doi": "10.6028/NIST.FIPS.203",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final"
+    }
+  },
+  {
+    "type": "techreport",
+    "key": "nist2024fips204",
+    "fields": {
+      "author": "{National Institute of Standards and Technology}",
+      "title": "{Module-Lattice-Based Digital Signature Standard}",
+      "institution": "National Institute of Standards and Technology",
+      "type": "Federal Information Processing Standards Publication",
+      "number": "204",
+      "year": "2024",
+      "doi": "10.6028/NIST.FIPS.204",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final"
+    }
+  },
+  {
+    "type": "techreport",
+    "key": "rfc10024",
+    "fields": {
+      "author": "Kwiatkowski, Krzysztof and Kampanakis, Panos and Westerbaan, Bas E. and Stebila, Douglas",
+      "title": "{Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3}",
+      "institution": "Internet Engineering Task Force",
+      "type": "Request for Comments",
+      "number": "10024",
+      "year": "2026",
+      "url": "https://www.rfc-editor.org/rfc/rfc10024.html",
+      "note": "Standards Track; replaces draft-ietf-tls-ecdhe-mlkem"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "aws2026braketpricing",
+    "fields": {
+      "author": "{Amazon Web Services}",
+      "title": "{Amazon Braket Pricing}",
+      "year": "2026",
+      "url": "https://aws.amazon.com/braket/pricing/",
+      "urldate": "2026-12-05",
+      "note": "Dated pricing snapshot accessed 5 December 2026; year denotes observation, not original publication"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "ibm2026quantumplans",
+    "fields": {
+      "author": "{IBM}",
+      "title": "{IBM Quantum products \\& services}",
+      "year": "2026",
+      "url": "https://www.ibm.com/quantum/products",
+      "urldate": "2026-12-05",
+      "note": "Dated access-plan snapshot accessed 5 December 2026; year denotes observation, not original publication"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "aws2026costtracking",
+    "fields": {
+      "author": "{Amazon Web Services}",
+      "title": "{Cost tracking and saving}",
+      "year": "2026",
+      "url": "https://docs.aws.amazon.com/braket/latest/developerguide/braket-pricing.html",
+      "urldate": "2026-12-05",
+      "note": "Amazon Braket Developer Guide; version accessed 5 December 2026; year denotes consultation, not original publication"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "aws2026awslcpqc",
+    "fields": {
+      "author": "{Amazon Web Services}",
+      "title": "{Make post-quantum cryptography updates routine with AWS-LC}",
+      "year": "2026",
+      "url": "https://aws.amazon.com/blogs/security/make-post-quantum-cryptography-updates-routine-with-aws-lc/",
+      "urldate": "2026-12-05",
+      "note": "AWS Security Blog; vendor measurement report; accessed 5 December 2026"
+    }
+  },
+  {
+    "type": "misc",
+    "key": "adrian2024mlkem",
+    "fields": {
+      "author": "Adrian, David and Benjamin, David and Beck, Bob and O'Brien, Devon",
+      "title": "{A new path for Kyber on the web}",
+      "year": "2024",
+      "url": "https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html",
+      "urldate": "2026-12-05",
+      "note": "Google Security Blog, 13 September 2024; primary deployment announcement; accessed 5 December 2026"
+    }
+  }
+]

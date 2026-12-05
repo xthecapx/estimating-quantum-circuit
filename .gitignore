@@ -14,6 +14,9 @@ dashboard/node_modules/
 dashboard/dist/
 dashboard/public/data/
 
+# Local source PDFs for the quantum security paper
+/papers/quantum-security-ground-truth/context/**/*.[pP][dD][fF]
+
 # Assembled GitHub Pages website
 _site/
 

@@ -1,0 +1,56 @@
+{
+  "total_jobs": 2907,
+  "ibm_jobs": 2681,
+  "braket_jobs": 226,
+  "jobs_by_provider": {
+    "ibm": 2681,
+    "rigetti": 216,
+    "ionq": 10
+  },
+  "jobs_by_backend": {
+    "ibm_fez": 1340,
+    "ibm_kingston": 1257,
+    "Cepheus-1-108Q": 216,
+    "ibm_marrakesh": 84,
+    "Forte-1": 10
+  },
+  "ibm_calibration_medians": {
+    "ibm_fez": {
+      "jobs": 1340,
+      "configs": 215,
+      "median_2q_error": 0.001861,
+      "median_1q_error": 0.00014,
+      "median_readout_error": 0.006348,
+      "median_t1_us": 149.23,
+      "median_t2_us": 120.67
+    },
+    "ibm_kingston": {
+      "jobs": 1257,
+      "configs": 211,
+      "median_2q_error": 0.001379,
+      "median_1q_error": 0.00014,
+      "median_readout_error": 0.005371,
+      "median_t1_us": 252.77,
+      "median_t2_us": 169.96
+    },
+    "ibm_marrakesh": {
+      "jobs": 84,
+      "configs": 42,
+      "median_2q_error": 0.001652,
+      "median_1q_error": 0.000133,
+      "median_readout_error": 0.008301,
+      "median_t1_us": 203.15,
+      "median_t2_us": 102.1
+    }
+  },
+  "ibm_cost_seconds": {
+    "jobs_with_ru": 2277,
+    "median_s": 1.972,
+    "mean_s": 2.002,
+    "max_s": 2.829
+  },
+  "bootstrap_config": {
+    "draws": 1000,
+    "seed": 42
+  }
+}
