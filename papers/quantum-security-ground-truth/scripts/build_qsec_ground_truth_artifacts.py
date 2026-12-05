@@ -403,8 +403,8 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
         zorder=5,
     )
 
-    ax1.set_title("A. RSA-Breaking Stack (IBM Heron r2)")
-    ax1.set_xlabel("Circuit Size (Logical Qubits)")
+    ax1.set_title("A. Order-Finding Components (IBM Heron r2)")
+    ax1.set_xlabel("Circuit Width (Qubits)")
     ax1.set_ylabel("Success Rate (%)")
     ax1.set_xlim(1.6, 11.4)
     ax1.set_ylim(-2, 104)
@@ -475,8 +475,8 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
     handles.append(band_patch)
     labels.append("Observed min–max")
 
-    ax2.set_title("B. QFT (SR) Across Cloud Providers")
-    ax2.set_xlabel("Circuit Size (Logical Qubits)")
+    ax2.set_title("B. QFT Round Trip Across Cloud Providers")
+    ax2.set_xlabel("Circuit Width (Qubits)")
     ax2.set_ylabel("Success Rate (%)")
     ax2.set_xlim(1.6, 11.4)
     ax2.set_ylim(-2, 104)

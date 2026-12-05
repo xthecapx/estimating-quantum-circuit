@@ -7,7 +7,7 @@ name = "estimating-quantum-circuit"
 version = "0.1.0"
 description = "Thesis experiments and dataset for estimating quantum circuit behavior"
 requires-python = ">=3.11"
-dependencies = ["qiskit-qward==0.30.0"]
+dependencies = ["qiskit-qward==1.0.0"]
 
 [project.optional-dependencies]
 aws = ["qiskit-braket-provider==0.23.2", "amazon-braket-sdk==1.126.1"]

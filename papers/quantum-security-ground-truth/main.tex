@@ -1,0 +1,264 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{orcidlink}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,
+  pdftitle={Empirical Limits of Cloud Quantum Computing for Software Security},
+  pdfauthor={Daniel Sierra-Sosa, Cristian Marquez}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\raggedbottom
+\newcommand{\backend}[1]{\texttt{#1}}
+\title{Empirical Limits of Cloud Quantum Computing for Software Security}
+\author{Daniel Sierra-Sosa\,\orcidlink{0000-0003-1326-0867}$^{1}$\quad
+Cristian Marquez\,\orcidlink{0009-0003-2708-0469}$^{2}$\\[4pt]
+\small $^{1}$Computer Science, The Catholic University of America, Washington, DC 20064, USA\\
+\small $^{2}$Department of Systems and Computing Engineering, Universidad de los Andes, Bogot\'a, Colombia\\
+\small \texttt{sierrasosa@cua.edu}\quad\texttt{ing.cristian.marquez@gmail.com}}
+\date{December 5, 2026}
+
+\begin{document}
+\twocolumn[\maketitle
+\begin{center}\begin{minipage}{0.95\textwidth}
+\textbf{Abstract.}
+Concern about quantum attacks has increased pressure to replace widely deployed cryptography, but migration decisions require distinguishing demonstrated capability from future threats. We analyze 2,907 completed cloud quantum jobs across three providers and five processors, including quantum Fourier transform, phase-estimation, Grover search, and small-instance Shor workloads. The results show substantial workload-dependent degradation and limited order-recovery success in the tested implementations, even with error suppression enabled for Shor's algorithm. Published cloud tariffs provide an operational cost perspective on these measurements. We connect the findings to transport, archives, identity, signing, and key management, and distinguish present execution limits from conditional fault-tolerant attack estimates. Our position favors planned, tested migration over indiscriminate emergency replacement: organizations should identify cryptographic dependencies, prioritize sensitive and long-lived assets, validate post-quantum implementations on deployment hardware, and monitor changes in algorithms, standards, and demonstrated quantum capability. The evidence does not establish a safe period for delaying high-priority protections, and increasing RSA key size does not provide post-quantum security. The resulting framework supports proportionate action without treating physical qubit counts or small-circuit benchmarks as forecasts of cryptographic compromise.
+\par\smallskip\textbf{Keywords:} quantum benchmarking; post-quantum cryptography; software security; cloud computing; cryptographic migration
+\end{minipage}\end{center}\vspace{12pt}]
+
+\section{Introduction}
+Quantum computing changes the assumptions behind widely deployed public-key cryptography, but translating that observation into engineering decisions requires several distinct kinds of evidence. Shor's algorithm supplies polynomial-time methods for factoring and discrete logarithms on an appropriate quantum computer~\cite{shor1997}. It does not establish that a particular cloud processor can execute the necessary computation. Conversely, failure of a small circuit on a noisy processor does not establish how long an organization can safely delay migration. Security planning must connect algorithmic requirements, demonstrated hardware behavior, and the lifetime of the systems that depend on cryptography.
+
+Physical qubit counts provide an incomplete description of this problem. Circuit width, compilation, connectivity, gate errors, measurement, and repetition costs jointly affect useful execution. Application-oriented benchmarking therefore complements device-level characterization by evaluating specific computational tasks~\cite{18ee60556694ce4ac3b3bf3409d40120,18ee605566847c3f4b279abc0e0d3458,18ee60556682c838b319c4173dcd21b0}. Experimental demonstrations of small factoring instances illustrate what particular implementations achieve, subject to compilation choices and instance size~\cite{18ee603d3509a69687ff7ef39ca59ee0,18ee603d34fb9fcf0a20fc58c3cf77db}. Such demonstrations must be distinguished from resource estimates for attacking deployed key sizes.
+
+The security consequences also extend beyond changing a cryptographic library. Public-key infrastructure, code signing, key wrapping, protocol negotiation, and device firmware create dependencies that must be discovered, tested, and replaced in a coordinated sequence. Reviews of migration practice emphasize inventory, interoperability, and cryptographic agility~\cite{18ee61406e8ab6be15287d3340211ecb,hasan2024migration,thabet2026pki}. Mosca's formulation separates the secrecy lifetime of information, migration time, and the time until a relevant quantum attack becomes possible~\cite{mosca2018}. The first two quantities can justify work today even when the third remains uncertain.
+
+Our position is that migration should be prepared now and deployed according to exposure, dependencies, and implementation readiness. An indiscriminate emergency replacement of every cryptographic component is not a conclusion supported by this campaign. Equally, the limitations of the tested processors do not establish a safe waiting period. We advocate identifying the relevant modules, testing standardized post-quantum implementations in their intended environments, and maintaining a migration plan that can respond to new evidence and applicable deadlines.
+
+We contribute an empirical view of this separation using a frozen corpus of completed cloud jobs. We examine workload-dependent degradation, compare Shor order recovery with its chance baseline, and translate recorded resource usage into tariff-equivalent costs. We then map those observations onto the cryptographic dependencies of a software system. This is a retrospective benchmarking and engineering synthesis, not a new cryptanalytic algorithm or a systematic review of all migration literature. No workload constitutes a demonstration of quantum advantage or an attack on production cryptography. We do not claim general superiority for a provider, predict a cryptographic attack date, or estimate fault-tolerant costs from noisy-circuit trends.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:background} describes the security architecture and relevant computational distinctions. Section~\ref{sec:methods} specifies the corpus, metrics, aggregation, and pricing method. Section~\ref{sec:results} reports the measurements. Section~\ref{sec:discussion} discusses migration implications and limitations. Section~\ref{sec:conclusions} presents conclusions and future work.
+
+\section{Background}\label{sec:background}
+\subsection{Security architecture}
+Figure~\ref{fig:security} decomposes a representative system into eight functional modules. Transport (M1) protects communication; archives (M2) retain information beyond individual sessions. Identity and certificates (M3), software signing (M4), and key management (M5) supply trust and key-lifecycle functions. Bulk encryption (M6), passwords and hashes (M7), and application access and state (M8) complete the system view. This decomposition is an analytical aid rather than a measured risk score or an exhaustive architecture. A module can inherit exposure from another module even if its own main primitive is not vulnerable to Shor's algorithm.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/security_infrastructure_map.pdf}
+\caption{Cryptographic dependencies in a representative software system. Solid arrows indicate an illustrative data path; dashed arrows indicate supporting trust or key dependencies. Colors organize the migration discussion and are not calibrated severity ratings. Symmetric encryption, password processing, and access-control logic still require review of their algorithms, implementations, and public-key dependencies.}
+\label{fig:security}
+\end{figure*}
+
+Transport confidentiality and long-lived archives require particular attention because ciphertext can be retained for later analysis. Replacing a protocol after collection does not retroactively protect previously captured traffic. Likewise, rewrapping an archived encryption key cannot revoke an adversary's earlier copy of a vulnerable key wrapper. Inventory must therefore identify both the protection applied to the bulk data and the mechanism used to establish or distribute its keys. The NIST migration project and CISA discovery strategy provide institutional foundations for identifying these dependencies~\cite{https:__www_nccoe_nist_gov_applied-cryptography_mi,https:__www_cisa_gov_resources-tools_resources_str}.
+
+Signatures introduce a different transition problem. Certificate chains, signed software, boot verification, and device update mechanisms depend on agreement between signers and verifiers. Long-lived devices can remain dependent on an old verification implementation even after a service adopts a new signature scheme. Published migration and hybrid public-key infrastructure analyses describe these coordination problems~\cite{hasan2024migration,marcus2025hybridpki}. A cryptography bill of materials can record algorithms and related assets, but engineering decisions additionally require owners, dependencies, update paths, and retention requirements~\cite{https:__cyclonedx_org_capabilities_cbom_}.
+
+\subsection{Algorithms and implementation costs}
+Factoring and discrete logarithms threaten public-key mechanisms through a different computational route from generic quantum search against symmetric primitives. Grover-based attack costs include a reversible implementation of the primitive and repeated oracle execution, not simply a count of abstract search queries. Published AES and hash-function analyses illustrate how circuit depth and workspace enter the resource assessment~\cite{18ee5ffd93afba15204a4b390729f4ac,18ee5ff60ad91141e356640d2fe160df,18ee5ff5fd356f1561b2a34bf55784fb}. Our small Grover workloads do not implement AES or a password-cracking oracle; they expose execution sensitivity in a search circuit family.
+
+The distinction between physical and error-corrected logical qubits is equally consequential. The circuit qubits measured here are not fault-tolerant logical qubits. Error suppression changes how a noisy computation is executed, while error mitigation estimates corrected quantities using additional experiments or modeling~\cite{cai2023mitigation,viola1999decoupling}. Neither operation alone supplies the protected logical operations assumed by a fault-tolerant cryptanalytic resource estimate. Theoretical sampling bounds and experimental probabilistic error cancellation demonstrate why reduced bias may entail substantial sampling costs~\cite{takagi2022limits,takagi2023sampling,quek2024bounds,vandenberg2023pec}.
+
+\subsection{Post-quantum migration}
+Post-quantum cryptography runs on classical computers and targets resistance to known quantum attacks. NIST's ML-KEM standard provides a key-encapsulation mechanism, while ML-DSA provides digital signatures~\cite{nist2024fips203,nist2024fips204}. They address different functions and cannot be substituted for one another. Integrating these primitives requires protocol support, suitable implementations, and deployment testing in addition to selecting parameters.
+
+Hybrid mechanisms combine traditional and post-quantum components under a specified protocol construction. Their practical consequences include larger messages and changes to negotiation and certificate processing. Published Transport Layer Security (TLS) studies show why traffic size, implementation performance, and network conditions must be considered together~\cite{paquin2020tls,sikeridis2020tls,dubetskyy2026tls,demir2026tls}. Chrome's transition from an experimental Kyber exchange to standardized ML-KEM also illustrates that algorithm finalization can require protocol-level changes~\cite{adrian2024mlkem}. Migration is therefore a compatibility program supported by measurements, not a declaration that all components have become secure after one library update.
+
+\section{Materials and Methods}\label{sec:methods}
+\subsection{Hardware and execution protocol}
+Tables~\ref{tab:cohort} and~\ref{tab:software} summarize the hardware campaign and software environment, respectively.
+
+\begin{table*}[t]
+\centering\small
+\caption{Hardware campaign: 2,681 IBM jobs and 226 Amazon Braket jobs. Dates are UTC submission dates in 2026. Configuration counts are backend-specific; common circuits executed on different backends are counted in each row.}
+\label{tab:cohort}
+\begin{tabular}{llrrr}\toprule
+Backend & Submission window (UTC, 2026) & Configs. & Jobs & Shots/job\\\midrule
+IBM Fez & Oct.\ 29--Nov.\ 23 & 215 & 1,340 & 1,024\\
+IBM Kingston & Nov.\ 10--16 & 211 & 1,257 & 1,024\\
+IBM Marrakesh & Nov.\ 16 & 42 & 84 & 1,024\\
+Rigetti Cepheus-1-108Q & Nov.\ 25--Dec.\ 1 & 82 & 216 & 1,024\\
+IonQ Forte-1 & Nov.\ 25 & 10 & 10 & 100\\\midrule
+Total & Oct.\ 29--Dec.\ 1 & --- & 2,907 & ---\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Recorded execution software and compilation settings, followed by the qWard version pinned for reproduction. Multiple versions denote values present in the frozen job exports; the later reproduction environment does not change those records.}
+\label{tab:software}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}\toprule
+Package or setting & IBM execution records & Braket execution records\\\midrule
+Qiskit & 2.4.1, 2.6.2 & 2.6.2\\
+Qiskit IBM Runtime & 0.47.0, 0.51.0, 0.52.0 & ---\\
+qiskit-braket-provider & --- & 0.23.2\\
+Amazon Braket SDK & --- & 1.126.1\\
+qWard (execution) & 0.28.2, 0.29.1, 0.30.0 & 0.30.0\\
+Optimization level & 3 & 3\\
+Transpiler seed & 11 & 11\\\midrule
+qWard (reproduction) & \multicolumn{2}{l}{1.0.0; environment updated December 5, 2026~\cite{qward2026software}}\\
+\bottomrule\end{tabularx}
+\end{table*}
+
+The dates delimit the submitted-job corpus rather than continuous device characterization. We analyzed the existing exports without additional paid executions or pooling earlier processor campaigns. The reproduction environment pins qWard 1.0.0, which includes pre-execution quality prediction through \texttt{qward.qaqs} and its updated models across providers~\cite{qward2026software}. The results reported here remain measurements from the frozen exports; prediction accuracy is outside this study's evaluation.
+
+Braket submission uses a portable basis followed by provider adaptation; Rigetti rewiring is enabled. Consequently, IBM transpiled gate counts and Braket submitted gate counts describe different compilation stages and are not interchangeable hardware operation counts.
+
+All 209 IBM Shor jobs enabled gate twirling and dynamical decoupling; the other 2,472 IBM jobs disabled both options. This difference prevents attribution of workload differences solely to algorithm structure. The IBM calibration summaries give median two-qubit errors of 0.186\%, 0.138\%, and 0.165\% for Fez, Kingston, and Marrakesh, respectively. These summaries describe the recorded campaign conditions and are not fitted independent-gate noise models. We make no causal estimate of the effect of a calibration parameter, suppression setting, or connectivity topology.
+
+\subsection{Workloads and success metrics}
+The corpus includes Bernstein--Vazirani, Greenberger--Horne--Zeilinger state preparation, Grover search, phase estimation, quantum Fourier transform (QFT) workloads, random volumetric circuits, Shor order finding, and a teleportation-variant benchmark. The analysis focuses on order-finding components and search, with shallow circuit families as controls. Figure~\ref{fig:decay} selects the QFT configurations named \texttt{SR}, which implement a round trip with a known input and target output. These results do not measure an isolated forward QFT on arbitrary states. Phase estimation uses known instances; neither family includes the full arithmetic cost of a cryptographic attack.
+
+For a job with $n$ shots and a task-specific accepted set $S$, the empirical success probability is
+\begin{equation}
+\widehat p=\frac{1}{n}\sum_{s\in S} C(s),
+\label{eq:success}
+\end{equation}
+where $C(s)$ is the measured count. For a deterministic target, $S$ contains one string. Success describes the selected task criterion; it does not establish that the complete output distribution is correct. With $m$ measured bits, a uniform-output reference succeeds with probability $p_U=|S|/2^m$. Where applicable, chance-corrected success is $(\widehat p-p_U)/(1-p_U)$. Different accepted sets can have different reference probabilities even at the same circuit width.
+
+The Shor experiment fixes $N=15$ and uses bases $a\in\{2,4,7\}$. Bases 2 and 7 have order four; base 4 has order two and a shallower compiled permutation. The counting register has $M=3,\ldots,6$ qubits for the order-four families and $M=2,\ldots,6$ for base 4; four additional circuit qubits represent the work register. Varying $M$ changes counting precision, not the integer being factored. The recorded acceptance rule is continued-fraction recovery of the true order, with the ideal single-shot success reference $p_I=0.5$ used by the benchmark. It is not a full cryptographic key-recovery success probability.
+
+For Shor we report excess success normalized to that ideal reference:
+\begin{equation}
+\widehat s=\frac{\widehat p-p_U}{p_I-p_U}.
+\label{eq:signal}
+\end{equation}
+The uniform reference is taken from the configuration's classical postprocessing rule. For the order-four cases it falls from 0.25 at $M=3$ to 0.03125 at $M=6$. Thus, raw success can decline as $M$ increases even for a uniform distribution. We retain negative values of $\widehat s$; clipping them would conceal below-reference outcomes. A value near zero indicates proximity to this success reference, not proof that the entire measured distribution is uniform.
+
+\subsection{Aggregation and uncertainty}
+For summaries spanning multiple configurations, we first average repeated jobs within each backend--configuration pair. Each resulting configuration mean receives equal weight within its reported cohort. We compute 95\% percentile bootstrap intervals using 1,000 resamples and seed 42. These intervals characterize variation over the observed configurations; they do not make the selected circuits a random sample of all possible applications. Figure~\ref{fig:decay} uses the same configuration-balanced means. Its shaded bands are observed job minima and maxima, not confidence intervals.
+
+Shor configuration-level intervals require a separate interpretation. Each row fixes the backend, base, and counting register, so the export's bootstrap resamples repeated job values within that configuration. Those intervals describe repeat variability conditional on that circuit and backend. They are not configuration-clustered evidence of population-level scaling, and they do not account for arbitrary temporal dependence between jobs. Figure~\ref{fig:shor} averages the available backend-specific means at each base and $M$; most points represent Fez and Kingston, with Marrakesh contributing only to base 4 at $M=3$. IonQ results are descriptive because each configuration has one recorded job.
+
+\subsection{Economic and literature evidence}
+IBM resource usage is available for 2,277 of the 2,681 jobs. We convert the recorded resource units to QPU seconds using 60 seconds per unit and apply the published pay-as-you-go rate of US\$96 per minute~\cite{ibm2026quantumplans}. The 404 jobs without usage records are excluded from cost totals. For Braket we apply the listed task fee plus a shot-dependent charge: US\$0.30 per task, with US\$0.000425 per shot for Cepheus and US\$0.08 per shot for Forte~\cite{aws2026braketpricing}. Prices were checked on December 5, 2026. We report tariff equivalents rather than invoices and do not infer discounts, credits, taxes, or subscription terms.
+
+The literature component is a targeted synthesis organized around the empirical questions. Journal and conference publications support the benchmarking, mitigation, and migration discussion; official sources establish standards and pricing. Resource-estimate preprints are labeled as such. We distinguish demonstrated hardware capabilities from resource estimates and organizational targets when interpreting their implications for cryptographic attacks. Claim provenance and reproducibility instructions accompany the source release.
+
+The commercial error-management comparison uses external benchmark results and public service documentation. Our 2,907-job corpus includes no Qiskit Functions, Q-CTRL, or QESEM executions; their performance and fees are discussed separately from the measured campaign totals.
+
+\section{Results}\label{sec:results}
+\subsection{Workload-dependent execution}
+Figure~\ref{fig:decay} displays a substantial loss of success with increasing width in the selected order-finding components. For the IBM QFT round-trip configurations, the configuration-balanced mean is 95.5\% at two qubits, 52.8\% at six, and 9.0\% at ten. Phase-estimation success is 96.0\% at three qubits and 27.8\% at eleven. These are different circuit families with different target structures and depths; the comparison is descriptive rather than an estimate of the incremental causal cost of adding a component to Shor's algorithm.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/decay_wall.pdf}
+\caption{Execution success for selected workloads. (A) Equal-weight backend--configuration means across the available IBM Heron r2 jobs. Shor circuits factor the fixed integer 15; their raw success has a width-dependent chance reference. (B) The matched QFT round-trip subset across providers. Shading shows the observed job range, not a confidence interval. IonQ contributes one 100-shot job at each of three widths. Circuit width denotes unencoded circuit qubits, not error-corrected logical qubits. Lines connect measured widths and do not interpolate validated performance.}
+\label{fig:decay}
+\end{figure*}
+
+Rigetti's selected QFT round-trip mean falls from 91.3\% at two qubits to 1.15\% at six and 0.44\% at eight. The three IonQ observations are 98\%, 99\%, and 99\% at widths three, four, and six, respectively. The latter values are encouraging observations for those small circuits, but three single-job measurements cannot establish a scaling law or a general provider ranking. Provider-specific compilation and unequal circuit coverage further limit direct comparison. The IBM envelope also exposes variation that would disappear if only a single mean curve were reported.
+
+Table~\ref{tab:benchmarks} provides configuration-level uncertainty for selected complete workload cohorts. On Fez, the mean raw success across the shallow state-preparation family is 81.9\% (95\% interval 76.5--87.0\%), while the Grover cohort mean is 58.2\% (46.9--68.9\%). Grover's aggregate includes easier and harder configurations and should not be interpreted as the performance of the largest circuit. The width-resolved export places the IBM five-qubit instances near the low-success regime and Rigetti's four-qubit mean at 11.6\%. The distinction between family averages and specific circuit instances is essential when using benchmarks to communicate capability.
+
+\input{tables/benchmark_selection.tex}
+
+\subsection{Fixed-instance order finding}
+The 209 Shor jobs comprise 60 base-2, 81 base-4, and 68 base-7 executions. Figure~\ref{fig:shor} shows the normalized excess success defined in Eq.~\eqref{eq:signal}. The two order-four families remain close to the reference across counting-register sizes. Their backend-specific means range from $-0.0226$ to $0.0443$ for base 2 and from $-0.0360$ to $0.0067$ for base 7. A near-zero excess is a limitation of the tested order-recovery implementations; it is not a statistical claim that all output probabilities equal the uniform distribution.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/shor_n15_reality.pdf}
+\caption{Shor order-recovery excess success at fixed $N=15$, normalized between the configuration-specific uniform reference and ideal success 0.5. Curves average available backend-specific means, without clipping negative values. Base 4 has a shallower order-two implementation; bases 2 and 7 have order four. All jobs used gate twirling and dynamical decoupling. The figure is descriptive; Table~\ref{tab:shor} reports conditional repeat intervals for selected configurations.}
+\label{fig:shor}
+\end{figure}
+
+Table~\ref{tab:shor} illustrates the scale of the repeat variation. On Fez, base 2 at $M=3$ has excess success 0.0443 with interval $[-0.0059,0.1120]$. At $M=6$, the mean is 0.0111 with interval $[-0.0018,0.0240]$. Some base-7 intervals lie below zero, so a universal assertion of statistical equivalence to chance would be unjustified. The consistent result is the absence of a large, sustained positive excess for the order-four families. Those families use 153--225 and 1,096--1,167 transpiled two-qubit gates, respectively.
+
+\input{tables/shor_selection.tex}
+
+The shallower base-4 circuits retain positive excess across the observed backend--configuration means, from 0.0711 to 0.3950. Their two-qubit gate counts span 59--115. This contrast shows the importance of specifying the compiled permutation and base when describing a factoring demonstration. It does not show that gate count alone explains the result, because circuit structure and noise sensitivity also differ. In particular, the measurements neither establish a threshold gate count for useful computation nor justify extrapolation from $N=15$ to RSA-2048.
+
+\subsection{Execution and error-management costs}\label{sec:economics}
+Table~\ref{tab:cost} separates the observed workload sizes from the tariffs applied to them. The 2,277 IBM jobs with usage records consumed approximately 4,557.8 QPU seconds, or 75.964 resource units. Applying the public pay-as-you-go rate to the unrounded recorded usage gives US\$7,292.55. Median usage is 1.972 seconds per job, corresponding to approximately US\$3.15. For the 203 Shor jobs with usage records, the equivalent total is US\$742.64 and the median cost is approximately US\$3.36. These totals include base-4 runs and must not be attributed exclusively to the order-four families.
+
+\begin{table*}[t]
+\centering\small
+\caption{Retrospective tariff equivalents in US dollars, using prices checked December 5, 2026. IBM rows cover only jobs with recorded resource units; the Shor row is a subset of the first row. Braket totals apply published task/shot fees to the observed cohort sizes. These are not invoice totals.}
+\label{tab:cost}
+\begin{tabular}{lrrrl}\toprule
+Cohort & Jobs & Shots/job & Total USD & Per-job basis\\\midrule
+IBM, usage recorded & 2,277 & 1,024 & 7,292.55 & Median 1.972 QPU seconds, USD 3.15\\
+IBM, Shor subset & 203 & 1,024 & 742.64 & Median approximately 2.10 seconds, USD 3.36\\
+Rigetti Cepheus-1-108Q & 216 & 1,024 & 158.80 & USD 0.30 + 1,024 $\times$ USD 0.000425\\
+IonQ Forte-1 & 10 & 100 & 83.00 & USD 0.30 + 100 $\times$ USD 0.08\\\bottomrule
+\end{tabular}
+\end{table*}
+
+For Rigetti, the computed task cost is US\$0.7352, giving US\$158.80 across 216 tasks after rounding. IonQ's 100-shot tasks cost US\$8.30 each under the listed tariff, or US\$83.00 for ten. Holding the shot count at 1,024 would yield US\$82.22 per IonQ task, approximately 112 times the Rigetti tariff for that shot count. This normalization compares billing schedules; it does not hold output quality, circuit duration, or supported operation sets constant. The 1,024-shot IonQ amount is a hypothetical tariff calculation, not an observed execution in this cohort.
+
+Managed error reduction offers practical ways to improve output quality beyond the settings used in this campaign. The Qiskit Functions catalog, now named IBM Quantum Functions, includes Q-CTRL Fire Opal Performance Management for automated error suppression and Qedma QESEM for suppression and mitigation~\cite{ibm2026functions,qctrl2026performance}. These services can improve selected computations without implementing full fault-tolerant error correction. Their economic assessment must include the quality of the requested output as well as the resources consumed.
+
+The external preprint by Sierra-Sosa et al.~\cite{sierrasosa2026errormanagement} illustrates this tradeoff on IBM Pittsburgh. Q-CTRL improved structured sampling workloads with reported QPU times of the same order as the IBM configurations. For expectation-value workloads, QESEM achieved lower aggregate error but used 7.5--11.1 times Q-CTRL's reported QPU time. That study did not evaluate monetary prices or third-party licensing. It therefore supports workload-dependent accuracy--resource tradeoffs, rather than a claim that every managed service necessarily increases QPU time. These results are external evidence and are not pooled with our corpus.
+
+Service charges add a separate cost dimension. IBM accounts for function licenses, classical computation, and QPU usage separately~\cite{ibm2026functions,ibm2026resourceunits}. Table~\ref{tab:functioncost} gives the published Q-CTRL Performance Management license charges and illustrative dollar equivalents under two eligible access plans. Function size depends on the mapped circuit's active qubits and two-qubit gate depth~\cite{qctrl2026performance}. QESEM has no public per-execution rate in the catalog; access requires vendor licensing, so we assign it no monetary price. Repeated invocations can accumulate substantial charges even when suppression reduces the QPU time needed per useful output. The relevant comparison is total expenditure at a specified output quality, not the price of an uncorrected shot alone.
+
+\begin{table}[t]
+\centering\small
+\caption{Q-CTRL Performance Management license charge per execution, checked December 5, 2026~\cite{ibm2026functions}. Dollar equivalents use published starting rates of US\$48/RU (Premium) and US\$72/RU (Flex)~\cite{ibm2026quantumplans,ibm2026resourceunits}. QPU and classical usage are additional; access is subject to plan purchase commitments. These are illustrative equivalents, not invoices or campaign costs.}
+\label{tab:functioncost}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Size & License RUs & Premium (USD) & Flex (USD)\\\midrule
+Small & 0.5 & 24 & 36\\
+Medium & 1 & 48 & 72\\
+Large & 5 & 240 & 360\\\bottomrule
+\end{tabular}
+\end{table}
+
+The cost figures cannot be converted into the cost of a cryptographic attack by multiplying by an oracle count. The measured tasks do not implement cryptographic-size circuits, and the relevant fault-tolerant architecture would have different resource and error-management requirements. Cloud price schedules also describe service access rather than the full cost of operating an attacker-owned machine. Better expectation values do not by themselves establish reliable sampling of a cryptographic key, and mitigation can require substantial additional sampling under the noise assumptions studied in the literature~\cite{cai2023mitigation,takagi2023sampling}. Current execution, repetition, and service costs consequently add an economic barrier to the unresolved hardware requirements. Neither the present campaign nor the cited managed-service benchmark demonstrates an economically viable cryptographic attack.
+
+\section{Discussion}\label{sec:discussion}
+\subsection{Migration priorities}
+The measurements and migration literature answer different questions. The former describe execution outcomes under a fixed campaign; the latter describe how long-lived assets and dependencies can remain exposed as capabilities change. Let $X$ denote required secrecy lifetime, $Y$ migration time, and $Z$ time until a relevant quantum capability. The condition $X+Y>Z$ is a planning criterion for exposure, not a forecast of $Z$~\cite{mosca2018}. Small-circuit failure supplies no numerical estimate for that time. Organizations should therefore use their own retention and replacement constraints when prioritizing migration.
+
+For transport and archives, a useful first step is to connect cryptographic inventory to the lifetime of the protected information. The inventory should identify key establishment, certificate validation, stored key wrappers, and the locations where ciphertext may be retained. A record of an algorithm name alone cannot answer which application owner must act or whether a device can be updated. The case of public-key use in vehicle charging illustrates why cryptography can span components with different operators and replacement schedules~\cite{18ee61142a1cbaba53257662205a4130}. Dependency-aware migration planning supplies a more actionable unit of work than a count of vulnerable algorithms~\cite{hasan2024migration}.
+
+Identity, signing, and key-management transitions require compatibility across trust boundaries. Teams can test issuance, validation, key storage, rollover, failure recovery, and mixed-version operation before changing an entire estate. Hybrid public-key infrastructure introduces its own implementation and policy constraints~\cite{marcus2025hybridpki}. TLS experiments and production transitions show why larger messages, handshake negotiation, and client compatibility deserve direct measurement~\cite{paquin2020tls,sikeridis2020tls,adrian2024mlkem}. A successful benchmark for one implementation or network should not be promoted to a universal latency estimate.
+
+Bulk encryption, password processing, and application access control require more specific analysis than labeling them unaffected. Symmetric key search has a different quantum resource profile from factoring; hash functions serve multiple security purposes; password security also depends on entropy, rate limits, and implementation. Access-control decisions can rely on signed tokens or transport sessions whose public-key mechanisms need migration. Thus, the lower direct exposure of a particular primitive does not eliminate inherited dependencies. The architecture map is intended to make those dependencies visible, not to replace a system-specific threat model.
+
+\subsection{Deployment readiness and interim measures}
+The immediate engineering task is to establish which modules must change and how they can change safely. For each dependency, an actionable inventory should record its owner, data lifetime, algorithm and parameters, update mechanism, supplier support, and validation requirements. Monitoring should cover relevant cryptanalytic advances, demonstrated fault-tolerant operations, standards changes, and supplier release plans. It should also have a defined response: reassess priorities, update test environments, and advance deployment when exposure or readiness changes. This is an active preparation program, not passive observation until a cryptographic attack is demonstrated. The NCSC's staged migration guidance similarly separates discovery and planning, high-priority migration, and completion~\cite{ncsc2025migration}.
+
+Post-quantum implementation readiness requires tests on the hardware that will deploy the algorithms: production-class classical processors, constrained devices, hardware security modules, and network endpoints. Tests should examine interoperability, handshake and signature performance, memory and message sizes, key storage, failure recovery, and implementation security. Existing TLS and public-key infrastructure studies provide relevant experimental precedents~\cite{paquin2020tls,sikeridis2020tls,thabet2026pki}. Such testing does not require waiting for a cryptographically relevant quantum computer. Nor does the inability of today's quantum hardware to break an implementation establish its security; resistance to quantum attacks depends on cryptanalytic analysis and the assumptions underlying the standardized construction~\cite{nist2024fips203,nist2024fips204}. Hardware measurements establish deployment behavior, while security evaluation addresses a broader class of possible attacks.
+
+Increasing a legacy RSA modulus, for example from 2,048 to 4,096 bits, is an interim option worth evaluating when additional classical security is required and the existing stack supports it. Its operational cost should be measured on the actual certificate, signing, and key-management paths; larger keys can affect processing, storage, and interoperability. We did not benchmark these RSA configurations and do not establish that such a change is quick or economical in a particular system. More importantly, RSA-4096 remains in the problem class addressed by Shor's algorithm~\cite{shor1997}. A larger modulus changes attack resource requirements without removing the asymptotic quantum vulnerability, and this study provides no estimate of how much additional time it would buy. RSA key-size increases therefore cannot substitute for post-quantum migration or protect captured traffic indefinitely.
+
+The decision is consequently specific to each module. A supported RSA key-size change may accompany ordinary classical-security maintenance, while tested post-quantum or hybrid deployments address the separate quantum threat. Organizations with long-lived sensitive data, slow replacement cycles, or binding migration requirements may need to move earlier. Current guidance continues to emphasize preparation and prioritization rather than waiting for hardware to demonstrate an attack~\cite{ncsc2026statement}. The policy position advanced here is to avoid untested, indiscriminate replacement while making inventory, validation, and risk-based deployment concrete commitments.
+
+\subsection{Error management and fault tolerance}
+The enabled suppression settings on the Shor cohort did not yield a large positive order-recovery excess for bases 2 and 7. This observation does not measure the improvement caused by suppression because we lack a matched unsuppressed Shor cohort. Published mitigation work also addresses quantities that need not be sampled key-recovery outputs~\cite{cai2023mitigation}. A corrected expectation value is not automatically a stream of corrected bitstrings, and sampling overhead must be charged to the quantity actually estimated. Theoretical limits constrain mitigation under their stated noise and protocol assumptions, rather than proving that every practical mitigation method fails at a common depth~\cite{takagi2022limits,takagi2023sampling,quek2024bounds}.
+
+Fault-tolerant research provides a separate line of evidence that should be monitored directly. Below-threshold surface-code memory experiments demonstrate improved logical protection as code size increases~\cite{google2025belowthreshold}. Quantum low-density parity-check constructions and work on logical operations offer alternative overhead tradeoffs, but their connectivity, decoding, and non-Clifford requirements matter for a complete computation~\cite{bravyi2024memory,malcolm2026qldpc}. Modular superconducting devices and optical links between trapped-ion modules provide useful interconnect demonstrations~\cite{field2024multichip,mollenhauer2025network,main2025distributed}. These results have distinct scopes: memory, simulated logical operations, physical interconnects, and distributed gates are not interchangeable demonstrations of cryptanalytic execution.
+
+Recent resource-estimate preprints reinforce the dependence on architecture. Gidney estimates RSA-2048 factoring with fewer than a million noisy physical qubits under a specified surface-code model~\cite{18ee5fc2c0082f9d6397c94cbdfddee5}. The Pinnacle Architecture proposes a substantially smaller physical-qubit count using a different error-correcting architecture~\cite{18ee5fc2c0163553b4e2fba5e528e267}. A trapped-ion estimate considers a 256-bit elliptic-curve discrete logarithm with a different space--time tradeoff~\cite{18ee5fc2c6761c27b1c1c7d419f6e4b4}. These are conditional resource estimates, not attacks carried out on the cloud devices studied here. They motivate tracking the assumptions and full workloads of estimates rather than treating qubit-count ratios as a countdown to compromise.
+
+For the same reason, a vendor roadmap should be evaluated by milestones that specify what is protected and what is executed. Useful questions include whether a claimed logical qubit is a memory or supports a required gate set, whether reported gates include non-Clifford operations, what failure probability is assumed for the complete workload, and what communication or decoding resources are included. Dates and physical-qubit targets alone do not answer those questions. We consequently do not infer a crossover year from the empirical curves or use a roadmap as an observed result.
+
+\subsection{Limitations}
+Several limitations bound the findings. The corpus is a convenience sample of completed jobs with unequal backend coverage, not a randomized sample of all provider capabilities. It does not quantify failed submissions or the probability of a task completing. IBM and Braket campaigns occurred in different windows and used different compilation paths. Even within IBM, Marrakesh contributes only 84 jobs. The small IonQ sample and lower shot budget preclude a robust architecture-level ranking or a statement that connectivity caused the observed advantage on selected circuits.
+
+Metrics and aggregation also constrain interpretation. Accepted-set success can conceal distributional errors outside that set. The selected QFT workloads are round trips, and the Shor instances exploit a small, fixed modulus. Bootstrap intervals depend on the exchangeability of the resampled units and do not model unrestricted calibration drift or other temporal dependence. Figure envelopes expose observed variability but do not predict future runs. No significance test of equivalence to uniform output was performed, and a near-zero normalized score must not be read as such a test.
+
+Economic comparisons omit usage records for 404 IBM jobs and do not include every cost of running a cloud workflow. Queue time, classical orchestration, subscription access, calibration amortization, and negotiated discounts can change end-to-end economics~\cite{ravi2021cloud,aws2026costtracking}. The commercial-service comparison is based on an external benchmark and public tariffs, not a matched rerun of our circuits. License equivalents exclude compute usage and plan commitments, and provider-reported QPU times need not have identical accounting boundaries. Tariff changes can also invalidate the numerical snapshot without changing the measured success rates. Finally, the literature synthesis is selective and combines peer-reviewed publications, official documentation, and explicitly identified preprints. It cannot establish the adequacy of an organization's migration plan without its own inventory and requirements.
+
+\section{Conclusions and Future Work}\label{sec:conclusions}
+The tested cloud workloads show that computational capability depends on circuit structure and implementation, not only on available physical qubits. The Fourier-transform and phase-estimation measurements degrade with width, while the order-four Shor families remain close to their success reference despite enabled error suppression. Commercial suppression and mitigation can improve selected outputs, but their full economic assessment must include service charges and the resources required to achieve the target quality. For the cloud platforms considered here, substantial execution and error-management costs compound the hardware gap: no economically viable quantum attack on deployed RSA-2048 has been demonstrated. This assessment does not establish an attack price, an arrival date, or an operating cost for a future cryptographically relevant quantum computer.
+
+In the current climate of concern about quantum threats, our position is to pursue deliberate preparation and staged migration rather than an indiscriminate emergency replacement of every cryptographic component. Organizations should identify the modules that depend on vulnerable cryptography, determine the lifetime and sensitivity of the information they protect, assign responsibility for updates, and monitor developments that could change their priorities. This work should start now. Present hardware limitations do not justify postponing protection for long-lived secrets, ignoring applicable deadlines, or waiting for a successful attack before acting. Migration urgency must be established from the system's exposure and replacement constraints, not inferred from headline qubit counts.
+
+Deployment decisions should be supported by testing standardized post-quantum implementations on the classical hardware and infrastructure where they will operate. Compatibility, performance, implementation security, and recovery behavior need validation before broad rollout. This does not require waiting for future quantum hardware to establish that the algorithms are secure. Increasing RSA key size, including evaluating RSA-4096 in a legacy system, may serve a separate classical-security objective where its costs are acceptable; it is not a post-quantum solution and supplies no demonstrated safe extension of a migration deadline. Our recommendation is an inventory-driven, tested transition with explicit priorities and the ability to respond as evidence changes.
+
+Several directions follow naturally. Matched experiments should compare compilation and suppression settings and expand repeated observations across hardware platforms. Deployment studies should measure certificate rollover, hybrid handshakes, key-management integration, and device updates, including the operational tradeoffs of interim legacy changes. Tracking those results alongside cryptanalytic advances and demonstrated fault-tolerant operations would turn monitoring into a basis for revising concrete migration plans.
+
+\section*{Data and Code Availability}
+The project's data and code archive is identified by Zenodo DOI \href{https://doi.org/10.5281/zenodo.24486377}{10.5281/zenodo.24486377}. This concept DOI provides access to the project's versioned releases. The analysis uses the dataset exports under \texttt{experiments/dataset\_out}; the paper-specific tables, figures, and scripts are organized under \texttt{papers/quantum-security-ground-truth}. The accompanying provenance file records the exact input hashes and cohort counts used for this study, allowing the analysis inputs to be matched to an archived release. No additional QPU execution is required to rerun the analysis. The manuscript source bundle contains the LaTeX sources, cited bibliography entries, compiled bibliography, and included figures.
+
+\bibliographystyle{unsrtnat}
+\bibliography{Bib,manuscript-references}
+\end{document}

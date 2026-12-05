@@ -1,9 +1,31 @@
 # Quantum Security Ground Truth: Paper Context & Master Brief
 
 **Folder:** `papers/quantum-security-ground-truth/`  
-**Updated:** 2026-12-04  
-**Status:** Brainstorming & planning (fast-track short article; strictly empirical benchmarking + economics + security architecture — **no ML prediction models and no QAQS framework**)  
+**Updated:** 2026-12-05
+
+**Status:** First manuscript draft available in `main.tex` and `main.pdf`; strictly empirical benchmarking + economics + security architecture. The original planning brief below remains as context.
+
 **Primary Author Context:** Cristian Marquez Barrios (empirical multi-provider QPU corpus in `estimating-quantum-circuit`)
+
+---
+
+## Manuscript v1
+
+The manuscript uses the standard LaTeX `article` class in two columns with numbered references. The author list is Daniel Sierra-Sosa (first author) and Cristian Marquez (last author), with their verified affiliations and ORCIDs. See `DRAFT_NOTES.md` for evidence decisions and the remaining author review items.
+
+The methods section tabulates the backend submission windows, cohort sizes, shots, recorded software versions, and compilation settings. The reproduction environment now pins `qiskit-qward==1.0.0`, including the updated quality-prediction API and models. Historical execution versions remain as recorded in the exports. The paper reports measured results; it does not evaluate the prediction models.
+
+From the repository root:
+
+```sh
+# Optional: rebuild manuscript tables and empirical figures from local exports.
+.venv/bin/python papers/quantum-security-ground-truth/scripts/prepare_manuscript.py
+
+# Compile the PDF and independently compile the minimal submission source tree.
+python3 papers/quantum-security-ground-truth/scripts/build_manuscript.py
+```
+
+Outputs are `main.pdf` and `arxiv-source.tar.gz` in this directory. The archive includes only the manuscript, its two tables, three included figures, cited BibTeX entries, and `main.bbl`. Context PDFs, raw data, planning documents, and build logs are excluded. Building requires a standard TeX installation with `latexmk`, pdfLaTeX, and BibTeX; rebuilding empirical artifacts additionally uses the repository Python environment. Neither command submits QPU jobs or uploads to arXiv.
 
 ---
 
@@ -49,7 +71,7 @@ Tracked in `title.md` (pending final selection with advisor). Current frontrunne
 
 These rules are mandatory throughout drafting, data analysis, and citation:
 
-1. **Strictly empirical — NO QAQS, NO ML prediction models:** Do not mention QAQS, do not include quality-prediction or cost-prediction models, and do not cite `report/ml_estimation/` verdicts. Keep this paper cleanly separated from the thesis modeling papers. Use **empirical decay benchmarks** and **observed/published cloud pricing** only.
+1. **Empirical results:** Use **empirical decay benchmarks** and **observed/published cloud pricing** for the paper's findings, without citing `report/ml_estimation/` verdicts. The December 5 revision documents qWard 1.0.0 and its updated quality-prediction capability as part of the reproduction environment. This software description does not introduce prediction results or validate those models within this paper.
 2. **No pooling of legacy data:** All primary empirical claims come from the regenerated multi-provider corpus (`experiments/dataset_out/`, 2,681 IBM Heron r2 jobs; `experiments/dataset_out/braket-repetitions-v1/dataset.csv`, 226 Braket jobs = **2,907 total jobs**). Older IBM Sherbrooke / Brisbane / Rigetti Ankaa-3 datasets may only be cited as *prior published evidence* via their DOIs, never pooled into new tables or figures.
 3. **Scope and uncertainty on every claim:** Report backend, cohort role, sample size (configurations and jobs), and 95% configuration-clustered bootstrap intervals—never bare point estimates or job-level p-values that ignore repeated runs.
 4. **Honest confounder disclosure:**

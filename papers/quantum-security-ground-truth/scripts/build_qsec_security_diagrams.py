@@ -234,9 +234,9 @@ def build_security_infrastructure_map() -> None:
     )
 
     leg_handles = [
-        mpatches.Patch(facecolor=TIERS["critical"]["fc"], edgecolor=TIERS["critical"]["ec"], lw=1.5, label="Critical — Capture today, decrypt later (M1, M2)"),
-        mpatches.Patch(facecolor=TIERS["high"]["fc"], edgecolor=TIERS["high"]["ec"], lw=1.5, label="High — Long migration lead time (M3, M4, M5)"),
-        mpatches.Patch(facecolor=TIERS["low"]["fc"], edgecolor=TIERS["low"]["ec"], lw=1.5, label="Low / Moderate — Key-size hygiene only (M6, M7, M8)"),
+        mpatches.Patch(facecolor=TIERS["critical"]["fc"], edgecolor=TIERS["critical"]["ec"], lw=1.5, label="Capture exposure (M1, M2)"),
+        mpatches.Patch(facecolor=TIERS["high"]["fc"], edgecolor=TIERS["high"]["ec"], lw=1.5, label="Trust infrastructure migration (M3, M4, M5)"),
+        mpatches.Patch(facecolor=TIERS["low"]["fc"], edgecolor=TIERS["low"]["ec"], lw=1.5, label="Algorithm and dependency review (M6, M7, M8)"),
     ]
     ax.legend(
         handles=leg_handles,
