@@ -61,17 +61,23 @@ def main():
 \begin{tabular}{llrrrrl}\toprule
 Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)\\\midrule
 ''' + '\n'.join(rows) + '\n' + r'\bottomrule\end{tabular}\end{table*}' + '\n')
+    def fmt_pct(val: float) -> str:
+        s = f"{100 * val:.1f}"
+        return f"${s}$" if val < 0 else s
+
     rows = []
     for a, m in [(2, 3), (2, 6), (4, 3), (4, 6), (7, 3), (7, 6)]:
         r = shor[(shor.backend == 'ibm_fez') & (shor.base_a == a) & (shor.counting_M == m)].iloc[0]
-        rows.append(f"{a} & {m} & {int(r.jobs)} & {r.norm_signal_mean:.4f} & "
-                    f"[{r.norm_signal_ci_lo:.4f}, {r.norm_signal_ci_hi:.4f}] " + r'\\')
+        lo = f"{100 * r.norm_signal_ci_lo:.1f}"
+        hi = f"{100 * r.norm_signal_ci_hi:.1f}"
+        rows.append(f"{a} & {m} & {int(r.jobs)} & {fmt_pct(r.norm_signal_mean)} & "
+                    f"$[{lo},\\, {hi}]$ " + r'\\')
     (tables / 'shor_selection.tex').write_text(r'''\begin{table}[t]
 \centering\small
-\caption{Selected Fez Shor configurations. Intervals bootstrap repeated jobs within each fixed configuration; they do not quantify population-level scaling. Excess success uses Eq.~\eqref{eq:signal}.}
+\caption{Selected IBM Fez Shor ($N=15$) configurations. Normalized signal (\%) uses Eq.~\eqref{eq:signal} scaled by 100. Intervals bootstrap repeated jobs within each fixed configuration and describe repeat variability rather than population-level scaling.}
 \label{tab:shor}
 \begin{tabular}{rrrrl}\toprule
-$a$ & $M$ & Jobs & Excess & 95\% interval\\\midrule
+$a$ & $M$ & Jobs & Signal (\%) & 95\% interval (\%)\\\midrule
 ''' + '\n'.join(rows) + '\n' + r'\bottomrule\end{tabular}\end{table}' + '\n')
     exports = REPO / 'experiments/dataset_out'
     manifest = json.loads((exports / 'dataset_manifest.json').read_text())

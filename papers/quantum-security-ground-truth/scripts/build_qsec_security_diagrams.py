@@ -225,7 +225,7 @@ def build_security_infrastructure_map() -> None:
     ax.text(
         6.1,
         5.28,
-        "Quantum Risk Map Across Real Software Security Infrastructure (M1–M8)",
+        "Cryptographic Dependencies Across Production Software Infrastructure (M1–M8)",
         ha="center",
         va="center",
         fontsize=11.0,
