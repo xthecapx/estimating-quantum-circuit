@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "algorithm": "SHOR",
-  "status": "prepared",
+  "status": "completed",
   "prepared_at": "2026-12-07T00:22:58.782634+00:00",
   "plan": "experiments/shor/plans/shor-kingston-suppression-control-d2026-12-06.json",
   "backend_name": "ibm_kingston",
@@ -58,7 +58,7 @@
       3
     ]
   ],
-  "batch_id": null,
+  "batch_id": "0f53d3a5-94c9-4721-9efe-f6230d1bcf6c",
   "jobs_planned": 12,
   "items": [
     {
@@ -78,7 +78,12 @@
       ],
       "isa_depth": 490,
       "isa_two_qubit_gates": 153,
-      "job_ids": []
+      "job_ids": [
+        "dcavpp06hquc73a88jsg",
+        "dcavpq06hquc73a88jug",
+        "dcavpqko36ts73d4s620",
+        "dcavpqg6hquc73a88k0g"
+      ]
     },
     {
       "config": "SHOR-N15-A2-M3",
@@ -97,7 +102,10 @@
       ],
       "isa_depth": 490,
       "isa_two_qubit_gates": 153,
-      "job_ids": []
+      "job_ids": [
+        "dcavpoko36ts73d4s5rg",
+        "dcavppi47qes73blrahg"
+      ]
     },
     {
       "config": "SHOR-N15-A2-M3",
@@ -116,7 +124,10 @@
       ],
       "isa_depth": 490,
       "isa_two_qubit_gates": 153,
-      "job_ids": []
+      "job_ids": [
+        "dcavposaia7s73es3ii0",
+        "dcavppq47qes73blrai0"
+      ]
     },
     {
       "config": "SHOR-N15-A2-M3",
@@ -135,7 +146,10 @@
       ],
       "isa_depth": 490,
       "isa_two_qubit_gates": 153,
-      "job_ids": []
+      "job_ids": [
+        "dcavppko36ts73d4s5u0",
+        "dcavpqco36ts73d4s610"
+      ]
     },
     {
       "config": "SHOR-N15-A4-M3",
@@ -154,7 +168,12 @@
       ],
       "isa_depth": 205,
       "isa_two_qubit_gates": 59,
-      "job_ids": []
+      "job_ids": [
+        "dcavppa47qes73blrafg",
+        "dcavpq247qes73blral0"
+      ]
     }
-  ]
+  ],
+  "requested_batch_max_time_seconds": 3600,
+  "submitted_at": "2026-12-07T00:25:14.996240+00:00"
 }

@@ -7,9 +7,9 @@
   "campaign_id": "kingston-shor-suppression-control-v1-2026-12-06",
   "window": 20261206,
   "run_id": "156def77d342473bbc36a7c114fd92b6",
-  "status": "prepared",
-  "saved_at": "2026-12-07T00:22:58.777419+00:00",
-  "batch_id": null,
+  "status": "completed",
+  "saved_at": "2026-12-07T00:26:55.862805+00:00",
+  "batch_id": "0f53d3a5-94c9-4721-9efe-f6230d1bcf6c",
   "config": {
     "config_id": "SHOR-N15-A4-M3",
     "N": 15,
@@ -23,8 +23,404 @@
     "for_qpu": true,
     "classical_random_prob": 0.125
   },
-  "submission_journal": [],
-  "individual_results": [],
+  "submission_journal": [
+    {
+      "run_index": 0,
+      "status": "completed",
+      "submitted_at": "2026-12-07T00:25:08.468189+00:00",
+      "job_id": "dcavppa47qes73blrafg",
+      "batch_id": "0f53d3a5-94c9-4721-9efe-f6230d1bcf6c",
+      "sampler_implementation": "qiskit_ibm_runtime.executor_sampler.sampler.Sampler",
+      "versions": {
+        "qiskit": "2.6.2",
+        "qiskit-aer": "0.18.2",
+        "qiskit-ibm-runtime": "0.52.0",
+        "qiskit-qward": "1.0.0",
+        "numpy": "2.4.6"
+      },
+      "calibrated_at_submission": "2026-12-06 16:01:48-07:00",
+      "recalibrated_before_submission": false,
+      "collected_at": "2026-12-07T00:26:53.469520+00:00",
+      "pub_metadata": {
+        "circuit_metadata": {}
+      },
+      "execution_metrics": {
+        "caller": "qiskit",
+        "qiskit_version": "qiskit_ibm_runtime-0.52.0,qiskit-2.6.2*,qiskit_aer-0.18.2*",
+        "timestamps": {
+          "created": "2026-12-07T00:25:09.302925Z",
+          "finished": "2026-12-07T00:25:17.365778Z",
+          "running": "2026-12-07T00:25:13.527822Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 2,
+          "value": 0.032938,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.032938,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 2
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 274192640
+      },
+      "hardware_at_execution": {
+        "available": true,
+        "calibrated_at": "2026-12-06 16:01:48-07:00",
+        "collected_at": "2026-12-07T00:22:58.742832+00:00",
+        "source": "job.properties()",
+        "calibration_coverage": 1.0,
+        "uncalibrated_control_flow_ops": 0,
+        "one_qubit_gate_error": {
+          "mean": 0.00010419690165344894,
+          "max": 0.0002241484198065268,
+          "min": 0.0,
+          "median": 0.00012145523124343619
+        },
+        "two_qubit_gate_error": {
+          "mean": 0.00130434895199614,
+          "max": 0.0020986094521767973,
+          "min": 0.0010084282991662252,
+          "median": 0.001284026088935214
+        },
+        "readout_error": {
+          "mean": 0.007405598958333333,
+          "max": 0.0108642578125,
+          "min": 0.0035400390625,
+          "median": 0.0078125
+        },
+        "readout_p1_given_0": {
+          "mean": 0.009800502232142858,
+          "max": 0.03466796875,
+          "min": 0.0029296875,
+          "median": 0.004150390625
+        },
+        "readout_p0_given_1": {
+          "mean": 0.0185546875,
+          "max": 0.041015625,
+          "min": 0.003173828125,
+          "median": 0.0126953125
+        },
+        "t1_us": {
+          "mean": 296.9668176505437,
+          "max": 350.85492957542675,
+          "min": 221.96009306041688,
+          "median": 302.0576582976446
+        },
+        "t2_us": {
+          "mean": 160.81200010238462,
+          "max": 229.635608546382,
+          "min": 80.99035880750661,
+          "median": 170.33444738890105
+        },
+        "idle_over_t1": {
+          "mean": 0.02204706487739705,
+          "max": 0.02850962942368896,
+          "min": 0.011179926400245205,
+          "median": 0.02282474498432406
+        },
+        "scheduled": true,
+        "duration_s": 9.036e-06,
+        "num_used_qubits": 7,
+        "changed_since_prepare": false,
+        "changed_values": false
+      },
+      "baselines_at_execution": {
+        "available": true,
+        "esp_score": 0.8859442576078018,
+        "m1_error": 0.557027871196099,
+        "m1_tvd": 0.11405574239219818,
+        "m1_mixture_error": 0.5427709033970742,
+        "m1_mixture_tvd": 0.08554180679414863,
+        "m2_error": 0.5597589220185064,
+        "m2_tvd": 0.11083458806104662,
+        "m2_polarization": 0.8639295868128538,
+        "ideal_success_mass": 0.5000000000000001,
+        "calibration_coverage": 1.0
+      }
+    },
+    {
+      "run_index": 1,
+      "status": "completed",
+      "submitted_at": "2026-12-07T00:25:12.269394+00:00",
+      "job_id": "dcavpq247qes73blral0",
+      "batch_id": "0f53d3a5-94c9-4721-9efe-f6230d1bcf6c",
+      "sampler_implementation": "qiskit_ibm_runtime.executor_sampler.sampler.Sampler",
+      "versions": {
+        "qiskit": "2.6.2",
+        "qiskit-aer": "0.18.2",
+        "qiskit-ibm-runtime": "0.52.0",
+        "qiskit-qward": "1.0.0",
+        "numpy": "2.4.6"
+      },
+      "calibrated_at_submission": "2026-12-06 16:01:48-07:00",
+      "recalibrated_before_submission": false,
+      "collected_at": "2026-12-07T00:26:54.898916+00:00",
+      "pub_metadata": {
+        "circuit_metadata": {}
+      },
+      "execution_metrics": {
+        "caller": "qiskit",
+        "qiskit_version": "qiskit_ibm_runtime-0.52.0,qiskit-2.6.2*,qiskit_aer-0.18.2*",
+        "timestamps": {
+          "created": "2026-12-07T00:25:12.932766Z",
+          "finished": "2026-12-07T00:25:37.922844Z",
+          "running": "2026-12-07T00:25:33.045069Z"
+        },
+        "usage": {
+          "qpu_charge_time_seconds": 2,
+          "value": 0.032938,
+          "unit": "resource_units",
+          "status": "complete",
+          "details": [
+            {
+              "value": 0.032938,
+              "unit": "resource_units",
+              "metric": {
+                "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+                "value": 2
+              }
+            }
+          ]
+        },
+        "circuits_execution_time_ns": 274192896
+      },
+      "hardware_at_execution": {
+        "available": true,
+        "calibrated_at": "2026-12-06 16:01:48-07:00",
+        "collected_at": "2026-12-07T00:22:58.742832+00:00",
+        "source": "job.properties()",
+        "calibration_coverage": 1.0,
+        "uncalibrated_control_flow_ops": 0,
+        "one_qubit_gate_error": {
+          "mean": 0.00010419690165344894,
+          "max": 0.0002241484198065268,
+          "min": 0.0,
+          "median": 0.00012145523124343619
+        },
+        "two_qubit_gate_error": {
+          "mean": 0.00130434895199614,
+          "max": 0.0020986094521767973,
+          "min": 0.0010084282991662252,
+          "median": 0.001284026088935214
+        },
+        "readout_error": {
+          "mean": 0.007405598958333333,
+          "max": 0.0108642578125,
+          "min": 0.0035400390625,
+          "median": 0.0078125
+        },
+        "readout_p1_given_0": {
+          "mean": 0.009800502232142858,
+          "max": 0.03466796875,
+          "min": 0.0029296875,
+          "median": 0.004150390625
+        },
+        "readout_p0_given_1": {
+          "mean": 0.0185546875,
+          "max": 0.041015625,
+          "min": 0.003173828125,
+          "median": 0.0126953125
+        },
+        "t1_us": {
+          "mean": 296.9668176505437,
+          "max": 350.85492957542675,
+          "min": 221.96009306041688,
+          "median": 302.0576582976446
+        },
+        "t2_us": {
+          "mean": 160.81200010238462,
+          "max": 229.635608546382,
+          "min": 80.99035880750661,
+          "median": 170.33444738890105
+        },
+        "idle_over_t1": {
+          "mean": 0.02204706487739705,
+          "max": 0.02850962942368896,
+          "min": 0.011179926400245205,
+          "median": 0.02282474498432406
+        },
+        "scheduled": true,
+        "duration_s": 9.036e-06,
+        "num_used_qubits": 7,
+        "changed_since_prepare": false,
+        "changed_values": false
+      },
+      "baselines_at_execution": {
+        "available": true,
+        "esp_score": 0.8859442576078018,
+        "m1_error": 0.557027871196099,
+        "m1_tvd": 0.11405574239219818,
+        "m1_mixture_error": 0.5427709033970742,
+        "m1_mixture_tvd": 0.08554180679414863,
+        "m2_error": 0.5597589220185064,
+        "m2_tvd": 0.11083458806104662,
+        "m2_polarization": 0.8639295868128538,
+        "ideal_success_mass": 0.5000000000000001,
+        "calibration_coverage": 1.0
+      }
+    }
+  ],
+  "individual_results": [
+    {
+      "experiment_id": "156def77d342473bbc36a7c114fd92b6-000",
+      "config_id": "SHOR-N15-A4-M3",
+      "job_id": "dcavppa47qes73blrafg",
+      "run_index": 0,
+      "optimization_level": 3,
+      "backend_name": "ibm_kingston",
+      "shots": 1024,
+      "counts": {
+        "100": 479,
+        "000": 489,
+        "001": 13,
+        "101": 11,
+        "011": 3,
+        "110": 13,
+        "010": 10,
+        "111": 6
+      },
+      "status": "completed",
+      "success_rate": 0.4677734375,
+      "success_count": 479,
+      "factoring_success_rate": 0.4677734375,
+      "factoring_success_count": 479,
+      "uninformative_rate": 0.4775390625,
+      "uninformative_count": 489,
+      "random_chance": 0.125,
+      "advantage_ratio": 3.7421875,
+      "true_order": 2,
+      "notes": "",
+      "threshold_30": true,
+      "threshold_50": false,
+      "quantum_advantage": true,
+      "targets": {
+        "available": true,
+        "shots": 1024,
+        "fidelity": {
+          "available": true,
+          "shots": 1024,
+          "unique_outcomes": 8,
+          "success_rate": 0.467773,
+          "dsr": 0.0,
+          "peak_mismatch": true,
+          "hellinger_fidelity": 0.945287,
+          "tvd": 0.054688,
+          "tvd_fidelity": 0.945312,
+          "chance_baseline": 0.125,
+          "chance_corrected_success": 0.391741,
+          "coarse_tvd": 0.532227,
+          "coarse_tvd_similarity": 0.467773,
+          "coarse_hellinger_distance": 0.562192,
+          "coarse_hellinger_fidelity": 0.467773
+        },
+        "histogram_assessment": {
+          "available": true,
+          "schema_version": "1.3",
+          "shots": 1024,
+          "alpha": 0.01,
+          "tvd": 0.0546875,
+          "tvd_interval": [
+            0.007835594394923323,
+            0.14676830794271228
+          ],
+          "success_rate": null,
+          "success_interval": null,
+          "model_status": "not_applicable",
+          "rank_status": "unresolved",
+          "normalized_entropy": 0.46182185601845216,
+          "gap_standard_error": 0.030381961852780155,
+          "rank_pvalue": 0.7723915257825398,
+          "prediction_residual": null,
+          "prediction_snapshot_hash": null,
+          "interval_method": "conservative_tvd_bounds_from_simultaneous_bonferroni_binomial_intervals",
+          "m2_model_status": "not_applicable"
+        }
+      }
+    },
+    {
+      "experiment_id": "156def77d342473bbc36a7c114fd92b6-001",
+      "config_id": "SHOR-N15-A4-M3",
+      "job_id": "dcavpq247qes73blral0",
+      "run_index": 1,
+      "optimization_level": 3,
+      "backend_name": "ibm_kingston",
+      "shots": 1024,
+      "counts": {
+        "010": 12,
+        "000": 508,
+        "100": 476,
+        "001": 9,
+        "111": 2,
+        "110": 7,
+        "101": 8,
+        "011": 2
+      },
+      "status": "completed",
+      "success_rate": 0.46484375,
+      "success_count": 476,
+      "factoring_success_rate": 0.46484375,
+      "factoring_success_count": 476,
+      "uninformative_rate": 0.49609375,
+      "uninformative_count": 508,
+      "random_chance": 0.125,
+      "advantage_ratio": 3.71875,
+      "true_order": 2,
+      "notes": "",
+      "threshold_30": true,
+      "threshold_50": false,
+      "quantum_advantage": true,
+      "targets": {
+        "available": true,
+        "shots": 1024,
+        "fidelity": {
+          "available": true,
+          "shots": 1024,
+          "unique_outcomes": 8,
+          "success_rate": 0.464844,
+          "dsr": 0.0,
+          "peak_mismatch": true,
+          "hellinger_fidelity": 0.960683,
+          "tvd": 0.039062,
+          "tvd_fidelity": 0.960938,
+          "chance_baseline": 0.125,
+          "chance_corrected_success": 0.388393,
+          "coarse_tvd": 0.535156,
+          "coarse_tvd_similarity": 0.464844,
+          "coarse_hellinger_distance": 0.564097,
+          "coarse_hellinger_fidelity": 0.464844
+        },
+        "histogram_assessment": {
+          "available": true,
+          "schema_version": "1.3",
+          "shots": 1024,
+          "alpha": 0.01,
+          "tvd": 0.0390625,
+          "tvd_interval": [
+            0.004612398058417311,
+            0.12685441696871977
+          ],
+          "success_rate": null,
+          "success_interval": null,
+          "model_status": "not_applicable",
+          "rank_status": "unresolved",
+          "normalized_entropy": 0.42988755348604185,
+          "gap_standard_error": 0.030617998840997817,
+          "rank_pvalue": 0.3230342228362604,
+          "prediction_residual": null,
+          "prediction_snapshot_hash": null,
+          "interval_method": "conservative_tvd_bounds_from_simultaneous_bonferroni_binomial_intervals",
+          "m2_model_status": "not_applicable"
+        }
+      }
+    }
+  ],
   "artifact_directory": "artifacts/SHOR-N15-A4-M3_IBM_ibm_kingston_20261207_002258_156def77",
   "prepared_hash": "99145de6cec9da37156221de3eea96d1c2d3e26f760d2a962ce6f0231f8bb256"
 }
