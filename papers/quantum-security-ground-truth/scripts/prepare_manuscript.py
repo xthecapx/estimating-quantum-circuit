@@ -115,7 +115,7 @@ Circuit & Twirling & DD & Jobs & Signal (\%)\\\midrule
                                 'shor_interval_unit': 'repeated job within fixed backend/configuration'},
                   'input_sha256': {str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}}
     (PAPER / 'artifacts/manuscript_provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
-    print('Prepared two tables, three figures and provenance for 2,919 jobs.')
+    print('Prepared three tables, three figures and provenance for 2,919 jobs.')
 
 
 if __name__ == '__main__':

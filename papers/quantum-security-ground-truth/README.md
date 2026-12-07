@@ -15,7 +15,7 @@ The manuscript has been uploaded to Overleaf for advisor review. **All manuscrip
 | Path | Role |
 |---|---|
 | `main.tex` | Manuscript LaTeX source (standard IMRaD structure, 57 verified citations) |
-| `main.pdf` | Local compiled 14-page manuscript PDF snapshot |
+| `main.pdf` | Local compiled 15-page manuscript PDF snapshot |
 | `references.bib` | Single verified bibliography (`unsrtnat`, 0 BibTeX warnings) |
 | `context/literature-review-notes.md` | Bundled archive of the 11 literature-review Q&As, source links, and Elicit paper summaries |
 | `figures/` | Active manuscript figures (`security_infrastructure_map`, `decay_wall`, `shor_n15_reality`) |

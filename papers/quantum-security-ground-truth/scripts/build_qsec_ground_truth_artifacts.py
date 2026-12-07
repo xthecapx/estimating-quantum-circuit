@@ -505,55 +505,124 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
 
 
 def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) -> None:
-    """Clean single-panel Shor N=15 Normalized Signal plot (IBM Heron r2 mean).
-    Normalized Signal = (P_observed - P_random) / (P_ideal - P_random), where
-    P_ideal = 0.50 (ideal continued-fraction recovery) and P_random is the
-    uniform-noise baseline for each counting register size M.
-    0% = indistinguishable from random guessing; 100% = ideal noiseless QPU.
-    """
-    fig, ax = plt.subplots(figsize=(6.4, 4.0))
+    """Two-panel Shor N=15 Normalized Signal figure, styled like the decay wall.
 
-    pooled = shor_df.groupby(["base_a", "counting_M"], as_index=False).agg(
-        norm_signal_mean=("norm_signal_mean", "mean"),
+    Normalized Signal = (P_observed - P_random) / (P_ideal - P_random), where
+    P_ideal = 0.50 and P_random is the uniform-noise baseline for each M.
+    0% = indistinguishable from random guessing; 100% = ideal noiseless QPU.
+
+    Panel A: standard protocol (twirling and DD on). Line = mean over IBM backends,
+             band = min-max across backends. Color encodes the base a.
+    Panel B: ibm_kingston, M=3, box plots per suppression setting and base a.
+             Boxes show IQR with median line, whiskers span min-max of jobs,
+             and n is the job count.
+    """
+    from matplotlib.lines import Line2D
+    from matplotlib.colors import to_rgba
+
+    colors = {4: "#009E73", 2: "#0072B2", 7: "#D55E00"}
+    fig, (ax, bx) = plt.subplots(
+        1, 2, figsize=(11.2, 4.1), gridspec_kw={"wspace": 0.24}
     )
 
-    base_styles = {
-        4: ("#009E73", "-", "a = 4"),
-        2: ("#0072B2", "--", "a = 2"),
-        7: ("#D55E00", "-", "a = 7"),
-    }
-
-    ax.axhline(0.0, color="#444444", linestyle=":", linewidth=1.2, label="Random baseline")
-
+    # Panel A: independent Y-axis zoomed to standard-protocol signal range
+    ax.axhline(0.0, color="#444444", linestyle=":", linewidth=1.2, zorder=1)
     for base_a in [4, 2, 7]:
-        color, ls, lbl = base_styles[base_a]
-        sub = pooled[pooled["base_a"] == base_a].sort_values("counting_M")
-        ax.plot(
-            sub["counting_M"],
-            sub["norm_signal_mean"] * 100.0,
-            color=color,
-            linestyle=ls,
-            linewidth=2.3,
-            label=lbl,
-        )
-
-    # Unsuppressed Kingston jobs at M=3 (twirling and DD off), same corpus, shown per job.
-    control = ibm_shor_jobs[(ibm_shor_jobs["suppression"] == "none")]
-    for base_a in (2, 4):
-        sub = control[control["config.a"] == base_a]
-        offsets = [0.05 * (i - (len(sub) - 1) / 2) for i in range(len(sub))]
-        ax.scatter([3 + o for o in offsets], sub["shor_norm_signal"] * 100.0, marker="o", s=34,
-                   facecolors="none", edgecolors=base_styles[base_a][0], linewidths=1.5,
-                   zorder=5, label="Kingston, twirling and DD off (jobs)" if base_a == 2 else None)
-
-    ax.set_title("Shor N=15 Normalized Quantum Signal")
+        sub = shor_df[shor_df["base_a"] == base_a]
+        g = sub.groupby("counting_M")["norm_signal_mean"].agg(["mean", "min", "max"]).sort_index() * 100.0
+        ax.fill_between(g.index, g["min"], g["max"], color=colors[base_a], alpha=0.16, zorder=2)
+        ax.plot(g.index, g["min"], color=colors[base_a], linewidth=0.7, alpha=0.45, zorder=3)
+        ax.plot(g.index, g["max"], color=colors[base_a], linewidth=0.7, alpha=0.45, zorder=3)
+        ax.plot(g.index, g["mean"], color=colors[base_a], linewidth=2.3, label=f"a = {base_a}", zorder=4)
+    ax.set_title("A. Standard Protocol (IBM Heron r2)")
     ax.set_xlabel("Counting Qubits M")
     ax.set_ylabel("Normalized Signal (%)")
+    ax.set_xlim(1.7, 6.3)
     ax.set_xticks([2, 3, 4, 5, 6])
-    ax.set_ylim(-6.0, 100.0)
+    ax.set_ylim(-10.0, 50.0)
+    ax.set_yticks([-10, 0, 10, 20, 30, 40, 50])
+    handles, labels = ax.get_legend_handles_labels()
+    handles.append(Line2D([], [], color="#444444", linestyle=":", linewidth=1.2))
+    labels.append("Random baseline (0%)")
+    handles.append(mpatches.Patch(facecolor="#888888", edgecolor="#666666", alpha=0.22))
+    labels.append("Min–max across backends")
     ax.legend(
+        handles,
+        labels,
         loc="upper center",
-        bbox_to_anchor=(0.5, -0.17),
+        bbox_to_anchor=(0.5, -0.22),
+        ncol=3,
+        frameon=True,
+        framealpha=0.95,
+        fontsize=7.8,
+    )
+
+    # Panel B: independent Y-axis with box plots by execution setting
+    kt = ibm_shor_jobs[
+        (ibm_shor_jobs["meta.backend_name"] == "ibm_kingston")
+        & ((ibm_shor_jobs["a.num_qubits"] - 4) == 3)
+        & (ibm_shor_jobs["config.a"].isin([2, 4]))
+    ]
+    order = [
+        ("twdd", "Twirling + DD\n(standard)"),
+        ("tw", "Twirling\nonly"),
+        ("dd", "DD\nonly"),
+        ("none", "Both\noff"),
+    ]
+    bx.axhline(0.0, color="#444444", linestyle=":", linewidth=1.2, zorder=1)
+    for i, (key, _) in enumerate(order):
+        present = []
+        for base_a in (2, 4):
+            vals = kt[(kt["config.a"] == base_a) & (kt["suppression"] == key)]["shor_norm_signal"].to_numpy() * 100.0
+            if len(vals) > 0:
+                present.append((base_a, vals))
+        offsets = [-0.18, 0.18] if len(present) == 2 else [0.0]
+        for (base_a, vals), dx in zip(present, offsets):
+            pos = i + dx
+            col = colors[base_a]
+            bp = bx.boxplot(
+                [vals],
+                positions=[pos],
+                widths=0.28,
+                patch_artist=True,
+                whis=(0, 100),
+                manage_ticks=False,
+                zorder=4,
+                boxprops={"facecolor": to_rgba(col, 0.25), "edgecolor": col, "linewidth": 1.5},
+                medianprops={"color": col, "linewidth": 2.2},
+                whiskerprops={"color": col, "linewidth": 1.3},
+                capprops={"color": col, "linewidth": 1.3},
+            )
+            bx.text(
+                pos,
+                vals.max() + 2.8,
+                f"n={len(vals)}",
+                ha="center",
+                va="bottom",
+                fontsize=7.2,
+                color=col,
+            )
+
+    bx.set_xticks(range(len(order)))
+    bx.set_xticklabels([lbl for _, lbl in order], fontsize=8.0)
+    bx.set_xlim(-0.55, len(order) - 0.45)
+    bx.set_ylim(-42.0, 105.0)
+    bx.set_yticks([-40, -20, 0, 20, 40, 60, 80, 100])
+    bx.set_title("B. IBM Kingston (M = 3)")
+    bx.set_xlabel("Execution Setting")
+    bx.set_ylabel("Normalized Signal (%)")
+
+    b_handles = [
+        mpatches.Patch(facecolor=to_rgba(colors[2], 0.25), edgecolor=colors[2], linewidth=1.5),
+        mpatches.Patch(facecolor=to_rgba(colors[4], 0.25), edgecolor=colors[4], linewidth=1.5),
+        Line2D([], [], color="#444444", linestyle=":", linewidth=1.2),
+    ]
+    b_labels = ["a = 2", "a = 4", "Random baseline (0%)"]
+    bx.legend(
+        b_handles,
+        b_labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.22),
         ncol=3,
         frameon=True,
         framealpha=0.95,
