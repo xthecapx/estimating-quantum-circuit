@@ -1,6 +1,6 @@
-# Empirical Limits of Cloud Quantum Computing for Software Security
+# Quantum Computing Today: Cross-Provider Benchmarks and Post-Quantum Migration Priorities
 
-**Authors:** Daniel Sierra-Sosa, Cristian Marquez  
+**Authors:** Daniel Sierra-Sosa, Juan G. Lalinde Pulido, Kelly Garces, Cristian Marquez  
 **Writing Style Skill:** `skills/quantum-paper-writing/SKILL.md`  
 **Scope:** Strictly empirical multi-provider QPU benchmarking (2,919 jobs across IBM Heron r2, Rigetti `Cepheus-1-108Q`, and IonQ `Forte-1`), published cloud and error-management pricing, production software security architecture (`M1–M8`), and conditional fault-tolerant cryptanalytic estimates. Zero QAQS / ML prediction models; zero pooling of legacy datasets.
 

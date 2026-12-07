@@ -12,20 +12,23 @@
 \usepackage{xurl}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,
-  pdftitle={Empirical Limits of Cloud Quantum Computing for Software Security},
-  pdfauthor={Daniel Sierra-Sosa, Cristian Marquez}}
+  pdftitle={Quantum Computing Today: Cross-Provider Benchmarks and Post-Quantum Migration Priorities},
+  pdfauthor={Daniel Sierra-Sosa, Juan G. Lalinde Pulido, Kelly Garces, Cristian Marquez}}
 \setlength{\emergencystretch}{1.5em}
 \setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
 \setlength{\floatsep}{9pt plus 2pt minus 2pt}
 \raggedbottom
 \newcommand{\backend}[1]{\texttt{#1}}
 
-\title{Empirical Limits of Cloud Quantum Computing for Software Security}
+\title{Quantum Computing Today: Cross-Provider Benchmarks and Post-Quantum Migration Priorities}
 \author{Daniel Sierra-Sosa\,\orcidlink{0000-0003-1326-0867}$^{1}$\quad
-Cristian Marquez\,\orcidlink{0009-0003-2708-0469}$^{2}$\\[4pt]
+Juan G. Lalinde-Pulido\,\orcidlink{0000-0001-6002-9647}$^{2}$\quad
+Kelly Garces\,\orcidlink{0000-0002-1070-439X}$^{3}$\quad
+Cristian Marquez\,\orcidlink{0009-0003-2708-0469}$^{3}$\\[4pt]
 \small $^{1}$Computer Science, The Catholic University of America, Washington, DC 20064, USA\\
-\small $^{2}$Department of Systems and Computing Engineering, Universidad de los Andes, Bogot\'a, Colombia\\
-\small \texttt{sierrasosa@cua.edu}\quad\texttt{ing.cristian.marquez@gmail.com}}
+\small $^{2}$Area of Fundamental Sciences, Universidad EAFIT, Medell\'in, Colombia\\
+\small $^{3}$Department of Systems and Computing Engineering, Universidad de los Andes, Bogot\'a, Colombia\\
+\small \texttt{sierrasosa@cua.edu}\quad\texttt{jlalinde@eafit.edu.co}\quad\texttt{kj.garces971@uniandes.edu.co}\quad\texttt{ing.cristian.marquez@gmail.com}}
 \date{December 6, 2026}
 
 \begin{document}
@@ -98,10 +101,10 @@ Tables~\ref{tab:cohort} and~\ref{tab:software} summarize the frozen multi-provid
 
 \begin{table*}[t]
 \centering\small
-\caption{Hardware campaign: 2,693 IBM Quantum jobs and 226 Amazon Braket jobs submitted in late 2026 (UTC). Configuration counts are backend-specific; identical circuits run on multiple processors are counted in each respective row.}
+\caption{Hardware campaign: 2,693 IBM Quantum jobs and 226 Amazon Braket jobs submitted in late 2026. Configuration counts are backend-specific; identical circuits run on multiple processors are counted in each respective row.}
 \label{tab:cohort}
 \begin{tabular}{llrrr}\toprule
-Backend & Submission window (UTC, 2026) & Configs. & Jobs & Shots/job\\\midrule
+Backend & Submission window (2026) & Configs. & Jobs & Shots/job\\\midrule
 IBM Fez (Heron r2, 156q) & Oct.\ 29--Nov.\ 23 & 215 & 1,340 & 1,024\\
 IBM Kingston (Heron r2, 156q) & Nov.\ 10--Dec.\ 6 & 211 & 1,269 & 1,024\\
 IBM Marrakesh (Heron r2, 156q) & Nov.\ 16 & 42 & 84 & 1,024\\
@@ -274,7 +277,7 @@ Third, the primary IBM cost total excludes 404 older jobs lacking RU telemetry (
 \section{Conclusions and Future Work}\label{sec:conclusions}
 Across 2,919 completed cloud QPU jobs spanning IBM Heron r2, Rigetti \backend{Cepheus-1-108Q}, and IonQ \backend{Forte-1}, usable execution quality depended sharply on circuit structure, depth, and execution configuration rather than headline physical qubit counts. Order-finding building blocks degraded steeply within 8--11 unencoded qubits on superconducting processors, and fixed-instance Shor ($N=15$) order-four circuits remained near the 0\% random guessing baseline under the standard suppression protocol. Disabling suppression on the smallest base-2 circuit ($M=3$) on \backend{ibm\_kingston}, however, recovered 72.1\% of the ideal signal, demonstrating that execution settings must be validated per processor and circuit. Published pay-as-you-go billing, per-shot trapped-ion tariffs, enterprise commitments, and commercial error-management license fees further compound these physical limits on current cloud workloads.
 
-At the same time, present hardware limitations provide no basis for delaying preparation on long-lived confidentiality. Decomposing production software security into eight concrete modules (M1--M8) shows that migration urgency follows data secrecy lifetimes and multi-year infrastructure replacement cycles rather than today's noisy circuits. Our engineering recommendation is deliberate, staged, and inventory-based transition: map cryptographic dependencies now, prioritize hybrid ML-KEM protection for long-lived confidentiality (M1, M2, M5), validate standardized ML-KEM, ML-DSA, and SLH-DSA implementations directly on target classical servers, endpoints, and HSMs, and maintain active monitoring triggers tied to verified fault-tolerant milestones.
+At the same time, present hardware limitations provide no basis for delaying preparation on long-lived confidentiality. Grounded in Mosca's exposure criterion, NIST post-quantum standards, and published enterprise migration studies, our eight-module security decomposition (M1--M8) indicates that migration urgency follows data secrecy lifetimes and multi-year infrastructure replacement cycles rather than today's noisy circuits. Combining those standards with the empirical bounds established here supports a deliberate, staged, and inventory-based transition: map cryptographic dependencies now, prioritize hybrid ML-KEM protection for long-lived confidentiality (M1, M2, M5), validate standardized ML-KEM, ML-DSA, and SLH-DSA implementations directly on target classical servers, endpoints, and HSMs, and maintain active monitoring triggers tied to verified fault-tolerant milestones.
 
 Several directions follow naturally. Controlled hardware experiments should extend the suppressed versus unsuppressed comparison to base~7, wider counting registers ($M=4$--$6$), and additional backends, as well as larger trapped-ion shot budgets to quantify error-management cost per unit of recovered signal and isolate sampler-path effects from gate twirling. On the software engineering side, longitudinal production studies should measure certificate rollover, hybrid TLS 1.3 negotiation under RFC~10024, HSM key-wrapping transitions, and embedded firmware update latency across heterogeneous enterprise estates. Pairing those operational benchmarks with ongoing tracking of verified fault-tolerant gate demonstrations will give engineering teams an objective, continually updated basis for managing post-quantum transition risk.
 
@@ -283,7 +286,7 @@ Several directions follow naturally. Controlled hardware experiments should exte
 The project's data and code archive is identified by Zenodo concept DOI \href{https://doi.org/10.5281/zenodo.24486377}{10.5281/zenodo.24486377}, which resolves to versioned repository releases. Frozen dataset exports reside under \texttt{experiments/dataset\_out}, and manuscript scripts, tables, figures, and input SHA-256 provenance records reside under \texttt{papers/quantum-security-ground-truth}. Pre- and post-runtime metrics in the frozen exports were recorded using \texttt{qWard} (\href{https://doi.org/10.5281/zenodo.18773712}{10.5281/zenodo.18773712}); offline reproduction scripts read the frozen CSV exports directly, with \texttt{qWard}~1.0.0 logged in the environment provenance manifest. No additional QPU execution is required to reproduce any table or figure.
 
 \medskip\noindent\textbf{Competing Interests.}
-The authors are co-authors of the cited external error-management benchmark preprint~\cite{sierrasosa2026errormanagement} and maintainers of the open-source \texttt{qWard} toolkit~\cite{marquez2025qward}. They declare no financial or commercial affiliation with IBM, Rigetti, IonQ, Amazon Web Services, Q-CTRL, or Qedma.
+D.S.-S., K.G., and C.M. are co-authors of the cited external error-management benchmark preprint~\cite{sierrasosa2026errormanagement} and the \texttt{qWard} toolkit~\cite{marquez2025qward}. The authors declare no financial or commercial affiliation with IBM, Rigetti, IonQ, Amazon Web Services, Q-CTRL, or Qedma.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
