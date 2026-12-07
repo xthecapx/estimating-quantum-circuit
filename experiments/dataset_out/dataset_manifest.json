@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "rows": 2681,
+  "rows": 2693,
   "parts": [
     {
       "file": "dataset-001.csv",
@@ -44,43 +44,43 @@
     },
     {
       "file": "dataset-009.csv",
-      "rows": 105,
-      "bytes": 19961737
+      "rows": 93,
+      "bytes": 19968622
     },
     {
       "file": "dataset-010.csv",
-      "rows": 55,
-      "bytes": 19955753
+      "rows": 77,
+      "bytes": 18813569
     },
     {
       "file": "dataset-011.csv",
       "rows": 13,
-      "bytes": 19209945
+      "bytes": 19207091
     },
     {
       "file": "dataset-012.csv",
       "rows": 13,
-      "bytes": 19447747
+      "bytes": 19406438
     },
     {
       "file": "dataset-013.csv",
       "rows": 13,
-      "bytes": 19688310
+      "bytes": 19644883
     },
     {
       "file": "dataset-014.csv",
-      "rows": 12,
-      "bytes": 18474808
+      "rows": 13,
+      "bytes": 19957321
     },
     {
       "file": "dataset-015.csv",
-      "rows": 255,
-      "bytes": 19980221
+      "rows": 197,
+      "bytes": 19986108
     },
     {
       "file": "dataset-016.csv",
-      "rows": 139,
-      "bytes": 5643504
+      "rows": 198,
+      "bytes": 7193281
     }
   ]
 }

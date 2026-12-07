@@ -139,6 +139,8 @@ def load_ibm_dataset() -> pd.DataFrame:
         "f.fidelity.hellinger_fidelity",
         "f.fidelity.tvd",
         "g.cost_rus",
+        "g.twirling_gates",
+        "g.dynamical_decoupling",
     ]
     frames = []
     for part in manifest["parts"]:
@@ -153,6 +155,8 @@ def load_ibm_dataset() -> pd.DataFrame:
     if len(ibm) != manifest["rows"]:
         raise ValueError(f"Total IBM rows mismatch: expected {manifest['rows']}, got {len(ibm)}")
     ibm["provider"] = "ibm"
+    ibm["suppression"] = ibm["g.twirling_gates"].map({True: "tw", False: ""}) + ibm["g.dynamical_decoupling"].map({True: "dd", False: ""})
+    ibm.loc[ibm["suppression"] == "", "suppression"] = "none"
     ibm["exec_two_qubit_gates"] = ibm["b.two_qubit_gates"]
     ibm["exec_depth"] = ibm["b.depth"]
     return ibm
@@ -234,7 +238,7 @@ def build_empirical_table(combined: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_shor_detail(ibm: pd.DataFrame) -> pd.DataFrame:
-    shor = ibm[ibm["meta.algorithm"] == "SHOR"].copy()
+    shor = ibm[(ibm["meta.algorithm"] == "SHOR") & (ibm["suppression"] == "twdd")].copy()
     # Ideal continued-fraction order-finding success is 0.50 for all N=15 configs
     ideal_success = 0.50
     shor["shor_norm_signal"] = (
@@ -332,6 +336,9 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
     # PANEL A: RSA-Breaking Stack Across ALL IBM Heron r2 Chips (Mean Success Rate)
     # =========================================================================
     ibm_all = combined[combined["provider"] == "ibm"].copy()
+    # Shor lines show the main protocol (twirling and DD on). Unsuppressed Shor jobs are
+    # corpus rows too; they appear in the Shor figure and control table.
+    ibm_all = ibm_all[~((ibm_all["meta.algorithm"] == "SHOR") & (ibm_all["suppression"] != "twdd"))]
 
     # Aggregate to (backend, config_id) first so repeated runs weight each config equally
     ibm_cfg = ibm_all.groupby(
@@ -497,7 +504,7 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
     plt.close(fig)
 
 
-def plot_shor_n15_reality(shor_df: pd.DataFrame) -> None:
+def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) -> None:
     """Clean single-panel Shor N=15 Normalized Signal plot (IBM Heron r2 mean).
     Normalized Signal = (P_observed - P_random) / (P_ideal - P_random), where
     P_ideal = 0.50 (ideal continued-fraction recovery) and P_random is the
@@ -530,15 +537,24 @@ def plot_shor_n15_reality(shor_df: pd.DataFrame) -> None:
             label=lbl,
         )
 
+    # Unsuppressed Kingston jobs at M=3 (twirling and DD off), same corpus, shown per job.
+    control = ibm_shor_jobs[(ibm_shor_jobs["suppression"] == "none")]
+    for base_a in (2, 4):
+        sub = control[control["config.a"] == base_a]
+        offsets = [0.05 * (i - (len(sub) - 1) / 2) for i in range(len(sub))]
+        ax.scatter([3 + o for o in offsets], sub["shor_norm_signal"] * 100.0, marker="o", s=34,
+                   facecolors="none", edgecolors=base_styles[base_a][0], linewidths=1.5,
+                   zorder=5, label="Kingston, twirling and DD off (jobs)" if base_a == 2 else None)
+
     ax.set_title("Shor N=15 Normalized Quantum Signal")
     ax.set_xlabel("Counting Qubits M")
     ax.set_ylabel("Normalized Signal (%)")
     ax.set_xticks([2, 3, 4, 5, 6])
-    ax.set_ylim(-6.0, 42.0)
+    ax.set_ylim(-6.0, 100.0)
     ax.legend(
         loc="upper center",
         bbox_to_anchor=(0.5, -0.17),
-        ncol=4,
+        ncol=3,
         frameon=True,
         framealpha=0.95,
         fontsize=7.8,
@@ -717,7 +733,7 @@ def build_pricing_table(ibm: pd.DataFrame, brk: pd.DataFrame) -> pd.DataFrame:
 
     for label, sub in [
         ("IBM Heron r2 (all RU-reported jobs)", ibm_ru),
-        ("IBM Heron r2 (Shor N=15 w/ twirling+DD)", ibm_ru[ibm_ru["meta.algorithm"] == "SHOR"]),
+        ("IBM Heron r2 (Shor N=15)", ibm_ru[ibm_ru["meta.algorithm"] == "SHOR"]),
         ("IBM Heron r2 (Grover 2–5q)", ibm_ru[ibm_ru["meta.algorithm"] == "GROVER"]),
     ]:
         total_ru = float(sub["g.cost_rus"].sum())
@@ -862,7 +878,8 @@ def main() -> None:
         "f.fidelity.hellinger_fidelity",
         "f.fidelity.tvd",
     ]
-    combined = pd.concat([ibm[common_cols], brk[common_cols]], ignore_index=True)
+    brk["suppression"] = "none"
+    combined = pd.concat([ibm[common_cols + ["suppression"]], brk[common_cols + ["suppression"]]], ignore_index=True)
 
     # 1. Empirical summary table
     empirical_tbl = build_empirical_table(combined)
@@ -917,7 +934,16 @@ def main() -> None:
 
     # 5. Publication figures (semantic names — no fixed figure numbers)
     plot_decay_wall(combined)
-    plot_shor_n15_reality(shor_df)
+    shor_jobs = ibm[ibm["meta.algorithm"] == "SHOR"].copy()
+    shor_jobs["shor_norm_signal"] = (
+        (shor_jobs["f.fidelity.success_rate"] - shor_jobs["config.classical_random_prob"])
+        / (0.5 - shor_jobs["config.classical_random_prob"])
+    )
+    shor_jobs.groupby(["meta.backend_name", "meta.config_id", "suppression"]).agg(
+        jobs=("shor_norm_signal", "size"), signal_mean=("shor_norm_signal", "mean"),
+        signal_min=("shor_norm_signal", "min"), signal_max=("shor_norm_signal", "max"),
+    ).round(4).reset_index().to_csv(ARTIFACTS_DIR / "shor_n15_by_protocol.csv", index=False)
+    plot_shor_n15_reality(shor_df, shor_jobs)
     plot_capability_gap_roadmap()
 
     print(f"OK: Audited {len(combined)} jobs (IBM={len(ibm)}, Braket={len(brk)}).")

@@ -1,6 +1,6 @@
 platform,hardware_or_service,billing_unit,observed_jobs,shots_per_job,observed_total_usage,median_per_job_usd,normalized_1024_shot_usd,observed_cohort_usd,notes
-IBM Quantum,IBM Heron r2 (all RU-reported jobs),Resource Unit (1 RU = 60 s QPU),2277.0,1024.0,75.964 RU (4557.8 s),3.15,3.15,7292.55,"PAYG $96/RU (med 1.97s, max 2.83s); Flex $72/RU; Premium $48/RU"
-IBM Quantum,IBM Heron r2 (Shor N=15 w/ twirling+DD),Resource Unit (1 RU = 60 s QPU),203.0,1024.0,7.736 RU (464.2 s),3.36,3.36,742.64,"PAYG $96/RU (med 2.10s, max 2.83s); Flex $72/RU; Premium $48/RU"
+IBM Quantum,IBM Heron r2 (all RU-reported jobs),Resource Unit (1 RU = 60 s QPU),2289.0,1024.0,76.367 RU (4582.0 s),3.15,3.15,7331.22,"PAYG $96/RU (med 1.97s, max 2.83s); Flex $72/RU; Premium $48/RU"
+IBM Quantum,IBM Heron r2 (Shor N=15),Resource Unit (1 RU = 60 s QPU),215.0,1024.0,8.139 RU (488.3 s),3.36,3.36,781.31,"PAYG $96/RU (med 2.10s, max 2.83s); Flex $72/RU; Premium $48/RU"
 IBM Quantum,IBM Heron r2 (Grover 2–5q),Resource Unit (1 RU = 60 s QPU),338.0,1024.0,11.162 RU (669.7 s),3.16,3.16,1071.53,"PAYG $96/RU (med 1.97s, max 2.03s); Flex $72/RU; Premium $48/RU"
 Amazon Braket,Rigetti Cepheus-1-108Q,$0.30/task + $0.000425/shot,216.0,1024.0,"221,184 shots",0.74,0.74,158.8,10k shots = $4.55/task
 Amazon Braket,IonQ Forte-1 (exploratory),$0.30/task + $0.080000/shot,10.0,100.0,"1,000 shots",8.3,82.22,83.0,2.5k-shot mitigation floor = $200.30; 10k shots = $800.30

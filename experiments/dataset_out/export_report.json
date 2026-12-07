@@ -1,7 +1,7 @@
 {
-  "exported_at": "2026-11-23T14:38:39.917176",
-  "records_found": 1372,
-  "rows": 2681,
+  "exported_at": "2026-12-06T17:49:17.711148",
+  "records_found": 1377,
+  "rows": 2693,
   "skipped_records": [
     {
       "record": "/Users/cristianmarquezbarrios/Documents/code/estimating-quantum-circuit/experiments/bv/data/qpu/v2/BV11-PAIR_IBM_ibm_kingston_20261116_201601_90e39d7c.json",

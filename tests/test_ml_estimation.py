@@ -472,7 +472,7 @@ def test_campaign_roles_keep_exploratory_and_validation_out_of_training() -> Non
     assert set(train["meta.campaign_role"]) == {"train"}
     everything = load_ml_dataset(tables, include_validation=True).frame
     assert set(everything["meta.campaign_role"]) == {"train", "validation", "exploratory"}
-    assert len(load_ml_dataset(tables, roles=["exploratory"]).frame) == 20
+    assert len(load_ml_dataset(tables, roles=["exploratory"]).frame) == 32
     # with the exploratory window out of training, the calibration-cycle split is temporal again
     from experiments.ml_dataset import temporal_ordering
 

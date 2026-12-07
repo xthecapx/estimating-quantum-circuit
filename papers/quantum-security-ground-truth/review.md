@@ -41,7 +41,7 @@ Recomputed from `experiments/dataset_out/` and the Braket CSV:
 
 ## 2. Critical (resolve before submission)
 
-### C1. The Shor a=2 / a=7 "no signal" result has no control for a circuit or compilation artifact
+### C1. The Shor a=2 / a=7 "no signal" result has no control for a circuit or compilation artifact (resolved)
 **Where:** Abstract, 4.2, Table 6, Conclusions.
 **Evidence from the data:**
 - `SHOR-N15-A2-M3` has 153 two-qubit gates and depth about 490 on Fez, and it gives uniform output (signal 0.044, Hellinger 0.52, and 0.50 is exactly what a uniform output scores).
@@ -50,9 +50,9 @@ Recomputed from `experiments/dataset_out/` and the Braket CSV:
 - With a median 2q error of 0.14 to 0.19%, 153 gates alone predict roughly 70% survival, not zero.
 
 So a=2 at chance is much worse than comparable depth elsewhere. A reviewer will ask whether this reflects hardware or a mismatch between the circuit, the success labelling, and the continued-fraction post-processing. `docs/shor_growth_campaign_evaluation.md` lists "validate noiseless references/success labels" as a checklist item, but the paper reports no such validation.
-**Update 2026-12-06 (simulation done, not for the paper):** see `docs/shor_sim_check.md`. The circuits and labels are correct (noiseless success 0.50), but calibration noise alone predicts clear signal (a=2 0.76, a=7 0.62) while hardware shows none, and the same simulator matches hardware within 0.02 on 71 non-Shor circuits. So the gap is Shor-specific, and the twirling and DD confound is now the leading suspect. Until the control in `docs/shor_suppression_control_plan.md` runs, the phrase "even with gate twirling and dynamical decoupling enabled" in the abstract, 4.2 and the conclusions should not be relied on: it may be backwards.
+**Resolved 2026-12-06 (hardware result, now in the paper):** 12 further Shor jobs on `ibm_kingston` varied twirling and dynamical decoupling. They are part of the corpus (2,919 jobs) and drive Table 6, Figure 3 and the Results, Discussion and Conclusions text. a=2 M3 gives 72.1% signal with both options off (4 jobs), 69.3% with DD only, 43.8% with twirling only, and -2.1% with both on (11 jobs, 2 new). a=4 M3 gives 91.0% off against 25.5% on. So the near-zero a=2 result is a property of the execution settings and not of the circuit, labels or chip. The old wording "even with twirling and dynamical decoupling" was backwards and is removed. Simulations (`docs/shor_sim_check.md`) showed the circuits and labels are correct and that calibration noise alone predicts about 0.76 for a=2, consistent with the unsuppressed hardware result. Remaining limits, stated in Limitations: one chip, one day, two circuits, two to four jobs per protocol, a=7 and wider M not run without suppression, and twirling-on jobs also use the server-side sampler path.
 **Original suggested fix (needs no QPU):** report a noiseless Aer simulation of the exact transpiled a=2 and a=7 circuits (expect p_I = 0.5), and a noisy `FakeFez` simulation at the same gate count (expect a small positive signal if the hardware result is real physics). State both in 3.2 or 4.2. If the noisy simulation predicts a clear signal that hardware lacks, say so plainly and diagnose it. If it predicts about zero, the claim is strengthened a lot.
-**Optional (costs QPU time, and I will not run it without your request):** one unsuppressed a=2 M3 cohort, about 6 jobs at roughly US$3.4 each. It also closes M1.
+**Optional (done):** the unsuppressed a=2 M3 cohort ran as part of the 12 jobs. M1 (Figure 2A mixing protocols) is partly addressed because Figure 3 now separates the protocols; Figure 2A still averages only standard-protocol Shor runs.
 
 ### C2. Success-set and guessing-floor errors
 **Where:** 3.2 (text under Eq. 1), 4.1, Figure 2A, Table 4, Table 6.

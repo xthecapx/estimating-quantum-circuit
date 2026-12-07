@@ -1,15 +1,15 @@
 {
-  "total_jobs": 2907,
-  "ibm_jobs": 2681,
+  "total_jobs": 2919,
+  "ibm_jobs": 2693,
   "braket_jobs": 226,
   "jobs_by_provider": {
-    "ibm": 2681,
+    "ibm": 2693,
     "rigetti": 216,
     "ionq": 10
   },
   "jobs_by_backend": {
     "ibm_fez": 1340,
-    "ibm_kingston": 1257,
+    "ibm_kingston": 1269,
     "Cepheus-1-108Q": 216,
     "ibm_marrakesh": 84,
     "Forte-1": 10
@@ -25,13 +25,13 @@
       "median_t2_us": 120.67
     },
     "ibm_kingston": {
-      "jobs": 1257,
+      "jobs": 1269,
       "configs": 211,
       "median_2q_error": 0.001379,
-      "median_1q_error": 0.00014,
+      "median_1q_error": 0.000126,
       "median_readout_error": 0.005371,
       "median_t1_us": 252.77,
-      "median_t2_us": 169.96
+      "median_t2_us": 170.06
     },
     "ibm_marrakesh": {
       "jobs": 84,
@@ -44,7 +44,7 @@
     }
   },
   "ibm_cost_seconds": {
-    "jobs_with_ru": 2277,
+    "jobs_with_ru": 2289,
     "median_s": 1.972,
     "mean_s": 2.002,
     "max_s": 2.829

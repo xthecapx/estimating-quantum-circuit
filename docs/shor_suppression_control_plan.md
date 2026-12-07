@@ -1,6 +1,6 @@
 # Shor suppression control on Kingston: plan (not submitted)
 
-Status: **ready to prepare. Nothing submitted.** The two code blockers are fixed and tested offline (December 6, 2026). No plan JSON exists yet, no IBM service was contacted.
+Status: **run and recovered December 6, 2026. Results: [shor_protocol_results.md](shor_protocol_results.md).** The 12 jobs are part of the paper corpus (2,919 jobs). The text below is the plan as written before submission.
 Context: [shor_sim_check.md](shor_sim_check.md). Source of the question: `papers/quantum-security-ground-truth/review.md`, item C1.
 
 ## Why this run
