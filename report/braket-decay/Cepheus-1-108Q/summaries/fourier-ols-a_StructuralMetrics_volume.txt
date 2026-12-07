@@ -3,8 +3,8 @@
 Dep. Variable:                success   R-squared:                       0.662
 Model:                            OLS   Adj. R-squared:                  0.631
 Method:                 Least Squares   F-statistic:                     13.53
-Date:                Tue, 01 Dec 2026   Prob (F-statistic):           4.27e-06
-Time:                        09:12:05   Log-Likelihood:                 22.854
+Date:                Sun, 06 Dec 2026   Prob (F-statistic):           4.27e-06
+Time:                        19:39:00   Log-Likelihood:                 22.854
 No. Observations:                  62   AIC:                            -33.71
 Df Residuals:                      56   BIC:                            -20.95
 Df Model:                           5                                         

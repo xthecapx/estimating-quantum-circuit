@@ -1,12 +1,12 @@
 # QAQS quality-estimation report
 
-Dataset `2fdcc81e9ec2` · chips: Cepheus-1-108Q, Forte-1, ibm_fez, ibm_kingston · providers: ibm, ionq, rigetti.
+Dataset `6b1a3d086cec` · chips: Cepheus-1-108Q, Forte-1, ibm_fez, ibm_kingston · providers: ibm, ionq, rigetti.
 
 | Campaign role | Jobs | Use |
 |---|---:|---|
 | train | 2564 | everything in this report |
 | validation | 252 | prospective validation only; never trained on |
-| exploratory | 20 | one-off studies; never trained on |
+| exploratory | 32 | one-off studies; never trained on |
 
 Scopes: `Cepheus-1-108Q`, `Forte-1`, `ibm_fez`, `ibm_kingston`, `provider_ibm`, `pooled`.
 

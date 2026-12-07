@@ -5,8 +5,8 @@ Model:                            GLM   Df Residuals:                       56
 Model Family:                Binomial   Df Model:                            5
 Link Function:                  Logit   Scale:                          1.0000
 Method:                          IRLS   Log-Likelihood:                -4452.5
-Date:                Tue, 01 Dec 2026   Deviance:                       8504.6
-Time:                        09:12:04   Pearson chi2:                 7.24e+03
+Date:                Sun, 06 Dec 2026   Deviance:                       8504.6
+Time:                        19:39:00   Pearson chi2:                 7.24e+03
 No. Iterations:                     6   Pseudo R-squ. (CS):              1.000
 Covariance Type:              cluster                                         
 ========================================================================================
