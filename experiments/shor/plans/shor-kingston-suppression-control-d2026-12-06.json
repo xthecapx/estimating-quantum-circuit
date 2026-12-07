@@ -1,0 +1,18 @@
+{
+  "backend": "ibm_kingston",
+  "campaign_id": "kingston-shor-suppression-control-v1-2026-12-06",
+  "window": 20261206,
+  "shots": 1024,
+  "optimization_level": 3,
+  "seed_transpiler": 11,
+  "order_seed": 202612067,
+  "planned_executions": 12,
+  "purpose": "Shor N=15 a=2 and a=4 M3 on ibm_kingston with twirling and dynamical decoupling varied; controls the suppression confound. Exploratory, never training data.",
+  "items": [
+    {"config": "SHOR-N15-A2-M3", "arm": "none", "runs": 4, "runtime_options": {"twirling": {"enable_gates": false}, "dynamical_decoupling": {"enable": false}}},
+    {"config": "SHOR-N15-A2-M3", "arm": "both", "runs": 2, "runtime_options": {"twirling": {"enable_gates": true}, "dynamical_decoupling": {"enable": true, "sequence_type": "XpXm"}}},
+    {"config": "SHOR-N15-A2-M3", "arm": "dd_only", "runs": 2, "runtime_options": {"twirling": {"enable_gates": false}, "dynamical_decoupling": {"enable": true, "sequence_type": "XpXm"}}},
+    {"config": "SHOR-N15-A2-M3", "arm": "tw_only", "runs": 2, "runtime_options": {"twirling": {"enable_gates": true}, "dynamical_decoupling": {"enable": false}}},
+    {"config": "SHOR-N15-A4-M3", "arm": "none", "runs": 2, "runtime_options": {"twirling": {"enable_gates": false}, "dynamical_decoupling": {"enable": false}}}
+  ]
+}

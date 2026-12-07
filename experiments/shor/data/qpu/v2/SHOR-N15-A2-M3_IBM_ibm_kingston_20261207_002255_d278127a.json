@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "algorithm": "SHOR",
+  "config_id": "SHOR-N15-A2-M3",
+  "execution_type": "IBM_QPU",
+  "backend_name": "ibm_kingston",
+  "campaign_id": "kingston-shor-suppression-control-v1-2026-12-06",
+  "window": 20261206,
+  "run_id": "d278127aa2024355bcc77df18b8a6215",
+  "status": "prepared",
+  "saved_at": "2026-12-07T00:22:55.839958+00:00",
+  "batch_id": null,
+  "config": {
+    "config_id": "SHOR-N15-A2-M3",
+    "N": 15,
+    "a": 2,
+    "num_control": 3,
+    "num_target": 4,
+    "num_qubits": 7,
+    "strategy": "swap_network",
+    "true_order": 4,
+    "description": "N=15 a=2 m=3 order-finding growth sweep",
+    "for_qpu": true,
+    "classical_random_prob": 0.25
+  },
+  "submission_journal": [],
+  "individual_results": [],
+  "artifact_directory": "artifacts/SHOR-N15-A2-M3_IBM_ibm_kingston_20261207_002255_d278127a",
+  "prepared_hash": "12ca4cf4d2dba185a2452fed6352a384dcef48387898461592adea10d6c8d8d1"
+}
