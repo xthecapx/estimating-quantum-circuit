@@ -462,6 +462,8 @@ def test_campaign_roles_keep_exploratory_and_validation_out_of_training() -> Non
     assert campaign_role("kingston-full-oracle-growth-v1-2026-11-11") == "train"
     assert campaign_role("marrakesh-validation-v1-2026-11-16") == "validation"
     assert campaign_role("fez-ghz-bv-transfer-v1-2026-11-23") == "exploratory"
+    assert campaign_role("kingston-shor-suppression-control-v1-2026-12-07") == "exploratory"
+    assert campaign_role("kingston-shor-suppression-control-v2-2027-01-02") == "exploratory"
     assert campaign_role("ankaa-3-dataset-v1-2027-01-10") == "train"  # a new provider needs no entry
 
     root = Path(__file__).resolve().parents[1]

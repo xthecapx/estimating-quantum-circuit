@@ -259,11 +259,16 @@ class RecordStore:
         planned_executions: int = 1,
         include_backend_properties: bool = False,
         execution_type: str = "IBM_QPU",
+        runtime_options: Optional[Dict[str, Any]] = None,
+        arm: Optional[str] = None,
     ) -> Path:
         """Transpile once with a fixed seed and freeze everything a job needs.
 
         Nothing is submitted. ALAP scheduling is used for static circuits so
         idle times are captured; dynamic circuits are transpiled unscheduled.
+        ``runtime_options`` (a plan item's override) is merged over the runner's
+        own options and the defaults. ``arm`` labels a controlled variant of one
+        config and is frozen in the payload.
         """
         if not 0 <= optimization_level <= 3 or shots < 1 or planned_executions < 1:
             raise ValueError("Invalid optimization level, shots or planned executions")
@@ -286,6 +291,8 @@ class RecordStore:
             isa, backend, include_backend_properties=include_backend_properties
         )
         payload = dict(item.payload)
+        if arm is not None:
+            payload["arm"] = arm
         if self.hooks.before_freeze is not None:
             report(f"{config_id}: calculating circuit metrics and error predictions")
             payload.update(self.hooks.before_freeze(item, isa, snapshot))
@@ -330,7 +337,9 @@ class RecordStore:
             "calibration_snapshot": snapshot,
             "payload": payload,
             "planned_executions_per_window": planned_executions,
-            "runtime_options": merge_options(DEFAULT_RUNTIME_OPTIONS, item.runtime_options),
+            "runtime_options": merge_options(
+                DEFAULT_RUNTIME_OPTIONS, merge_options(item.runtime_options or {}, runtime_options)
+            ),
         }
         write_json(artifacts / "prepared.json", prepared)
         journal = {
@@ -614,6 +623,12 @@ class Campaign:
              "order_seed": 7, "runs": 2,
              "items": [{"config": "GHZ4"}, {"config": "GHZ8", "runs": 1}]}
 
+        An item may carry ``runtime_options`` (merged over the runner's options)
+        and an ``arm`` label. A config may then appear once per distinct arm, so
+        one plan can hold controlled variants of the same circuit, for example
+        suppression on and off. Arms of one config share the logical circuit and
+        the transpiler seed; only the Runtime options differ.
+
         Manifest is written to ``<plan stem>_manifest.json`` next to the plan.
         """
         plan_path = Path(plan_path)
@@ -626,10 +641,17 @@ class Campaign:
         runs = [item.get("runs", default_runs) for item in items]
         if not items or any(isinstance(r, bool) or not isinstance(r, int) or r < 1 for r in runs):
             raise ValueError("Plan needs items, each with a positive integer 'runs'")
-        configs = [item["config"] for item in items]
-        if len(set(configs)) != len(configs):
-            raise ValueError("Plan lists a config more than once; use 'runs' instead")
-        for config_id in configs:
+        keys = [(item["config"], item.get("arm")) for item in items]
+        if len(set(keys)) != len(keys):
+            raise ValueError(
+                "Plan lists a config more than once; use 'runs' instead, or give each "
+                "repeated config a distinct 'arm'"
+            )
+        if any(
+            arm is not None and (not isinstance(arm, str) or not arm.strip()) for _, arm in keys
+        ):
+            raise ValueError("Plan item 'arm' must be a non-empty string")
+        for config_id in {config for config, _ in keys}:
             self.store.hooks.build(config_id)  # Unknown configs fail before any record.
         planned = plan.get("planned_executions", sum(runs))
         if sum(runs) > planned:
@@ -651,12 +673,15 @@ class Campaign:
                     campaign_id=plan["campaign_id"],
                     window=plan.get("window", 1),
                     planned_executions=planned,
+                    runtime_options=item.get("runtime_options"),
+                    arm=item.get("arm"),
                 )
             _, prepared, circuits = self.store.load(path)
             isa = circuits["isa.qpy"]
             entries.append(
                 {
                     "config": item["config"],
+                    **({"arm": item["arm"]} if item.get("arm") is not None else {}),
                     "runs": item_runs,
                     "record_path": str(path),
                     "calibrated_at": prepared["calibration_snapshot"]["calibrated_at"],

@@ -279,6 +279,62 @@ def test_submission_failure_is_journaled_and_not_retried(tmp_path, fez, monkeypa
         store.submit(path, fez)
 
 
+def test_plan_arms_share_a_config_and_differ_only_in_runtime_options(
+    tmp_path, fez, monkeypatch, runtime
+):
+    campaign = _experiment(GHZIBMExperiment, tmp_path, monkeypatch).campaign()
+    off = {"twirling": {"enable_gates": False}, "dynamical_decoupling": {"enable": False}}
+    on = {"twirling": {"enable_gates": True}, "dynamical_decoupling": {"enable": True}}
+    plan = _plan(
+        tmp_path,
+        items=[
+            {"config": "GHZ3", "arm": "none", "runs": 2, "runtime_options": off},
+            {"config": "GHZ3", "arm": "both", "runs": 1, "runtime_options": on},
+        ],
+        planned_executions=3,
+    )
+    manifest = campaign.prepare_plan(plan, runtime.service(fez))
+    assert [(i["config"], i["arm"], i["runs"]) for i in manifest["items"]] == [
+        ("GHZ3", "none", 2),
+        ("GHZ3", "both", 1),
+    ]
+    frozen = [campaign.store.load(Path(i["record_path"]))[1] for i in manifest["items"]]
+    assert [f["payload"]["arm"] for f in frozen] == ["none", "both"]
+    assert frozen[0]["runtime_options"]["twirling"]["enable_gates"] is False
+    assert frozen[0]["runtime_options"]["dynamical_decoupling"]["enable"] is False
+    assert frozen[1]["runtime_options"]["twirling"]["enable_gates"] is True
+    assert frozen[1]["runtime_options"]["dynamical_decoupling"]["enable"] is True
+    # The arms are one circuit: same logical and ISA circuit, same seed and shots.
+    for field in ("logical_circuit_hash", "isa_circuit_hash", "seed_transpiler", "shots"):
+        assert frozen[0][field] == frozen[1][field]
+    assert frozen[0]["run_id"] != frozen[1]["run_id"]
+    campaign.submit_manifest(Path(manifest["manifest_path"]), fez)
+    assert len(runtime.submitted) == 3  # Each arm sends only its own repetitions.
+
+
+@pytest.mark.parametrize(
+    "items",
+    [
+        [{"config": "GHZ3", "arm": "a"}, {"config": "GHZ3", "arm": "a"}],
+        [{"config": "GHZ3"}, {"config": "GHZ3"}],
+        [{"config": "GHZ3", "arm": "a"}, {"config": "GHZ3"}, {"config": "GHZ3"}],
+    ],
+)
+def test_plan_arm_does_not_allow_duplicate_keys(tmp_path, fez, monkeypatch, runtime, items):
+    campaign = _experiment(GHZIBMExperiment, tmp_path, monkeypatch).campaign()
+    with pytest.raises(ValueError, match="more than once"):
+        campaign.prepare_plan(_plan(tmp_path, items=items), runtime.service(fez))
+
+
+@pytest.mark.parametrize("arm", ["", "  ", 3])
+def test_plan_arm_must_be_a_nonempty_string(tmp_path, fez, monkeypatch, runtime, arm):
+    campaign = _experiment(GHZIBMExperiment, tmp_path, monkeypatch).campaign()
+    with pytest.raises(ValueError, match="arm"):
+        campaign.prepare_plan(
+            _plan(tmp_path, items=[{"config": "GHZ3", "arm": arm}]), runtime.service(fez)
+        )
+
+
 def test_runtime_options_hook_merges_onto_defaults(tmp_path, fez, monkeypatch):
     experiment = _experiment(GHZIBMExperiment, tmp_path, monkeypatch)
     experiment.get_runtime_options = lambda config: {"twirling": {"enable_gates": True}}

@@ -127,6 +127,9 @@ EXCLUDED_PREFIXES = (
 # carries a validation marker.
 VALIDATION_CAMPAIGN_MARKERS: tuple[str, ...] = ("-validation-v",)
 EXPLORATORY_CAMPAIGNS: frozenset[str] = frozenset({"fez-ghz-bv-transfer-v1-2026-11-23"})
+# Controlled-variant studies (one circuit run under different Runtime options) are never
+# training data, whatever their date.
+EXPLORATORY_CAMPAIGN_MARKERS: tuple[str, ...] = ("-suppression-control-v",)
 CAMPAIGN_ROLES: tuple[str, ...] = ("train", "validation", "exploratory")
 
 # Calibration-cycle validation holds out the latest windows of each chip until they
@@ -148,7 +151,9 @@ def campaign_role(campaign_id: str) -> str:
     """Role of a campaign: ``train``, ``validation`` or ``exploratory``."""
     if is_validation_campaign(campaign_id):
         return "validation"
-    if str(campaign_id) in EXPLORATORY_CAMPAIGNS:
+    if str(campaign_id) in EXPLORATORY_CAMPAIGNS or any(
+        marker in str(campaign_id) for marker in EXPLORATORY_CAMPAIGN_MARKERS
+    ):
         return "exploratory"
     return "train"
 
