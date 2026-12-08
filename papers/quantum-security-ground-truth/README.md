@@ -8,7 +8,7 @@
 
 The manuscript has been uploaded to Overleaf for advisor review. **All manuscript edits (`main.tex`, `references.bib`, and manual table updates) are now synced manually between this folder and Overleaf** — do not generate `.zip` or `.tar.gz` upload bundles.
 
-**Files to copy to Overleaf after the December 6, 2026 update (corpus of 2,919 jobs):** `main.tex`, the new `tables/shor_protocol.tex` (`\input` by `main.tex`), and the regenerated `figures/shor_n15_reality.pdf` and `figures/decay_wall.pdf`. `tables/benchmark_selection.tex`, `tables/shor_selection.tex`, `figures/security_infrastructure_map.pdf` and `references.bib` have no content change.
+**Files to copy to Overleaf (corpus of 2,919 jobs):** `main.tex`, `tables/shor_protocol.tex`, `figures/security_infrastructure_map.pdf`, `figures/shor_n15_reality.pdf`, and `figures/decay_wall.pdf`. `tables/benchmark_selection.tex`, `tables/shor_selection.tex`, and `references.bib` have no content change.
 
 ## Folder Contents
 

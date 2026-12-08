@@ -74,7 +74,7 @@ The defining signature of this community of practice is **calm, verifiable preci
 2. **Scope Every Quantitative Result:** Attach backend/provider, sample size (configurations and jobs), shot count, and uncertainty interval (95% bootstrap or Wilson interval) to empirical claims. Never present bare point estimates or unclustered job-level p-values across repeated runs.
 3. **Report Null, Floor, and Negative Results Prominently:** Treat noise-floor outcomes, small exploratory cohorts, and protocol confounders (such as error suppression enabled on only one workload) as primary scientific findings rather than hiding them in footnotes.
 4. **Zero Hype Vocabulary:** Ban promotional or dramatic adjectives in author voice (`revolutionary`, `groundbreaking`, `game-changing`, `devastating`, `unprecedented`, `mind-blowing`, `break the internet`). If referencing public hype, attribute it neutrally (*"Public commentary frequently suggests..."*).
-5. **Minimal-Acronym Plain English:** Spell out every abbreviation on first use. Keep total abbreviations small and universally recognized in the target venue; avoid opaque shorthand contractions or internal jargon in prose and figures.
+5. **Minimal-Acronym Plain English:** Spell out every abbreviation on first use. Keep total abbreviations small and universally recognized in the target venue; avoid opaque shorthand contractions or internal jargon in prose and figures. Avoid outdated buzzword labels such as `NISQ`; prefer concrete descriptions such as `current cloud QPUs`, `unencoded physical processors`, or `live hardware`.
 
 ---
 
