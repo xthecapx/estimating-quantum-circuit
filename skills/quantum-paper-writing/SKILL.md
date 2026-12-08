@@ -57,6 +57,7 @@ Use conventional, immediately recognizable section headings so peer reviewers ca
 4. **Paragraph and Sentence Architecture:**
    - Open every paragraph with a **clear, declarative topic sentence** (often concise and sharp), followed by mechanism, quantitative evidence, and interpretive boundary.
    - Write in **connected academic prose paragraphs (4–7 sentences)** rather than slide-deck bullet lists. Use numbered or inline transitions (*"First, ... Second, ... Finally, ..."* or *"Three regularities organize the numbers:"*) instead of bullets; reserve short bold lead-in paragraphs strictly for compact enumerations (e.g., limitations or contributions).
+   - **No em dashes in prose:** Do not use em dashes (`—` or `---`) in body text or captions (reserve `---` only for empty LaTeX table cells). Replace parenthetical or explanatory dashes with commas, parentheses, colons, or separate sentences. If a sentence genuinely requires an em dash, validate it with the user before keeping it.
    - Avoid repetitive `"Phrase: explanation"` sentence crutches and avoid clumsy `word1-word2` noun-stack compounds.
 5. **Neutral Figure and Table Integration:**
    - Introduce every table and figure explicitly in prose using neutral verbs: *"Table 2 collects..."*, *"Figure 3 displays..."*, *"Table 3 summarizes..."*.
@@ -97,5 +98,6 @@ Before locking any outline or manuscript draft, verify:
 - [ ] `Results` reports exact scopes, intervals, and noise-floor/negative outcomes neutrally.
 - [ ] `Discussion` separates what the data support from what they do not support, and lists concrete `Limitations`.
 - [ ] `Conclusions and Future Work` introduces no new results and names concrete next studies.
-- [ ] American English is consistent; prose uses connected paragraphs rather than bullet dumps; jargon contractions are removed.
+- [ ] American English is consistent; prose uses connected paragraphs rather than bullet dumps; jargon contractions and clumsy `word1-word2` compounds are removed.
+- [ ] Zero unapproved em dashes (`—` / `---`) appear in headings, captions, or body prose (any exception explicitly validated with the user).
 - [ ] Every DOI, standard ID, and pricing/roadmap citation is primary-source verified.

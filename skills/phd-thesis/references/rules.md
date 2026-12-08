@@ -18,7 +18,7 @@ Do not submit IBM, Rigetti, or IonQ jobs, or anything that spends QPU time or cr
 
 - Until the user declares v1, there is no backward compatibility. Replace superseded models and code paths instead of keeping legacy or versioned copies; git history is the archive. This does not cover deleting evidence a claim rests on, such as pre-registered predictions: ask first.
 - English for code, comments, filenames, reports, papers, and slides. Author-written Spanish prompts and frozen historical material may remain Spanish.
-- Paper repositories: preserve the author's voice. Make local edits, avoid word1-word2 compounds and repeated "phrase: explanation" sentences, and do not add plots or expand the text unless asked.
+- Paper repositories: preserve the author's voice. Make local edits, avoid em dashes (`—` / `---`) in prose (validate with the user if one is ever needed), avoid `word1-word2` compounds and repeated "phrase: explanation" sentences, and do not add plots or expand the text unless asked.
 
 ## Git
 
