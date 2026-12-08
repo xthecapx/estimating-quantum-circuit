@@ -59,7 +59,7 @@ def main():
     rows = [row + '\\' for row in rows]
     (tables / 'benchmark_selection.tex').write_text(r'''\begin{table*}[t]
 \centering\small
-\caption{Selected complete workload cohorts, not just their largest instances. Raw success is an equal-weight mean of backend--configuration means. Intervals resample configurations; IonQ is reported descriptively. QFT in the IonQ cohort consists of the three round-trip instances.}
+\caption{Selected complete workload cohorts, not just their largest instances. Raw success is an unweighted mean of backend--configuration means. Intervals resample configurations; IonQ is reported descriptively. QFT in the IonQ cohort consists of the three round-trip instances.}
 \label{tab:benchmarks}
 \begin{tabular}{llrrrrl}\toprule
 Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)\\\midrule
@@ -77,7 +77,7 @@ Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)
                     f"$[{lo},\\, {hi}]$ " + r'\\')
     (tables / 'shor_selection.tex').write_text(r'''\begin{table}[t]
 \centering\small
-\caption{Selected IBM Fez Shor ($N=15$) configurations. Normalized signal (\%) uses Eq.~\eqref{eq:signal} scaled by 100. Intervals bootstrap repeated jobs within each fixed configuration and describe repeat variability rather than population-level scaling.}
+\caption{Selected IBM Fez Shor ($N=15$) configurations. Normalized signal (\%) uses Eq.~\eqref{eq:signal} scaled by 100. Intervals bootstrap repeated jobs within each fixed configuration and describe repeat variability rather than population scaling.}
 \label{tab:shor}
 \begin{tabular}{rrrrl}\toprule
 $a$ & $M$ & Jobs & Signal (\%) & 95\% interval (\%)\\\midrule
