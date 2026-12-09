@@ -40,6 +40,9 @@ BRAKET_CSV = IBM_EXPORT_DIR / "braket-repetitions-v1" / "dataset.csv"
 
 BOOTSTRAP_DRAWS = 1000
 BOOTSTRAP_SEED = 42
+SHOR_CONTROL_CAMPAIGN_ID = "kingston-shor-suppression-control-v1-2026-12-06"
+SHOR_CONTROL_BACKEND = "ibm_kingston"
+SHOR_CONTROL_CONFIG_ID = "SHOR-N15-A2-M3"
 
 # Colorblind-safe Okabe-Ito palette
 PALETTE = {
@@ -139,6 +142,10 @@ def load_ibm_dataset() -> pd.DataFrame:
         "f.fidelity.hellinger_fidelity",
         "f.fidelity.tvd",
         "g.cost_rus",
+        "g.quantum_seconds",
+        "g.circuit_execution_seconds",
+        "g.run_seconds",
+        "g.queue_seconds",
         "g.twirling_gates",
         "g.dynamical_decoupling",
     ]
@@ -178,6 +185,8 @@ def load_braket_dataset() -> pd.DataFrame:
         "f.fidelity.dsr",
         "f.fidelity.hellinger_fidelity",
         "f.fidelity.tvd",
+        "g.submitted_at",
+        "g.finished_at",
     ]
     brk = pd.read_csv(BRAKET_CSV, usecols=usecols)
     brk["provider"] = np.where(
@@ -187,6 +196,9 @@ def load_braket_dataset() -> pd.DataFrame:
     )
     brk["exec_two_qubit_gates"] = brk["submitted.two_qubit_gates"]
     brk["exec_depth"] = brk["submitted.depth"]
+    submitted_utc = pd.to_datetime(brk["g.submitted_at"], utc=True)
+    finished_utc = pd.to_datetime(brk["g.finished_at"], utc=True)
+    brk["elapsed_seconds"] = (finished_utc - submitted_utc).dt.total_seconds()
     return brk
 
 
@@ -237,8 +249,26 @@ def build_empirical_table(combined: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def select_shor_control_subset(ibm_shor_jobs: pd.DataFrame) -> pd.DataFrame:
+    """Return all 10 same-batch Kingston base-2 M=3 control jobs across all 4 settings."""
+    sub = ibm_shor_jobs[
+        (ibm_shor_jobs["meta.campaign_id"] == SHOR_CONTROL_CAMPAIGN_ID)
+        & (ibm_shor_jobs["meta.backend_name"] == SHOR_CONTROL_BACKEND)
+        & (ibm_shor_jobs["meta.config_id"] == SHOR_CONTROL_CONFIG_ID)
+        & (ibm_shor_jobs["suppression"].isin(["twdd", "tw", "dd", "none"]))
+    ].copy()
+    if len(sub) != 10:
+        raise ValueError(f"Expected 10 base-2 control jobs, found {len(sub)}")
+    return sub
+
+
 def build_shor_detail(ibm: pd.DataFrame) -> pd.DataFrame:
-    shor = ibm[(ibm["meta.algorithm"] == "SHOR") & (ibm["suppression"] == "twdd")].copy()
+    """Original campaign protocol Shor detail (209 historical twdd jobs, excluding control batch)."""
+    shor = ibm[
+        (ibm["meta.algorithm"] == "SHOR")
+        & (ibm["suppression"] == "twdd")
+        & (ibm["meta.campaign_id"] != SHOR_CONTROL_CAMPAIGN_ID)
+    ].copy()
     # Ideal continued-fraction order-finding success is 0.50 for all N=15 configs
     ideal_success = 0.50
     shor["shor_norm_signal"] = (
@@ -336,9 +366,17 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
     # PANEL A: RSA-Breaking Stack Across ALL IBM Heron r2 Chips (Mean Success Rate)
     # =========================================================================
     ibm_all = combined[combined["provider"] == "ibm"].copy()
-    # Shor lines show the main protocol (twirling and DD on). Unsuppressed Shor jobs are
-    # corpus rows too; they appear in the Shor figure and control table.
-    ibm_all = ibm_all[~((ibm_all["meta.algorithm"] == "SHOR") & (ibm_all["suppression"] != "twdd"))]
+    # Shor lines show the original campaign protocol (209 historical twirling + DD jobs),
+    # keeping the 12-job Kingston control batch distinct.
+    ibm_all = ibm_all[
+        ~(
+            (ibm_all["meta.algorithm"] == "SHOR")
+            & (
+                (ibm_all["suppression"] != "twdd")
+                | (ibm_all["meta.campaign_id"] == SHOR_CONTROL_CAMPAIGN_ID)
+            )
+        )
+    ]
 
     # Aggregate to (backend, config_id) first so repeated runs weight each config equally
     ibm_cfg = ibm_all.groupby(
@@ -477,10 +515,10 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
         )
 
     # Include shaded-band key cleanly in legend
-    band_patch = mpatches.Patch(facecolor="#888888", edgecolor="#666666", alpha=0.22, label="Observed min–max range")
+    band_patch = mpatches.Patch(facecolor="#888888", edgecolor="#666666", alpha=0.22, label="Observed job range")
     handles, labels = ax2.get_legend_handles_labels()
     handles.append(band_patch)
-    labels.append("Observed min–max")
+    labels.append("Observed job range")
 
     ax2.set_title("B. QFT Round Trip Across Cloud Providers")
     ax2.set_xlabel("Circuit Width (Qubits)")
@@ -511,11 +549,12 @@ def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) ->
     P_ideal = 0.50 and P_random is the uniform-noise baseline for each M.
     0% = indistinguishable from random guessing; 100% = ideal noiseless QPU.
 
-    Panel A: standard protocol (twirling and DD on). Line = mean over IBM backends,
-             band = min-max across backends. Color encodes the base a.
-    Panel B: ibm_kingston, M=3, box plots per suppression setting and base a.
-             Boxes show IQR with median line, whiskers span min-max of jobs,
-             and n is the job count.
+    Panel A: original campaign protocol (209 historical twirling + DD jobs).
+             Line = mean over IBM backends, band = observed range across backend means.
+    Panel B: single-batch protocol control on ibm_kingston (SHOR-N15-A2-M3,
+             campaign kingston-shor-suppression-control-v1-2026-12-06):
+             box plots (median, IQR, and min-max whiskers) across all four
+             configurations (twdd n=2, tw n=2, dd n=2, none n=4).
     """
     from matplotlib.lines import Line2D
     from matplotlib.colors import to_rgba
@@ -525,7 +564,7 @@ def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) ->
         1, 2, figsize=(11.2, 4.1), gridspec_kw={"wspace": 0.24}
     )
 
-    # Panel A: independent Y-axis zoomed to standard-protocol signal range
+    # Panel A: original campaign protocol signal across IBM Heron r2 backends
     ax.axhline(0.0, color="#444444", linestyle=":", linewidth=1.2, zorder=1)
     for base_a in [4, 2, 7]:
         sub = shor_df[shor_df["base_a"] == base_a]
@@ -534,7 +573,7 @@ def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) ->
         ax.plot(g.index, g["min"], color=colors[base_a], linewidth=0.7, alpha=0.45, zorder=3)
         ax.plot(g.index, g["max"], color=colors[base_a], linewidth=0.7, alpha=0.45, zorder=3)
         ax.plot(g.index, g["mean"], color=colors[base_a], linewidth=2.3, label=f"a = {base_a}", zorder=4)
-    ax.set_title("A. Standard Protocol (IBM Heron r2)")
+    ax.set_title("A. Original Campaign Protocol (IBM Heron r2)")
     ax.set_xlabel("Counting Qubits M")
     ax.set_ylabel("Normalized Signal (%)")
     ax.set_xlim(1.7, 6.3)
@@ -545,7 +584,7 @@ def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) ->
     handles.append(Line2D([], [], color="#444444", linestyle=":", linewidth=1.2))
     labels.append("Random baseline (0%)")
     handles.append(mpatches.Patch(facecolor="#888888", edgecolor="#666666", alpha=0.22))
-    labels.append("Min–max across backends")
+    labels.append("Range across backends")
     ax.legend(
         handles,
         labels,
@@ -557,73 +596,60 @@ def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) ->
         fontsize=7.8,
     )
 
-    # Panel B: independent Y-axis with box plots by execution setting
-    kt = ibm_shor_jobs[
-        (ibm_shor_jobs["meta.backend_name"] == "ibm_kingston")
-        & ((ibm_shor_jobs["a.num_qubits"] - 4) == 3)
-        & (ibm_shor_jobs["config.a"].isin([2, 4]))
-    ]
-    order = [
-        ("twdd", "Twirling + DD\n(standard)"),
-        ("tw", "Twirling\nonly"),
-        ("dd", "DD\nonly"),
-        ("none", "Both\noff"),
+    # Panel B: single-batch base-2 control across all four configurations (box plots, no dots)
+    ctrl = select_shor_control_subset(ibm_shor_jobs)
+    conditions = [
+        ("twdd", "Twirling + DD\nenabled", "#D55E00"),
+        ("tw", "Twirling\nonly", "#E69F00"),
+        ("dd", "DD\nonly", "#009E73"),
+        ("none", "Both\ndisabled", "#0072B2"),
     ]
     bx.axhline(0.0, color="#444444", linestyle=":", linewidth=1.2, zorder=1)
-    for i, (key, _) in enumerate(order):
-        present = []
-        for base_a in (2, 4):
-            vals = kt[(kt["config.a"] == base_a) & (kt["suppression"] == key)]["shor_norm_signal"].to_numpy() * 100.0
-            if len(vals) > 0:
-                present.append((base_a, vals))
-        offsets = [-0.18, 0.18] if len(present) == 2 else [0.0]
-        for (base_a, vals), dx in zip(present, offsets):
-            pos = i + dx
-            col = colors[base_a]
-            bp = bx.boxplot(
-                [vals],
-                positions=[pos],
-                widths=0.28,
-                patch_artist=True,
-                whis=(0, 100),
-                manage_ticks=False,
-                zorder=4,
-                boxprops={"facecolor": to_rgba(col, 0.25), "edgecolor": col, "linewidth": 1.5},
-                medianprops={"color": col, "linewidth": 2.2},
-                whiskerprops={"color": col, "linewidth": 1.3},
-                capprops={"color": col, "linewidth": 1.3},
-            )
-            bx.text(
-                pos,
-                vals.max() + 2.8,
-                f"n={len(vals)}",
-                ha="center",
-                va="bottom",
-                fontsize=7.2,
-                color=col,
-            )
+    for i, (key, _, col) in enumerate(conditions):
+        vals = ctrl[ctrl["suppression"] == key]["shor_norm_signal"].to_numpy() * 100.0
+        bx.boxplot(
+            [vals],
+            positions=[i],
+            widths=0.38,
+            patch_artist=True,
+            whis=(0, 100),
+            manage_ticks=False,
+            zorder=4,
+            boxprops={"facecolor": to_rgba(col, 0.25), "edgecolor": col, "linewidth": 1.6},
+            medianprops={"color": col, "linewidth": 2.3},
+            whiskerprops={"color": col, "linewidth": 1.4},
+            capprops={"color": col, "linewidth": 1.4},
+        )
+        bx.text(
+            i,
+            float(np.max(vals)) + 3.0,
+            f"n={len(vals)}",
+            ha="center",
+            va="bottom",
+            fontsize=8.0,
+            color=col,
+            fontweight="bold",
+        )
 
-    bx.set_xticks(range(len(order)))
-    bx.set_xticklabels([lbl for _, lbl in order], fontsize=8.0)
-    bx.set_xlim(-0.55, len(order) - 0.45)
-    bx.set_ylim(-42.0, 105.0)
-    bx.set_yticks([-40, -20, 0, 20, 40, 60, 80, 100])
-    bx.set_title("B. IBM Kingston (M = 3)")
-    bx.set_xlabel("Execution Setting")
+    bx.set_xticks(range(len(conditions)))
+    bx.set_xticklabels([lbl for _, lbl, _ in conditions], fontsize=8.0)
+    bx.set_xlim(-0.55, len(conditions) - 0.45)
+    bx.set_ylim(-15.0, 92.0)
+    bx.set_yticks([-10, 0, 20, 40, 60, 80])
+    bx.set_title("B. IBM Kingston (a = 2, M = 3)")
+    bx.set_xlabel("Execution Configuration")
     bx.set_ylabel("Normalized Signal (%)")
 
     b_handles = [
-        mpatches.Patch(facecolor=to_rgba(colors[2], 0.25), edgecolor=colors[2], linewidth=1.5),
-        mpatches.Patch(facecolor=to_rgba(colors[4], 0.25), edgecolor=colors[4], linewidth=1.5),
         Line2D([], [], color="#444444", linestyle=":", linewidth=1.2),
     ]
-    b_labels = ["a = 2", "a = 4", "Random baseline (0%)"]
+    b_labels = ["Random baseline (0%)"]
     bx.legend(
         b_handles,
         b_labels,
         loc="upper center",
         bbox_to_anchor=(0.5, -0.22),
-        ncol=3,
+        ncol=1,
         frameon=True,
         framealpha=0.95,
         fontsize=7.8,
@@ -634,268 +660,234 @@ def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) ->
     plt.close(fig)
 
 
-def plot_capability_gap_roadmap() -> None:
-    """Clean, minimal two-panel Capability Gap & Hardware Roadmap figure.
-    Design rule: zero arrows, zero shaded boxes, ultra-short 1-line labels,
-    compact legends; detailed specifications stay in roadmaps table and prose.
+def build_runtime_summary_table(ibm: pd.DataFrame, brk: pd.DataFrame) -> pd.DataFrame:
+    """Disjoint four-cohort execution-time and shot summary across all 2,919 jobs."""
+    ibm_ru = ibm[ibm["g.cost_rus"].notna()].copy()
+    ibm_ru["qpu_usage_s"] = ibm_ru["g.cost_rus"] * 60.0
+    ibm_old = ibm[ibm["g.cost_rus"].isna()].copy()
 
-    Panel A: Log-log scale gap (2026 empirical NISQ vs FTQC roadmaps vs Shor).
-    Panel B: 2026–2034 public hardware roadmap timeline for IBM, IonQ, and Rigetti.
-    """
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(11.2, 4.1), gridspec_kw={"width_ratios": [1.0, 1.12], "wspace": 0.26}
-    )
+    rigetti = brk[brk["meta.backend_name"] == "Cepheus-1-108Q"].copy()
+    ionq = brk[brk["meta.backend_name"] == "Forte-1"].copy()
 
-    # =========================================================================
-    # PANEL A: Minimal Log-Log Capability Gap (Zero boxes, zero arrows)
-    # =========================================================================
-    ax1.scatter(
-        [10],
-        [500],
-        color="#0072B2",
-        marker="o",
-        s=75,
-        zorder=5,
-        label="2026 NISQ (empirical)",
-    )
-    ax1.text(10, 1.3e3, "2026 NISQ", ha="center", va="bottom", fontsize=7.8, color="#0072B2", fontweight="bold")
-
-    ax1.plot([200, 2000], [1e8, 1e9], color="#009E73", linestyle="-", linewidth=2.0, zorder=3)
-    ax1.scatter(
-        [200, 2000],
-        [1e8, 1e9],
-        color="#009E73",
-        marker="s",
-        s=68,
-        zorder=5,
-        label="IBM FTQC roadmap",
-    )
-    ax1.text(160, 2.2e7, "Starling (2029)", ha="center", va="top", fontsize=7.7, color="#007A59", fontweight="bold")
-    ax1.text(1600, 1.8e8, "Blue Jay (2033+)", ha="center", va="top", fontsize=7.7, color="#007A59", fontweight="bold")
-
-    ax1.scatter(
-        [60000],
-        [1e12],
-        color="#CC79A7",
-        marker="*",
-        s=140,
-        zorder=5,
-        label="IonQ FTQC target",
-    )
-    ax1.text(48000, 3.0e12, "IonQ (2030)", ha="center", va="bottom", fontsize=7.8, color="#882255", fontweight="bold")
-
-    ax1.scatter(
-        [2330, 4098],
-        [1.26e11, 3e9],
-        color="#D55E00",
-        marker="X",
-        s=85,
-        zorder=6,
-        label="Shor break thresholds",
-    )
-    ax1.text(2330, 3.2e11, "ECC-256", ha="center", va="bottom", fontsize=7.8, color="#A63603", fontweight="bold")
-    ax1.text(8.5e3, 3e9, "RSA-2048", ha="left", va="center", fontsize=7.8, color="#A63603", fontweight="bold")
-
-    ax1.set_xscale("log")
-    ax1.set_yscale("log")
-    ax1.set_xlim(2, 2.5e5)
-    ax1.set_ylim(50, 3e13)
-    ax1.set_xlabel("Active / Logical Qubits (log scale)")
-    ax1.set_ylabel("Usable Gate Budget (log scale)")
-    ax1.set_title("A. Scale Gap: NISQ vs. Roadmaps & Shor")
-    ax1.legend(
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.18),
-        ncol=2,
-        frameon=True,
-        framealpha=0.95,
-        fontsize=7.6,
-    )
-
-    # =========================================================================
-    # PANEL B: Minimal 2026–2034 Public Hardware Roadmaps (IBM, IonQ, Rigetti)
-    # =========================================================================
-    tracks = [
-        ("Rigetti", 0, "#D55E00"),
-        ("IonQ", 1, "#CC79A7"),
-        ("IBM", 2, "#009E73"),
+    rows: list[dict[str, Any]] = [
+        {
+            "cohort_id": "ibm_heron_ru",
+            "cohort": "IBM Heron r2, RU records",
+            "provider": "ibm",
+            "jobs": int(len(ibm_ru)),
+            "shots_per_job": int(ibm_ru["meta.shots"].median()),
+            "total_shots": int(ibm_ru["meta.shots"].sum()),
+            "qpu_usage_unit": "seconds (g.cost_rus * 60)",
+            "total_qpu_usage_s": round(float(ibm_ru["qpu_usage_s"].sum()), 1),
+            "median_qpu_usage_s": round(float(ibm_ru["qpu_usage_s"].median()), 3),
+            "min_qpu_usage_s": round(float(ibm_ru["qpu_usage_s"].min()), 3),
+            "max_qpu_usage_s": round(float(ibm_ru["qpu_usage_s"].max()), 3),
+            "median_circuit_exec_s": round(float(ibm_ru["g.circuit_execution_seconds"].median()), 3),
+            "median_active_run_s": round(float(ibm_ru["g.run_seconds"].median()), 2),
+            "median_queue_wait_s": round(float(ibm_ru["g.queue_seconds"].median()), 1),
+            "median_elapsed_s": None,
+            "telemetry_note": "Resource Unit telemetry (1 RU = 60 s QPU usage); submission-to-completion not summarized because queue wait and active run are separated.",
+        },
+        {
+            "cohort_id": "ibm_fez_whole_s",
+            "cohort": "IBM Fez, older whole-second records",
+            "provider": "ibm",
+            "jobs": int(len(ibm_old)),
+            "shots_per_job": int(ibm_old["meta.shots"].median()),
+            "total_shots": int(ibm_old["meta.shots"].sum()),
+            "qpu_usage_unit": "whole seconds (g.quantum_seconds)",
+            "total_qpu_usage_s": round(float(ibm_old["g.quantum_seconds"].sum()), 1),
+            "median_qpu_usage_s": round(float(ibm_old["g.quantum_seconds"].median()), 1),
+            "min_qpu_usage_s": round(float(ibm_old["g.quantum_seconds"].min()), 1),
+            "max_qpu_usage_s": round(float(ibm_old["g.quantum_seconds"].max()), 1),
+            "median_circuit_exec_s": None,
+            "median_active_run_s": round(float(ibm_old["g.run_seconds"].median()), 2),
+            "median_queue_wait_s": round(float(ibm_old["g.queue_seconds"].median()), 1),
+            "median_elapsed_s": None,
+            "telemetry_note": "Earlier whole-second IBM usage schema on ibm_fez; circuit execution time not logged.",
+        },
+        {
+            "cohort_id": "rigetti_braket",
+            "cohort": "Rigetti Cepheus-1-108Q, Braket",
+            "provider": "rigetti",
+            "jobs": int(len(rigetti)),
+            "shots_per_job": int(rigetti["meta.shots"].median()),
+            "total_shots": int(rigetti["meta.shots"].sum()),
+            "qpu_usage_unit": "not isolated",
+            "total_qpu_usage_s": None,
+            "median_qpu_usage_s": None,
+            "min_qpu_usage_s": None,
+            "max_qpu_usage_s": None,
+            "median_circuit_exec_s": None,
+            "median_active_run_s": None,
+            "median_queue_wait_s": None,
+            "median_elapsed_s": round(float(rigetti["elapsed_seconds"].median()), 1),
+            "telemetry_note": "Braket export logs shot counts and UTC submission-to-completion elapsed time (combining queue, compilation, and execution).",
+        },
+        {
+            "cohort_id": "ionq_braket",
+            "cohort": "IonQ Forte-1, Braket, exploratory",
+            "provider": "ionq",
+            "jobs": int(len(ionq)),
+            "shots_per_job": int(ionq["meta.shots"].median()),
+            "total_shots": int(ionq["meta.shots"].sum()),
+            "qpu_usage_unit": "not isolated",
+            "total_qpu_usage_s": None,
+            "median_qpu_usage_s": None,
+            "min_qpu_usage_s": None,
+            "max_qpu_usage_s": None,
+            "median_circuit_exec_s": None,
+            "median_active_run_s": None,
+            "median_queue_wait_s": None,
+            "median_elapsed_s": round(float(ionq["elapsed_seconds"].median()), 1),
+            "telemetry_note": "Exploratory 100-shot runs; Braket export logs shot counts and UTC submission-to-completion elapsed time only.",
+        },
     ]
 
-    for _, y, col in tracks:
-        ax2.axhline(y, color=col, alpha=0.25, linewidth=2.2, zorder=1)
-
-    def add_pt(y: float, year: float, label: str, color: str, marker: str, dy: float = 0.17, size: int = 62) -> None:
-        ax2.scatter([year], [y], color=color, marker=marker, s=size, zorder=5, edgecolors="white", linewidths=0.5)
-        ax2.text(
-            year,
-            y + dy,
-            label,
-            ha="center",
-            va="bottom" if dy > 0 else "top",
-            fontsize=7.6,
-            color="#222222",
+    df = pd.DataFrame(rows)
+    if int(df["jobs"].sum()) != len(ibm) + len(brk):
+        raise ValueError(
+            f"Runtime summary cohort sum mismatch: {int(df['jobs'].sum())} vs {len(ibm) + len(brk)}"
         )
-
-    # IBM
-    add_pt(2, 2026.0, "Heron r2", "#0072B2", "o", dy=0.17)
-    add_pt(2, 2029.0, "Starling", "#009E73", "s", dy=0.17)
-    add_pt(2, 2033.0, "Blue Jay", "#009E73", "s", dy=0.17)
-
-    # IonQ
-    add_pt(1, 2026.0, "Forte-1", "#0072B2", "o", dy=0.17)
-    add_pt(1, 2027.8, "10k–20k phys.", "#CC79A7", "^", dy=-0.18)
-    add_pt(1, 2030.0, "2030 target", "#CC79A7", "s", dy=0.17)
-
-    # Rigetti
-    add_pt(0, 2026.0, "Cepheus 108q", "#0072B2", "o", dy=0.17)
-    add_pt(0, 2029.3, "~1k phys.", "#D55E00", "^", dy=0.17)
-
-    ax2.set_yticks([t[1] for t in tracks])
-    ax2.set_yticklabels([t[0] for t in tracks], fontsize=8.6, fontweight="bold")
-    ax2.set_xlim(2025.2, 2034.2)
-    ax2.set_ylim(-0.48, 2.58)
-    ax2.set_xticks([2026, 2028, 2030, 2032, 2034])
-    ax2.set_xlabel("Year")
-    ax2.set_title("B. Public Hardware Roadmaps (2026–2034)")
-    ax2.grid(axis="y", visible=False)
-
-    leg_handles = [
-        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor="#0072B2", markersize=6.5, label="Tested (2026)"),
-        plt.Line2D([0], [0], marker="^", color="w", markerfacecolor="#666666", markersize=6.5, label="Physical target"),
-        plt.Line2D([0], [0], marker="s", color="w", markerfacecolor="#009E73", markersize=6.5, label="Logical target"),
-    ]
-    ax2.legend(
-        handles=leg_handles,
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.18),
-        ncol=3,
-        frameon=True,
-        framealpha=0.95,
-        fontsize=7.6,
-    )
-
-    for ext in ("pdf", "png"):
-        fig.savefig(FIGURES_DIR / f"capability_gap_roadmap.{ext}")
-    plt.close(fig)
+    return df
 
 
-# Published public cloud tariffs (snapshot 2026-12-04; verify primary pages before submission)
-IBM_USD_PER_RU = {
-    "payg": 96.0,     # $96 / RU ($1.60 / QPU-second)
-    "flex": 72.0,     # $72 / RU ($1.20 / QPU-second; 400 min / $28,800 annual floor)
-    "premium": 48.0,  # $48 / RU ($0.80 / QPU-second; 5,200 min / $249,600 annual floor)
-}
-BRAKET_TASK_USD = 0.30
-BRAKET_SHOT_USD = {
-    "Cepheus-1-108Q": 0.000425,
-    "Forte-1": 0.08000,
-}
-
-
-def build_pricing_table(ibm: pd.DataFrame, brk: pd.DataFrame) -> pd.DataFrame:
-    """Observed cloud QPU billing (IBM RUs + AWS Braket tariffs), no prediction models."""
-    rows: list[dict[str, Any]] = []
-
-    # IBM observed RU billing (per backend & overall, plus Shor spotlight)
-    ibm_ru = ibm.dropna(subset=["g.cost_rus"]).copy()
-    ibm_ru["cost_s"] = ibm_ru["g.cost_rus"] * 60.0
-
-    for label, sub in [
-        ("IBM Heron r2 (all RU-reported jobs)", ibm_ru),
-        ("IBM Heron r2 (Shor N=15)", ibm_ru[ibm_ru["meta.algorithm"] == "SHOR"]),
-        ("IBM Heron r2 (Grover 2–5q)", ibm_ru[ibm_ru["meta.algorithm"] == "GROVER"]),
-    ]:
-        total_ru = float(sub["g.cost_rus"].sum())
-        med_ru = float(sub["g.cost_rus"].median())
-        med_s = float(sub["cost_s"].median())
-        max_s = float(sub["cost_s"].max())
-        rows.append({
-            "platform": "IBM Quantum",
-            "hardware_or_service": label,
-            "billing_unit": "Resource Unit (1 RU = 60 s QPU)",
-            "observed_jobs": int(len(sub)),
-            "shots_per_job": 1024,
-            "observed_total_usage": f"{total_ru:.3f} RU ({total_ru * 60:.1f} s)",
-            "median_per_job_usd": round(med_ru * IBM_USD_PER_RU["payg"], 2),
-            "normalized_1024_shot_usd": round(med_ru * IBM_USD_PER_RU["payg"], 2),
-            "observed_cohort_usd": round(total_ru * IBM_USD_PER_RU["payg"], 2),
-            "notes": f"PAYG $96/RU (med {med_s:.2f}s, max {max_s:.2f}s); Flex $72/RU; Premium $48/RU",
-        })
-
-    # AWS Braket exact tariffs
-    for backend, rate in BRAKET_SHOT_USD.items():
-        sub = brk[brk["meta.backend_name"] == backend]
-        shots = int(sub["meta.shots"].median())
-        per_job = BRAKET_TASK_USD + rate * shots
-        norm_1024 = BRAKET_TASK_USD + rate * 1024
-        total_usd = float((BRAKET_TASK_USD + rate * sub["meta.shots"]).sum())
-        rows.append({
-            "platform": "Amazon Braket",
-            "hardware_or_service": f"Rigetti {backend}" if "Cepheus" in backend else f"IonQ {backend} (exploratory)",
-            "billing_unit": f"${BRAKET_TASK_USD:.2f}/task + ${rate:.6f}/shot",
-            "observed_jobs": int(len(sub)),
-            "shots_per_job": shots,
-            "observed_total_usage": f"{int(sub['meta.shots'].sum()):,} shots",
-            "median_per_job_usd": round(per_job, 2),
-            "normalized_1024_shot_usd": round(norm_1024, 2),
-            "observed_cohort_usd": round(total_usd, 2),
-            "notes": (
-                "10k shots = $4.55/task"
-                if "Cepheus" in backend
-                else "2.5k-shot mitigation floor = $200.30; 10k shots = $800.30"
-            ),
-        })
-
-    # Commercial error-management & managed function layers (public catalog/marketplace baselines)
-    rows.append({
-        "platform": "IBM Quantum Catalog",
-        "hardware_or_service": "Qiskit Functions (incl. Qedma QESEM)",
-        "billing_unit": "Enterprise plan + RUs (quantum + classical)",
-        "observed_jobs": None,
-        "shots_per_job": None,
-        "observed_total_usage": "Gated (Flex / Premium)",
-        "median_per_job_usd": None,
-        "normalized_1024_shot_usd": None,
-        "observed_cohort_usd": None,
-        "notes": "Requires Flex ($28.8k/yr floor) or Premium ($249.6k/yr floor); mitigation adds QPU-time multipliers",
-    })
-    rows.append({
-        "platform": "Q-CTRL (AWS / IBM)",
-        "hardware_or_service": "Fire Opal / Performance Management",
-        "billing_unit": "SaaS subscription + underlying QPU fees",
-        "observed_jobs": None,
-        "shots_per_job": None,
-        "observed_total_usage": "Commercial SaaS / Function",
-        "median_per_job_usd": None,
-        "normalized_1024_shot_usd": None,
-        "observed_cohort_usd": None,
-        "notes": "AWS Marketplace tier starts ~$5,000/mo ($60k/yr) plus QPU runtime; error suppression only (not QEC)",
-    })
-    return pd.DataFrame(rows)
-
-
-def write_pricing_markdown(df: pd.DataFrame, path: Path) -> None:
+def write_runtime_summary_markdown(df: pd.DataFrame, path: Path) -> None:
     lines = [
-        "# Observed Cloud QPU & Error-Management Pricing (No Cost Prediction Models)",
+        "# Execution Time and Shot Summary (2,919 Completed Jobs)",
         "",
-        "IBM USD figures use published Pay-As-You-Go ($96/RU = $1.60/QPU-s); Flex ($72/RU) and Premium ($48/RU) require annual commitments. Commercial middleware rows reflect public catalog/marketplace baselines as of 2026-12-04 (verify primary listings at submission).",
+        "Four disjoint cohorts covering all 2,919 completed jobs (2,693 IBM Heron r2 and 226 Amazon Braket). Commercial pricing is outside scope; all quantities are physical execution times, job timestamps, and shot counts from frozen exports.",
         "",
-        "| Platform | Hardware / Service | Billing Unit | Observed Jobs | Shots/Job | Observed Usage | Per-Job USD | 1,024-Shot USD | Cohort USD | Notes |",
-        "|---|---|---|---:|---:|---|---:|---:|---:|---|",
+        "| Cohort | Jobs | Shots/job | Total shots | Total reported QPU usage | Median reported QPU usage | Median circuit execution | Median active job runtime | Median submission-to-completion time |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for _, r in df.iterrows():
-        def fmt_int(v: Any) -> str:
-            return "—" if pd.isna(v) or v is None else f"{int(v):,}"
-        def fmt_usd(v: Any) -> str:
-            return "—" if pd.isna(v) or v is None else f"${float(v):,.2f}"
+        cid = r["cohort_id"]
+        if cid == "ibm_heron_ru":
+            tot_qpu = f"{float(r['total_qpu_usage_s']):,.1f} s"
+            med_qpu = f"{float(r['median_qpu_usage_s']):.3f} s"
+            med_circ = f"{float(r['median_circuit_exec_s']):.3f} s"
+            med_run = f"{float(r['median_active_run_s']):.2f} s"
+            med_elap = "Not summarized"
+        elif cid == "ibm_fez_whole_s":
+            tot_qpu = f"{int(round(float(r['total_qpu_usage_s']))):,} whole s"
+            med_qpu = f"{int(round(float(r['median_qpu_usage_s'])))} whole s"
+            med_circ = "Not isolated"
+            med_run = f"{float(r['median_active_run_s']):.2f} s"
+            med_elap = "Not summarized"
+        else:
+            tot_qpu = "Not isolated"
+            med_qpu = "Not isolated"
+            med_circ = "Not isolated"
+            med_run = "Not isolated"
+            med_elap = f"{float(r['median_elapsed_s']):.1f} s"
 
         lines.append(
-            f"| {r['platform']} | {r['hardware_or_service']} | {r['billing_unit']} | "
-            f"{fmt_int(r['observed_jobs'])} | {fmt_int(r['shots_per_job'])} | {r['observed_total_usage']} | "
-            f"{fmt_usd(r['median_per_job_usd'])} | {fmt_usd(r['normalized_1024_shot_usd'])} | "
-            f"{fmt_usd(r['observed_cohort_usd'])} | {r['notes']} |"
+            f"| {r['cohort']} | {int(r['jobs']):,} | {int(r['shots_per_job']):,} | {int(r['total_shots']):,} | "
+            f"{tot_qpu} | {med_qpu} | {med_circ} | {med_run} | {med_elap} |"
         )
+    lines.append("")
+    lines.append("Notes: IBM reported QPU usage equals `g.cost_rus * 60` for the 2,289 RU-logged jobs and `g.quantum_seconds` for the 404 older `ibm_fez` jobs. Active job runtime is `g.run_seconds` (running to finished). Median IBM queue wait (`g.queue_seconds`, created to running) is 526.4 s across all 2,693 IBM jobs. Braket submission-to-completion time (`g.finished_at - g.submitted_at` in UTC) combines queueing, compilation, and execution.")
     path.write_text("\n".join(lines) + "\n")
+
+
+def write_shor_by_protocol(ibm: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """Write full Shor protocol breakdown keeping historical and control cohorts distinct."""
+    shor_jobs = ibm[ibm["meta.algorithm"] == "SHOR"].copy()
+    shor_jobs["shor_norm_signal"] = (
+        (shor_jobs["f.fidelity.success_rate"] - shor_jobs["config.classical_random_prob"])
+        / (0.5 - shor_jobs["config.classical_random_prob"])
+    )
+    shor_jobs["cohort"] = np.where(
+        shor_jobs["meta.campaign_id"] == SHOR_CONTROL_CAMPAIGN_ID,
+        "control",
+        "historical",
+    )
+    grouped = (
+        shor_jobs.groupby(["meta.backend_name", "meta.config_id", "cohort", "suppression"])
+        .agg(
+            jobs=("shor_norm_signal", "size"),
+            signal_mean=("shor_norm_signal", "mean"),
+            signal_min=("shor_norm_signal", "min"),
+            signal_max=("shor_norm_signal", "max"),
+        )
+        .round(4)
+        .reset_index()
+    )
+    grouped.to_csv(path, index=False)
+    return shor_jobs
+
+
+def build_summary_metrics(combined: pd.DataFrame, ibm: pd.DataFrame, brk: pd.DataFrame, shor_jobs: pd.DataFrame) -> dict[str, Any]:
+    """Build machine-readable summary_metrics.json with temporal telemetry and zero currency."""
+    ibm_ru = ibm[ibm["g.cost_rus"].notna()].copy()
+    qpu_s = ibm_ru["g.cost_rus"] * 60.0
+    ibm_old = ibm[ibm["g.cost_rus"].isna()].copy()
+    cal_summary = {}
+    for chip, g in ibm.groupby("meta.backend_name"):
+        cal_summary[chip] = {
+            "jobs": int(len(g)),
+            "configs": int(g["meta.config_id"].nunique()),
+            "median_2q_error": round(float(g["c.two_qubit_gate_error.median"].median()), 6),
+            "median_1q_error": round(float(g["c.one_qubit_gate_error.median"].median()), 6),
+            "median_readout_error": round(float(g["c.readout_error.median"].median()), 6),
+            "median_t1_us": round(float(g["c.t1_us.median"].median()), 2),
+            "median_t2_us": round(float(g["c.t2_us.median"].median()), 2),
+        }
+
+    ctrl = select_shor_control_subset(shor_jobs)
+    ctrl_stats = {}
+    for arm in ("twdd", "tw", "dd", "none"):
+        vals = ctrl[ctrl["suppression"] == arm]["shor_norm_signal"].to_numpy()
+        ctrl_stats[arm] = {
+            "jobs": int(len(vals)),
+            "mean_signal": round(float(np.mean(vals)), 4),
+            "min_signal": round(float(np.min(vals)), 4),
+            "max_signal": round(float(np.max(vals)), 4),
+        }
+
+    rigetti = brk[brk["meta.backend_name"] == "Cepheus-1-108Q"]
+    ionq = brk[brk["meta.backend_name"] == "Forte-1"]
+
+    return {
+        "total_jobs": int(len(combined)),
+        "ibm_jobs": int(len(ibm)),
+        "braket_jobs": int(len(brk)),
+        "jobs_by_provider": {k: int(v) for k, v in combined["provider"].value_counts().items()},
+        "jobs_by_backend": {k: int(v) for k, v in combined["meta.backend_name"].value_counts().items()},
+        "ibm_calibration_medians": cal_summary,
+        "ibm_qpu_usage_seconds": {
+            "unit": "seconds (g.cost_rus * 60)",
+            "jobs_with_ru": int(len(qpu_s)),
+            "total_s": round(float(qpu_s.sum()), 1),
+            "median_s": round(float(qpu_s.median()), 3),
+            "mean_s": round(float(qpu_s.mean()), 3),
+            "min_s": round(float(qpu_s.min()), 3),
+            "max_s": round(float(qpu_s.max()), 3),
+            "median_circuit_execution_s": round(float(ibm_ru["g.circuit_execution_seconds"].median()), 3),
+            "median_active_run_s": round(float(ibm_ru["g.run_seconds"].median()), 2),
+            "all_ibm_median_queue_s": round(float(ibm["g.queue_seconds"].median()), 1),
+            "older_whole_second_jobs": int(len(ibm_old)),
+            "older_whole_second_total_s": int(round(float(ibm_old["g.quantum_seconds"].sum()))),
+            "older_whole_second_median_s": int(round(float(ibm_old["g.quantum_seconds"].median()))),
+            "older_whole_second_median_active_run_s": round(float(ibm_old["g.run_seconds"].median()), 2),
+        },
+        "braket_telemetry": {
+            "rigetti_jobs": int(len(rigetti)),
+            "rigetti_total_shots": int(rigetti["meta.shots"].sum()),
+            "rigetti_median_elapsed_s": round(float(rigetti["elapsed_seconds"].median()), 1),
+            "ionq_jobs": int(len(ionq)),
+            "ionq_total_shots": int(ionq["meta.shots"].sum()),
+            "ionq_median_elapsed_s": round(float(ionq["elapsed_seconds"].median()), 1),
+        },
+        "shor_control_comparison": {
+            "campaign_id": SHOR_CONTROL_CAMPAIGN_ID,
+            "backend": SHOR_CONTROL_BACKEND,
+            "config_id": SHOR_CONTROL_CONFIG_ID,
+            "arms": ctrl_stats,
+        },
+        "bootstrap_config": {"draws": BOOTSTRAP_DRAWS, "seed": BOOTSTRAP_SEED},
+    }
 
 
 def write_markdown_table(df: pd.DataFrame, path: Path) -> None:
@@ -955,12 +947,12 @@ def main() -> None:
     empirical_tbl.to_csv(ARTIFACTS_DIR / "empirical_benchmark_summary.csv", index=False)
     write_markdown_table(empirical_tbl, ARTIFACTS_DIR / "empirical_benchmark_summary.md")
 
-    # 1b. Observed cloud QPU & middleware pricing table
-    pricing_tbl = build_pricing_table(ibm, brk)
-    pricing_tbl.to_csv(ARTIFACTS_DIR / "observed_cloud_pricing.csv", index=False)
-    write_pricing_markdown(pricing_tbl, ARTIFACTS_DIR / "observed_cloud_pricing.md")
+    # 1b. Execution-time and shot summary table (four disjoint cohorts, zero currency)
+    runtime_tbl = build_runtime_summary_table(ibm, brk)
+    runtime_tbl.to_csv(ARTIFACTS_DIR / "execution_time_summary.csv", index=False)
+    write_runtime_summary_markdown(runtime_tbl, ARTIFACTS_DIR / "execution_time_summary.md")
 
-    # 2. Shor N=15 diagnostic detail
+    # 2. Shor N=15 diagnostic detail (209 historical original-protocol jobs)
     shor_df = build_shor_detail(ibm)
     shor_df.to_csv(ARTIFACTS_DIR / "shor_n15_detail.csv", index=False)
 
@@ -970,50 +962,14 @@ def main() -> None:
     qft_pe_df = build_width_scaling(combined, ["QFT", "PHASE-ESTIMATION"])
     qft_pe_df.to_csv(ARTIFACTS_DIR / "qft_qpe_scaling_detail.csv", index=False)
 
-    # 4. Machine-readable audit summary JSON
-    cost_s = ibm["g.cost_rus"].dropna() * 60.0
-    cal_summary = {}
-    for chip, g in ibm.groupby("meta.backend_name"):
-        cal_summary[chip] = {
-            "jobs": int(len(g)),
-            "configs": int(g["meta.config_id"].nunique()),
-            "median_2q_error": round(float(g["c.two_qubit_gate_error.median"].median()), 6),
-            "median_1q_error": round(float(g["c.one_qubit_gate_error.median"].median()), 6),
-            "median_readout_error": round(float(g["c.readout_error.median"].median()), 6),
-            "median_t1_us": round(float(g["c.t1_us.median"].median()), 2),
-            "median_t2_us": round(float(g["c.t2_us.median"].median()), 2),
-        }
-
-    summary = {
-        "total_jobs": int(len(combined)),
-        "ibm_jobs": int(len(ibm)),
-        "braket_jobs": int(len(brk)),
-        "jobs_by_provider": {k: int(v) for k, v in combined["provider"].value_counts().items()},
-        "jobs_by_backend": {k: int(v) for k, v in combined["meta.backend_name"].value_counts().items()},
-        "ibm_calibration_medians": cal_summary,
-        "ibm_cost_seconds": {
-            "jobs_with_ru": int(len(cost_s)),
-            "median_s": round(float(cost_s.median()), 3),
-            "mean_s": round(float(cost_s.mean()), 3),
-            "max_s": round(float(cost_s.max()), 3),
-        },
-        "bootstrap_config": {"draws": BOOTSTRAP_DRAWS, "seed": BOOTSTRAP_SEED},
-    }
+    # 4. Full Shor protocol breakdown (historical vs control preserved) and summary JSON
+    shor_jobs = write_shor_by_protocol(ibm, ARTIFACTS_DIR / "shor_n15_by_protocol.csv")
+    summary = build_summary_metrics(combined, ibm, brk, shor_jobs)
     (ARTIFACTS_DIR / "summary_metrics.json").write_text(json.dumps(summary, indent=2) + "\n")
 
-    # 5. Publication figures (semantic names — no fixed figure numbers)
+    # 5. Active publication figures
     plot_decay_wall(combined)
-    shor_jobs = ibm[ibm["meta.algorithm"] == "SHOR"].copy()
-    shor_jobs["shor_norm_signal"] = (
-        (shor_jobs["f.fidelity.success_rate"] - shor_jobs["config.classical_random_prob"])
-        / (0.5 - shor_jobs["config.classical_random_prob"])
-    )
-    shor_jobs.groupby(["meta.backend_name", "meta.config_id", "suppression"]).agg(
-        jobs=("shor_norm_signal", "size"), signal_mean=("shor_norm_signal", "mean"),
-        signal_min=("shor_norm_signal", "min"), signal_max=("shor_norm_signal", "max"),
-    ).round(4).reset_index().to_csv(ARTIFACTS_DIR / "shor_n15_by_protocol.csv", index=False)
     plot_shor_n15_reality(shor_df, shor_jobs)
-    plot_capability_gap_roadmap()
 
     print(f"OK: Audited {len(combined)} jobs (IBM={len(ibm)}, Braket={len(brk)}).")
     print(f"Artifacts -> {ARTIFACTS_DIR}")

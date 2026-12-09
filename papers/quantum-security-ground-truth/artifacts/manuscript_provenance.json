@@ -15,6 +15,24 @@
     "ibm_kingston": 1269,
     "ibm_marrakesh": 84
   },
+  "runtime_cohorts": {
+    "ibm_heron_ru": 2289,
+    "ibm_fez_whole_s": 404,
+    "rigetti_braket": 216,
+    "ionq_braket": 10
+  },
+  "shor_control": {
+    "campaign_id": "kingston-shor-suppression-control-v1-2026-12-06",
+    "backend": "ibm_kingston",
+    "config_id": "SHOR-N15-A2-M3",
+    "selected_jobs": 10,
+    "arms": {
+      "dd": 2,
+      "none": 4,
+      "tw": 2,
+      "twdd": 2
+    }
+  },
   "bootstrap": {
     "draws": 1000,
     "seed": 42,

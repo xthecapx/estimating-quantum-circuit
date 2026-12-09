@@ -25,22 +25,38 @@ def module(name, file):
 
 def main():
     tables = PAPER / 'tables'
+    artifacts = PAPER / 'artifacts'
     tables.mkdir(exist_ok=True)
+    artifacts.mkdir(exist_ok=True)
     q = module('ground_truth', PAPER / 'scripts/build_qsec_ground_truth_artifacts.py')
     ibm, braket = q.load_ibm_dataset(), q.load_braket_dataset()
     assert len(ibm) == 2693 and len(braket) == 226
+    braket['suppression'] = 'none'
     combined = pd.concat([ibm, braket], ignore_index=True)
+
+    # Refresh derived numerical artifacts from the frozen exports.
     benchmark = q.build_empirical_table(combined)
+    benchmark.to_csv(artifacts / 'empirical_benchmark_summary.csv', index=False)
+    q.write_markdown_table(benchmark, artifacts / 'empirical_benchmark_summary.md')
+
+    runtime = q.build_runtime_summary_table(ibm, braket)
+    runtime.to_csv(artifacts / 'execution_time_summary.csv', index=False)
+    q.write_runtime_summary_markdown(runtime, artifacts / 'execution_time_summary.md')
+
     shor = q.build_shor_detail(ibm)
-    # Only the empirical figures used in this manuscript are rebuilt here.
+    shor.to_csv(artifacts / 'shor_n15_detail.csv', index=False)
+    shor_jobs = q.write_shor_by_protocol(ibm, artifacts / 'shor_n15_by_protocol.csv')
+
+    summary = q.build_summary_metrics(combined, ibm, braket, shor_jobs)
+    (artifacts / 'summary_metrics.json').write_text(json.dumps(summary, indent=2) + '\n')
+
+    # Only the three active manuscript figures are rebuilt here.
     q.setup_plot_style()
     q.plot_decay_wall(combined)
-    shor_jobs = ibm[ibm['meta.algorithm'] == 'SHOR'].copy()
-    shor_jobs['shor_norm_signal'] = ((shor_jobs['f.fidelity.success_rate'] - shor_jobs['config.classical_random_prob'])
-                                     / (0.5 - shor_jobs['config.classical_random_prob']))
     q.plot_shor_n15_reality(shor, shor_jobs)
     security = module('security', PAPER / 'scripts/build_qsec_security_diagrams.py')
     security.main()
+
     selections = [('ibm_fez', 'GHZ'), ('ibm_fez', 'BERNSTEIN-VAZIRANI'),
                   ('ibm_fez', 'GROVER'), ('ibm_kingston', 'GROVER'),
                   ('Cepheus-1-108Q', 'GROVER'), ('Forte-1', 'QFT')]
@@ -64,6 +80,7 @@ def main():
 \begin{tabular}{llrrrrl}\toprule
 Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)\\\midrule
 ''' + '\n'.join(rows) + '\n' + r'\bottomrule\end{tabular}\end{table*}' + '\n')
+
     def fmt_pct(val: float) -> str:
         s = f"{100 * val:.1f}"
         return f"${s}$" if val < 0 else s
@@ -77,45 +94,75 @@ Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)
                     f"$[{lo},\\, {hi}]$ " + r'\\')
     (tables / 'shor_selection.tex').write_text(r'''\begin{table}[t]
 \centering\small
-\caption{Selected IBM Fez Shor ($N=15$) configurations. Normalized signal (\%) uses Eq.~\eqref{eq:signal} scaled by 100. Intervals bootstrap repeated jobs within each fixed configuration and describe repeat variability rather than population scaling.}
+\caption{Selected IBM Fez Shor ($N=15$) configurations under the original campaign protocol. Normalized signal (\%) uses Eq.~\eqref{eq:signal} scaled by 100. Intervals bootstrap repeated jobs within each fixed configuration and describe repeat variability rather than population scaling.}
 \label{tab:shor}
 \begin{tabular}{rrrrl}\toprule
 $a$ & $M$ & Jobs & Signal (\%) & 95\% interval (\%)\\\midrule
 ''' + '\n'.join(rows) + '\n' + r'\bottomrule\end{tabular}\end{table}' + '\n')
-    # Kingston M=3 Shor jobs by suppression protocol, straight from the corpus.
-    labels = {'none': ('off', 'off'), 'dd': ('off', 'on'), 'tw': ('on', 'off'), 'twdd': ('on', 'on')}
-    order = ['none', 'twdd', 'dd', 'tw']
-    ctrl = shor_jobs[(shor_jobs['meta.backend_name'] == 'ibm_kingston') & (shor_jobs['meta.config_id'].isin(['SHOR-N15-A2-M3', 'SHOR-N15-A4-M3']))]
-    rows = []
-    for a in (2, 4):
-        for proto in order:
-            g = ctrl[(ctrl['config.a'] == a) & (ctrl['suppression'] == proto)]
-            if len(g):
-                tw, dd = labels[proto]
-                value = 100 * g['shor_norm_signal'].mean()
-                text = f"${value:.1f}$" if value < 0 else f"{value:.1f}"
-                rows.append(f"$a={a}$, $M=3$ & {tw} & {dd} & {len(g)} & {text} \\\\")
-    (tables / 'shor_protocol.tex').write_text(r"""\begin{table}[t]
+
+    # Disjoint four-cohort execution-time summary table generated from the shared runtime summary.
+    rt_rows = []
+    for _, r in runtime.iterrows():
+        cid = r['cohort_id']
+        if cid == 'ibm_heron_ru':
+            tot_qpu = f"{float(r['total_qpu_usage_s']):,.1f}~s"
+            med_qpu = f"{float(r['median_qpu_usage_s']):.3f}~s"
+            med_run = f"{float(r['median_active_run_s']):.2f}~s"
+            med_elap = 'Not summarized'
+        elif cid == 'ibm_fez_whole_s':
+            tot_qpu = f"{int(round(float(r['total_qpu_usage_s']))):,}~whole~s"
+            med_qpu = f"{int(round(float(r['median_qpu_usage_s'])))}~whole~s"
+            med_run = f"{float(r['median_active_run_s']):.2f}~s"
+            med_elap = 'Not summarized'
+        else:
+            tot_qpu = 'Not isolated'
+            med_qpu = 'Not isolated'
+            med_run = 'Not isolated'
+            med_elap = f"{float(r['median_elapsed_s']):.1f}~s"
+        rt_rows.append(
+            f"{r['cohort']} & {int(r['jobs']):,} & {int(r['shots_per_job']):,} & "
+            f"{tot_qpu} & {med_qpu} & {med_run} & {med_elap} " + r'\\'
+        )
+    (tables / 'runtime_summary.tex').write_text(r'''\begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\caption{Shor ($N=15$) normalized signal on \backend{ibm\_kingston} at $M=3$ by suppression protocol. Signal is the normalized signal of Eq.~\eqref{eq:signal} scaled by 100, averaged over the jobs in each row. DD denotes dynamical decoupling. Rows with two jobs are descriptive.}
-\label{tab:shor_protocol}
-\begin{tabular}{lccrr}\toprule
-Circuit & Twirling & DD & Jobs & Signal (\%)\\\midrule
-""" + '\n'.join(rows) + '\n' + r"\bottomrule\end{tabular}\end{table}" + '\n')
+\caption{Recorded execution time and shot budgets across four disjoint cohorts summing to all 2,919 completed jobs. IBM reported QPU usage converts Resource Unit (RU) telemetry at 60~s per RU for the 2,289 RU records and reports whole seconds directly for the 404 older records on \backend{ibm\_fez}. Active job runtime measures provider running to finished timestamps. Amazon Braket elapsed time measures submission to completion in UTC, combining queueing, provider processing, and execution, and is not comparable to isolated IBM QPU usage or active runtime.}
+\label{tab:runtime}
+\begin{tabular}{lrrrrrr}\toprule
+Cohort & Jobs & Shots/job & Total QPU usage & Med.\ QPU usage & Med.\ active run & Med.\ elapsed\\\midrule
+''' + '\n'.join(rt_rows) + '\n' + r'\bottomrule\end{tabular}\end{table*}' + '\n')
+
+    # Confirm the control subset used in Figure 3B matches expected counts.
+    ctrl = q.select_shor_control_subset(shor_jobs)
+
     exports = REPO / 'experiments/dataset_out'
     manifest = json.loads((exports / 'dataset_manifest.json').read_text())
     inputs = [exports / 'dataset_manifest.json'] + [exports / p['file'] for p in manifest['parts']]
     inputs.append(exports / 'braket-repetitions-v1/dataset.csv')
-    provenance = {'snapshot_date': '2026-12-06', 'jobs': len(combined),
-                  'reproduction_software': {name: importlib.metadata.version(name) for name in
-                                            ('qiskit-qward', 'qiskit', 'numpy', 'pandas', 'matplotlib')},
-                  'jobs_by_backend': combined.groupby('meta.backend_name').size().to_dict(),
-                  'bootstrap': {'draws': q.BOOTSTRAP_DRAWS, 'seed': q.BOOTSTRAP_SEED,
-                                'family_unit': 'backend-configuration mean',
-                                'shor_interval_unit': 'repeated job within fixed backend/configuration'},
-                  'input_sha256': {str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}}
-    (PAPER / 'artifacts/manuscript_provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
-    print('Prepared three tables, three figures and provenance for 2,919 jobs.')
+    provenance = {
+        'snapshot_date': '2026-12-06',
+        'jobs': len(combined),
+        'reproduction_software': {name: importlib.metadata.version(name) for name in
+                                  ('qiskit-qward', 'qiskit', 'numpy', 'pandas', 'matplotlib')},
+        'jobs_by_backend': combined.groupby('meta.backend_name').size().to_dict(),
+        'runtime_cohorts': {r['cohort_id']: int(r['jobs']) for _, r in runtime.iterrows()},
+        'shor_control': {
+            'campaign_id': q.SHOR_CONTROL_CAMPAIGN_ID,
+            'backend': q.SHOR_CONTROL_BACKEND,
+            'config_id': q.SHOR_CONTROL_CONFIG_ID,
+            'selected_jobs': int(len(ctrl)),
+            'arms': ctrl.groupby('suppression').size().to_dict(),
+        },
+        'bootstrap': {
+            'draws': q.BOOTSTRAP_DRAWS,
+            'seed': q.BOOTSTRAP_SEED,
+            'family_unit': 'backend-configuration mean',
+            'shor_interval_unit': 'repeated job within fixed backend/configuration',
+        },
+        'input_sha256': {str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},
+    }
+    (artifacts / 'manuscript_provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
+    print('Prepared three tables (benchmark_selection, shor_selection, runtime_summary), '
+          'three figures, runtime summary artifacts, and provenance for 2,919 jobs.')
 
 
 if __name__ == '__main__':

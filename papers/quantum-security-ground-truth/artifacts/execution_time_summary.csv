@@ -1,0 +1,5 @@
+cohort_id,cohort,provider,jobs,shots_per_job,total_shots,qpu_usage_unit,total_qpu_usage_s,median_qpu_usage_s,min_qpu_usage_s,max_qpu_usage_s,median_circuit_exec_s,median_active_run_s,median_queue_wait_s,median_elapsed_s,telemetry_note
+ibm_heron_ru,"IBM Heron r2, RU records",ibm,2289,1024,2343936,seconds (g.cost_rus * 60),4582.0,1.972,1.967,2.829,0.27,4.92,1407.8,,Resource Unit telemetry (1 RU = 60 s QPU usage); submission-to-completion not summarized because queue wait and active run are separated.
+ibm_fez_whole_s,"IBM Fez, older whole-second records",ibm,404,1024,413696,whole seconds (g.quantum_seconds),816.0,2.0,2.0,3.0,,4.62,191.3,,Earlier whole-second IBM usage schema on ibm_fez; circuit execution time not logged.
+rigetti_braket,"Rigetti Cepheus-1-108Q, Braket",rigetti,216,1024,221184,not isolated,,,,,,,,209.2,"Braket export logs shot counts and UTC submission-to-completion elapsed time (combining queue, compilation, and execution)."
+ionq_braket,"IonQ Forte-1, Braket, exploratory",ionq,10,100,1000,not isolated,,,,,,,,433.0,Exploratory 100-shot runs; Braket export logs shot counts and UTC submission-to-completion elapsed time only.

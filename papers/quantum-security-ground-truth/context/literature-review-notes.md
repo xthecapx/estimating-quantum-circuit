@@ -1,3 +1,5 @@
+> **Historical research record (December 5, 2026):** These notes archive background literature syntheses compiled for an earlier draft, including Q9 cloud pricing material removed from the active manuscript on December 9, 2026. Historical text is preserved for provenance only and does not describe the revised manuscript or Overleaf submission deliverables.
+
 # Literature Review Notes (Questions, Answers, and Reference Links)
 Consolidated archive of the 11 literature-review research questions, structured answers, primary-source links, and Elicit paper summaries compiled for *Empirical Limits of Cloud Quantum Computing for Software Security*.
 Active manuscript bibliography lives in [`references.bib`](references.bib).

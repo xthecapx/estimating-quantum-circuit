@@ -1,3 +1,5 @@
+> **Historical review record (December 6, 2026):** This file documents an earlier manuscript revision before commercial cloud pricing was removed and replaced with execution time reporting on December 9, 2026. It is preserved verbatim for provenance and does not describe the current active manuscript or submission deliverables.
+
 # Review round 1: "Empirical Limits of Cloud Quantum Computing for Software Security"
 
 Reviewed: `main.tex` (13-page PDF, built 2026-12-06), `tables/`, `figures/`, `artifacts/`, `scripts/`, `references.bib`, `context/literature-review-notes.md`, and the raw exports in `experiments/dataset_out/` (2,681 IBM rows plus 226 Braket rows).
