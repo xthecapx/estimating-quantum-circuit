@@ -1,13 +1,15 @@
 \begin{table}[t]
-\centering\small
-\caption{Selected IBM Fez Shor ($N=15$) configurations under the original campaign protocol. Normalized signal (\%) uses Eq.~\eqref{eq:signal} scaled by 100. Intervals bootstrap repeated jobs within each fixed configuration and describe repeat variability rather than population scaling.}
-\label{tab:shor}
-\begin{tabular}{rrrrl}\toprule
-$a$ & $M$ & Jobs & Signal (\%) & 95\% interval (\%)\\\midrule
+\caption{Selected IBM Fez Shor ($N=15$) configurations under the original campaign protocol. Normalized signal (\%) uses Eq.~\eqref{eq:signal} scaled by 100. Intervals are 95\% percentile bootstrap intervals resampling repeated jobs within each fixed configuration (1,000 draws, seed 42) and describe repeat variability rather than population scaling.}\label{tab:shor}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}rrrrl}
+\toprule
+$a$ & $M$ & Jobs & Signal (\%) & 95\% interval (\%)\\
+\midrule
 2 & 3 & 6 & 4.4 & $[-0.6,\, 11.2]$ \\
 2 & 6 & 6 & 1.1 & $[-0.2,\, 2.4]$ \\
 4 & 3 & 8 & 37.4 & $[27.1,\, 48.0]$ \\
 4 & 6 & 6 & 7.4 & $[4.6,\, 10.8]$ \\
 7 & 3 & 14 & 0.3 & $[-3.8,\, 4.2]$ \\
 7 & 6 & 6 & $-0.7$ & $[-1.0,\, -0.4]$ \\
-\bottomrule\end{tabular}\end{table}
+\botrule
+\end{tabular*}
+\end{table}

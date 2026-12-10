@@ -40,12 +40,17 @@ TIERS = {
 
 def setup_style() -> None:
     plt.rcParams.update({
-        "font.family": "DejaVu Sans",
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
         "font.size": 9,
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "savefig.facecolor": "white",
         "savefig.dpi": 300,
         "savefig.bbox": "tight",
         "savefig.pad_inches": 0.12,
-        "pdf.fonttype": 42,  # TrueType embedding for crisp vector text in Overleaf
+        "pdf.fonttype": 42,  # TrueType embedding for crisp vector text
+        "ps.fonttype": 42,
     })
 
 
@@ -288,14 +293,14 @@ def build_security_infrastructure_map() -> None:
     ax.text(
         0.25,
         5.38,
-        "Cryptographic Dependencies Across Production Software Infrastructure (M1–M8)",
+        "Cryptographic dependencies across production software infrastructure (M1–M8)",
         ha="left",
         va="center",
-        fontsize=12.0,
+        fontsize=11.5,
         fontweight="bold",
         color="#111827",
     )
-    ax.plot([0.25, 11.95], [5.14, 5.14], color="#E5E7EB", linewidth=0.9)
+    ax.plot([0.25, 11.95], [5.14, 5.14], color="#E5E7EB", linewidth=1.0)
 
     # Column grid: 5 equal cards in top row; columns 1..4 aligned in bottom row
     w_box = 2.08
@@ -315,11 +320,11 @@ def build_security_infrastructure_map() -> None:
         boxstyle="round,pad=0.0,rounding_size=0.10",
         facecolor="#F9FAFB",
         edgecolor="#D1D5DB",
-        linewidth=0.9,
+        linewidth=1.0,
         zorder=0,
     )
     ax.add_patch(top_lane)
-    ax.text(0.36, 4.74, "Runtime Request & Data Path", fontsize=8.4, fontweight="bold", color="#374151", va="center")
+    ax.text(0.36, 4.74, "Runtime request and data path", fontsize=8.4, fontweight="bold", color="#374151", va="center")
 
     # Bottom container: aligned tightly around M3..M4
     bot_left = xs[1] - 0.18
@@ -331,14 +336,14 @@ def build_security_infrastructure_map() -> None:
         boxstyle="round,pad=0.0,rounding_size=0.10",
         facecolor="#F9FAFB",
         edgecolor="#D1D5DB",
-        linewidth=0.9,
+        linewidth=1.0,
         zorder=0,
     )
     ax.add_patch(bot_lane)
     ax.text(
         xs[1],
         0.90,
-        "Supporting Security Infrastructure & Supply Chain",
+        "Supporting security infrastructure and supply chain",
         fontsize=8.4,
         fontweight="bold",
         color="#374151",

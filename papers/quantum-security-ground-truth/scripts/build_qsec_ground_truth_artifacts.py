@@ -75,7 +75,8 @@ BACKEND_LABELS = {
 
 def setup_plot_style() -> None:
     plt.rcParams.update({
-        "font.family": "DejaVu Sans",
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
         "font.size": 9,
         "axes.titlesize": 10,
         "axes.titleweight": "bold",
@@ -88,6 +89,11 @@ def setup_plot_style() -> None:
         "axes.grid": True,
         "grid.alpha": 0.25,
         "grid.linestyle": "--",
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "savefig.facecolor": "white",
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
         "figure.dpi": 150,
         "savefig.dpi": 300,
         "savefig.bbox": "tight",
@@ -419,7 +425,7 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
         pe_ibm["f.fidelity.success_rate"] * 100,
         color="#0072B2",
         linewidth=2.3,
-        label="Phase Estimation",
+        label="Phase estimation",
         zorder=4,
     )
     ax1.plot(
@@ -436,7 +442,7 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
         color="#E69F00",
         linestyle="--",
         linewidth=2.2,
-        label="Shor N=15 (a=4)",
+        label="Shor N = 15 (a = 4)",
         zorder=4,
     )
     ax1.plot(
@@ -444,13 +450,14 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
         shor_gen["f.fidelity.success_rate"] * 100,
         color="#D55E00",
         linewidth=2.3,
-        label="Shor N=15 (a=2, 7)",
+        label="Shor N = 15 (a = 2, 7)",
         zorder=5,
     )
 
-    ax1.set_title("A. Order-Finding Components (IBM Heron r2)")
-    ax1.set_xlabel("Circuit Width (Qubits)")
-    ax1.set_ylabel("Success Rate (%)")
+    ax1.text(-0.11, 1.04, "a", transform=ax1.transAxes, fontsize=11, fontweight="bold", va="bottom", ha="left")
+    ax1.set_title("Order-finding components (IBM Heron r2)", pad=8)
+    ax1.set_xlabel("Circuit width (qubits)")
+    ax1.set_ylabel("Success rate (%)")
     ax1.set_xlim(1.6, 11.4)
     ax1.set_ylim(-2, 104)
     ax1.set_xticks(range(2, 12))
@@ -502,8 +509,8 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
                 alpha=0.16,
                 zorder=2,
             )
-            ax2.plot(sub["a.num_qubits"], sub["min"] * 100, color=color, linewidth=0.7, alpha=0.45, zorder=3)
-            ax2.plot(sub["a.num_qubits"], sub["max"] * 100, color=color, linewidth=0.7, alpha=0.45, zorder=3)
+            ax2.plot(sub["a.num_qubits"], sub["min"] * 100, color=color, linewidth=1.0, alpha=0.45, zorder=3)
+            ax2.plot(sub["a.num_qubits"], sub["max"] * 100, color=color, linewidth=1.0, alpha=0.45, zorder=3)
         ax2.plot(
             sub["a.num_qubits"],
             sub["mean"] * 100,
@@ -520,9 +527,10 @@ def plot_decay_wall(combined: pd.DataFrame) -> None:
     handles.append(band_patch)
     labels.append("Observed job range")
 
-    ax2.set_title("B. QFT Round Trip Across Cloud Providers")
-    ax2.set_xlabel("Circuit Width (Qubits)")
-    ax2.set_ylabel("Success Rate (%)")
+    ax2.text(-0.11, 1.04, "b", transform=ax2.transAxes, fontsize=11, fontweight="bold", va="bottom", ha="left")
+    ax2.set_title("QFT round trip across cloud providers", pad=8)
+    ax2.set_xlabel("Circuit width (qubits)")
+    ax2.set_ylabel("Success rate (%)")
     ax2.set_xlim(1.6, 11.4)
     ax2.set_ylim(-2, 104)
     ax2.set_xticks(range(2, 12))
@@ -570,12 +578,13 @@ def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) ->
         sub = shor_df[shor_df["base_a"] == base_a]
         g = sub.groupby("counting_M")["norm_signal_mean"].agg(["mean", "min", "max"]).sort_index() * 100.0
         ax.fill_between(g.index, g["min"], g["max"], color=colors[base_a], alpha=0.16, zorder=2)
-        ax.plot(g.index, g["min"], color=colors[base_a], linewidth=0.7, alpha=0.45, zorder=3)
-        ax.plot(g.index, g["max"], color=colors[base_a], linewidth=0.7, alpha=0.45, zorder=3)
+        ax.plot(g.index, g["min"], color=colors[base_a], linewidth=1.0, alpha=0.45, zorder=3)
+        ax.plot(g.index, g["max"], color=colors[base_a], linewidth=1.0, alpha=0.45, zorder=3)
         ax.plot(g.index, g["mean"], color=colors[base_a], linewidth=2.3, label=f"a = {base_a}", zorder=4)
-    ax.set_title("A. Original Campaign Protocol (IBM Heron r2)")
-    ax.set_xlabel("Counting Qubits M")
-    ax.set_ylabel("Normalized Signal (%)")
+    ax.text(-0.11, 1.04, "a", transform=ax.transAxes, fontsize=11, fontweight="bold", va="bottom", ha="left")
+    ax.set_title("Original campaign protocol (IBM Heron r2)", pad=8)
+    ax.set_xlabel("Counting qubits M")
+    ax.set_ylabel("Normalized signal (%)")
     ax.set_xlim(1.7, 6.3)
     ax.set_xticks([2, 3, 4, 5, 6])
     ax.set_ylim(-10.0, 50.0)
@@ -636,9 +645,10 @@ def plot_shor_n15_reality(shor_df: pd.DataFrame, ibm_shor_jobs: pd.DataFrame) ->
     bx.set_xlim(-0.55, len(conditions) - 0.45)
     bx.set_ylim(-15.0, 92.0)
     bx.set_yticks([-10, 0, 20, 40, 60, 80])
-    bx.set_title("B. IBM Kingston (a = 2, M = 3)")
-    bx.set_xlabel("Execution Configuration")
-    bx.set_ylabel("Normalized Signal (%)")
+    bx.text(-0.11, 1.04, "b", transform=bx.transAxes, fontsize=11, fontweight="bold", va="bottom", ha="left")
+    bx.set_title("IBM Kingston (a = 2, M = 3)", pad=8)
+    bx.set_xlabel("Execution configuration")
+    bx.set_ylabel("Normalized signal (%)")
 
     b_handles = [
         Line2D([], [], color="#444444", linestyle=":", linewidth=1.2),

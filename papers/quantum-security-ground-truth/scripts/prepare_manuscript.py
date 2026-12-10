@@ -73,13 +73,16 @@ def main():
                     f"{int(r.qubits_min)}--{int(r.qubits_max)} & {100*r.success_mean:.1f} & {interval} \\")
     # Append a second backslash explicitly to avoid escaping ambiguity.
     rows = [row + '\\' for row in rows]
-    (tables / 'benchmark_selection.tex').write_text(r'''\begin{table*}[t]
-\centering\small
-\caption{Selected complete workload cohorts, not just their largest instances. Raw success is an unweighted mean of backend--configuration means. Intervals resample configurations; IonQ is reported descriptively. QFT in the IonQ cohort consists of the three round-trip instances.}
-\label{tab:benchmarks}
-\begin{tabular}{llrrrrl}\toprule
-Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)\\\midrule
-''' + '\n'.join(rows) + '\n' + r'\bottomrule\end{tabular}\end{table*}' + '\n')
+    (tables / 'benchmark_selection.tex').write_text(r'''\begin{table}[t]
+\caption{Selected complete workload cohorts, not just their largest instances. Raw success is an unweighted mean of backend--configuration means. Intervals are 95\% percentile bootstrap intervals resampling configurations (1,000 draws, seed 42); IonQ is reported descriptively. QFT in the IonQ cohort consists of the three round-trip instances.}\label{tab:benchmarks}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llrrrrl}
+\toprule
+Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)\\
+\midrule
+''' + '\n'.join(rows) + '\n' + r'''\botrule
+\end{tabular*}
+\end{table}''' + '\n')
 
     def fmt_pct(val: float) -> str:
         s = f"{100 * val:.1f}"
@@ -93,12 +96,14 @@ Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)
         rows.append(f"{a} & {m} & {int(r.jobs)} & {fmt_pct(r.norm_signal_mean)} & "
                     f"$[{lo},\\, {hi}]$ " + r'\\')
     (tables / 'shor_selection.tex').write_text(r'''\begin{table}[t]
-\centering\small
-\caption{Selected IBM Fez Shor ($N=15$) configurations under the original campaign protocol. Normalized signal (\%) uses Eq.~\eqref{eq:signal} scaled by 100. Intervals bootstrap repeated jobs within each fixed configuration and describe repeat variability rather than population scaling.}
-\label{tab:shor}
-\begin{tabular}{rrrrl}\toprule
-$a$ & $M$ & Jobs & Signal (\%) & 95\% interval (\%)\\\midrule
-''' + '\n'.join(rows) + '\n' + r'\bottomrule\end{tabular}\end{table}' + '\n')
+\caption{Selected IBM Fez Shor ($N=15$) configurations under the original campaign protocol. Normalized signal (\%) uses Eq.~\eqref{eq:signal} scaled by 100. Intervals are 95\% percentile bootstrap intervals resampling repeated jobs within each fixed configuration (1,000 draws, seed 42) and describe repeat variability rather than population scaling.}\label{tab:shor}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}rrrrl}
+\toprule
+$a$ & $M$ & Jobs & Signal (\%) & 95\% interval (\%)\\
+\midrule
+''' + '\n'.join(rows) + '\n' + r'''\botrule
+\end{tabular*}
+\end{table}''' + '\n')
 
     # Disjoint four-cohort execution-time summary table generated from the shared runtime summary.
     rt_rows = []
@@ -123,13 +128,16 @@ $a$ & $M$ & Jobs & Signal (\%) & 95\% interval (\%)\\\midrule
             f"{r['cohort']} & {int(r['jobs']):,} & {int(r['shots_per_job']):,} & "
             f"{tot_qpu} & {med_qpu} & {med_run} & {med_elap} " + r'\\'
         )
-    (tables / 'runtime_summary.tex').write_text(r'''\begin{table*}[t]
-\centering\footnotesize\setlength{\tabcolsep}{4pt}
-\caption{Recorded execution time and shot budgets across four disjoint cohorts summing to all 2,919 completed jobs. IBM reported QPU usage converts Resource Unit (RU) telemetry at 60~s per RU for the 2,289 RU records and reports whole seconds directly for the 404 older records on \backend{ibm\_fez}. Active job runtime measures provider running to finished timestamps. Amazon Braket elapsed time measures submission to completion in UTC, combining queueing, provider processing, and execution, and is not comparable to isolated IBM QPU usage or active runtime.}
-\label{tab:runtime}
-\begin{tabular}{lrrrrrr}\toprule
-Cohort & Jobs & Shots/job & Total QPU usage & Med.\ QPU usage & Med.\ active run & Med.\ elapsed\\\midrule
-''' + '\n'.join(rt_rows) + '\n' + r'\bottomrule\end{tabular}\end{table*}' + '\n')
+    (tables / 'runtime_summary.tex').write_text(r'''\begin{table}[t]
+\caption{Recorded execution time and shot budgets across four disjoint cohorts summing to all 2,919 completed jobs. IBM reported QPU usage converts Resource Unit (RU) telemetry at 60~s per RU for the 2,289 RU records and reports whole seconds directly for the 404 older records on \backend{ibm\_fez}. Active job runtime measures provider running to finished timestamps. Amazon Braket elapsed time measures submission to completion in UTC, combining queueing, provider processing, and execution, and is not comparable to isolated IBM QPU usage or active runtime.}\label{tab:runtime}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}Lrrrrrr@{}}
+\toprule
+Cohort & Jobs & Shots/job & Total QPU & Med.\ QPU & Med.\ active & Med.\ elapsed\\
+\midrule
+''' + '\n'.join(rt_rows) + '\n' + r'''\botrule
+\end{tabularx}
+\end{table}''' + '\n')
 
     # Confirm the control subset used in Figure 3B matches expected counts.
     ctrl = q.select_shor_control_subset(shor_jobs)

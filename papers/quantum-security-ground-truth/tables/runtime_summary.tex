@@ -1,11 +1,14 @@
-\begin{table*}[t]
-\centering\footnotesize\setlength{\tabcolsep}{4pt}
-\caption{Recorded execution time and shot budgets across four disjoint cohorts summing to all 2,919 completed jobs. IBM reported QPU usage converts Resource Unit (RU) telemetry at 60~s per RU for the 2,289 RU records and reports whole seconds directly for the 404 older records on \backend{ibm\_fez}. Active job runtime measures provider running to finished timestamps. Amazon Braket elapsed time measures submission to completion in UTC, combining queueing, provider processing, and execution, and is not comparable to isolated IBM QPU usage or active runtime.}
-\label{tab:runtime}
-\begin{tabular}{lrrrrrr}\toprule
-Cohort & Jobs & Shots/job & Total QPU usage & Med.\ QPU usage & Med.\ active run & Med.\ elapsed\\\midrule
+\begin{table}[t]
+\caption{Recorded execution time and shot budgets across four disjoint cohorts summing to all 2,919 completed jobs. IBM reported QPU usage converts Resource Unit (RU) telemetry at 60~s per RU for the 2,289 RU records and reports whole seconds directly for the 404 older records on \backend{ibm\_fez}. Active job runtime measures provider running to finished timestamps. Amazon Braket elapsed time measures submission to completion in UTC, combining queueing, provider processing, and execution, and is not comparable to isolated IBM QPU usage or active runtime.}\label{tab:runtime}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}Lrrrrrr@{}}
+\toprule
+Cohort & Jobs & Shots/job & Total QPU & Med.\ QPU & Med.\ active & Med.\ elapsed\\
+\midrule
 IBM Heron r2, RU records & 2,289 & 1,024 & 4,582.0~s & 1.972~s & 4.92~s & Not summarized \\
 IBM Fez, older whole-second records & 404 & 1,024 & 816~whole~s & 2~whole~s & 4.62~s & Not summarized \\
 Rigetti Cepheus-1-108Q, Braket & 216 & 1,024 & Not isolated & Not isolated & Not isolated & 209.2~s \\
 IonQ Forte-1, Braket, exploratory & 10 & 100 & Not isolated & Not isolated & Not isolated & 433.0~s \\
-\bottomrule\end{tabular}\end{table*}
+\botrule
+\end{tabularx}
+\end{table}

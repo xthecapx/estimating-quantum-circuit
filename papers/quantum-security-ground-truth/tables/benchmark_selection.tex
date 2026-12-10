@@ -1,13 +1,16 @@
-\begin{table*}[t]
-\centering\small
-\caption{Selected complete workload cohorts, not just their largest instances. Raw success is an unweighted mean of backend--configuration means. Intervals resample configurations; IonQ is reported descriptively. QFT in the IonQ cohort consists of the three round-trip instances.}
-\label{tab:benchmarks}
-\begin{tabular}{llrrrrl}\toprule
-Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)\\\midrule
+\begin{table}[t]
+\caption{Selected complete workload cohorts, not just their largest instances. Raw success is an unweighted mean of backend--configuration means. Intervals are 95\% percentile bootstrap intervals resampling configurations (1,000 draws, seed 42); IonQ is reported descriptively. QFT in the IonQ cohort consists of the three round-trip instances.}\label{tab:benchmarks}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llrrrrl}
+\toprule
+Backend & Workload & Configs. & Jobs & Width & Success (\%) & 95\% interval (\%)\\
+\midrule
 IBM Fez & GHZ & 17 & 116 & 2--20 & 81.8 & [76.5, 87.0] \\
 IBM Fez & Bernstein--Vazirani & 47 & 284 & 3--15 & 76.4 & [71.1, 81.8] \\
 IBM Fez & Grover & 29 & 208 & 2--5 & 58.2 & [46.9, 68.9] \\
 IBM Kingston & Grover & 29 & 180 & 2--5 & 66.8 & [56.6, 76.4] \\
 Rigetti Cepheus & Grover & 12 & 32 & 2--4 & 47.4 & [32.1, 61.5] \\
 IonQ Forte & QFT & 3 & 3 & 3--6 & 98.7 & Descriptive only \\
-\bottomrule\end{tabular}\end{table*}
+\botrule
+\end{tabular*}
+\end{table}
