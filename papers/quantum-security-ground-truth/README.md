@@ -1,4 +1,4 @@
-# Quantum Hardware Benchmarks and Post-Quantum Cryptographic Migration Priorities
+# Measuring the scalability of cryptanalytic algorithm components for risk assessment
 
 **Target Journal:** *npj Quantum Information* (Nature Portfolio / Springer Nature; Article)  
 **Authors:** Daniel Sierra-Sosa\*, Juan G. Lalinde-Pulido, Kelly Garces, Cristian Marquez (\*corresponding author: `sierrasosa@cua.edu`)  
