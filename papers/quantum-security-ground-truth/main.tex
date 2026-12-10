@@ -35,7 +35,7 @@ Cristian Marquez\,\orcidlink{0009-0003-2708-0469}$^{3}$\\[4pt]
 \twocolumn[\maketitle
 \begin{center}\begin{minipage}{0.95\textwidth}
 \textbf{Abstract.}
-Concern about quantum cryptanalysis has increased pressure to replace deployed cryptography immediately, yet sound engineering requires distinguishing demonstrated processor capability from future fault-tolerant threats. We combine an empirical benchmark of 2,919 completed cloud quantum jobs with a cryptographic migration synthesis grounded in published standards. Across three providers and five processors (IBM Heron r2 \backend{ibm\_fez}, \backend{ibm\_kingston}, and \backend{ibm\_marrakesh}; Rigetti \backend{Cepheus-1-108Q}; and IonQ \backend{Forte-1}), we evaluated quantum Fourier transform (QFT), phase estimation, Grover search, and Shor ($N=15$) workloads alongside recorded execution time. Matched QFT round-trip success fell from 95.5\% at 2 qubits to 25.5\% at 8 qubits and 9.0\% at 10 qubits on IBM Heron r2, and from 91.3\% at 2 qubits to 0.44\% at 8 qubits on Rigetti, whereas IonQ recorded 98\%--99\% across three exploratory individual runs of 100 shots up to 6 qubits. Under the original campaign protocol on IBM Heron r2, deeper order 4 Shor circuits ($a \in \{2,7\}$, 153--1,167 two-qubit gates) remained near the uniform guessing baseline ($-3.6\%$ to $+4.4\%$ normalized signal), whereas the shallower order 2 compilation ($a=4$) retained 7.1\%--39.5\%. The 2,289 IBM jobs with device usage logs totaled 4,582.0~seconds of reported QPU time (median 1.972~seconds per job at 1,024 shots). Although these noisy results on 2 to 10 qubits sit far below cryptanalytic scale, present hardware limits do not show how long organizations can wait to migrate; mapping published standards onto eight software security modules therefore supports staged, tested post-quantum migration grounded in cryptographic inventory, with immediate priority for secrets requiring prolonged confidentiality.
+Concern about quantum cryptanalysis has increased pressure to replace deployed cryptography immediately, yet sound engineering requires distinguishing demonstrated processor capability from future fault-tolerant threats. We combine an empirical benchmark of 2,919 completed cloud quantum jobs with a cryptographic migration synthesis grounded in published standards. Across three providers and five processors (IBM Heron r2 \backend{ibm\_fez}, \backend{ibm\_kingston}, and \backend{ibm\_marrakesh}; Rigetti \backend{Cepheus-1-108Q}; and IonQ \backend{Forte-1}), we evaluated quantum Fourier transform (QFT), phase estimation, Grover search, and Shor ($N=15$) workloads alongside recorded execution time. Matched QFT round-trip success fell from 95.5\% at 2 qubits to 25.5\% at 8 qubits and 9.0\% at 10 qubits on IBM Heron r2, and from 91.3\% at 2 qubits to 0.44\% at 8 qubits on Rigetti, whereas IonQ recorded 98\%--99\% across three exploratory individual runs of 100 shots up to 6 qubits. Under the original campaign protocol on IBM Heron r2, deeper order 4 Shor circuits ($a \in \{2,7\}$, 153--1,167 two-qubit gates) remained near the uniform guessing baseline ($-3.6\%$ to $+4.4\%$ normalized signal), whereas the shallower order 2 compilation ($a=4$) retained 7.1\%--39.5\%. The 2,289 IBM jobs with device usage logs totaled 4,582.0~seconds of reported QPU time (median 1.972~seconds per job at 1,024 shots). Published workload-specific implementations demonstrate larger circuit widths or improved execution accuracy through specialized compilation, error suppression, and classical post-processing. Our measurements therefore characterize the tested execution conditions rather than an upper bound on contemporary hardware capability. Neither these measurements nor the reviewed demonstrations establish cryptanalytic capability at deployed key sizes. Mapping published standards onto eight software security modules supports staged, tested post-quantum migration grounded in cryptographic inventory, with immediate priority for secrets requiring prolonged confidentiality.
 \par\smallskip\textbf{Keywords:} quantum benchmarking; post-quantum cryptography; software security; cloud computing; cryptographic migration
 \end{minipage}\end{center}\vspace{10pt}]
 
@@ -48,9 +48,10 @@ In real software architectures, cryptographic migration reaches well beyond swap
 
 Our position is that software organizations should begin structured preparation now and set migration priorities according to confidentiality lifetimes, dependency lead times, and tested implementation readiness. Measurements on small unencoded circuits characterize the tested algorithmic building blocks, yet they do not determine whether cryptographic migration can safely wait, particularly for confidential data with prolonged secrecy lifetimes or slowly updated trust anchors.
 
-We contribute an empirical evaluation across providers grounded in a frozen corpus of 2,919 completed cloud QPU jobs, paired with a software migration synthesis grounded in published standards. First, we decompose a representative production software system into eight cryptographic modules (M1--M8) to clarify where retroactive capture exposure and migration bottlenecks spanning years sit. Second, we measure success decay across workloads on IBM, Rigetti, and IonQ processors, evaluate Shor ($N=15$) order recovery against its exact chance baseline, and summarize recorded QPU execution time and shot budgets across providers. Third, we interpret these workload measurements alongside published conditional fault-tolerant cryptanalytic estimates and migration standards to distinguish hardware readiness evidence from the basis for engineering priorities. We are explicit about what this work does not claim: the benchmark characterizes the tested noisy cloud workloads, whereas the migration recommendations follow from Mosca's exposure model, post-quantum standards, and cited systems literature rather than from measurements on small circuits alone. No workload constitutes quantum advantage or an attack on deployed cryptography, and we do not claim general provider superiority, forecast an attack arrival year, or extrapolate fault-tolerant attack resources from measurements on noisy circuits.
+We contribute an empirical evaluation across providers grounded in a frozen corpus of 2,919 completed cloud QPU jobs, paired with a software migration synthesis grounded in published standards. First, we decompose a representative production software system into eight cryptographic modules (M1--M8) to clarify where retroactive capture exposure and migration bottlenecks spanning years sit. Second, we measure success decay across workloads on IBM, Rigetti, and IonQ processors, evaluate Shor ($N=15$) order recovery against its exact chance baseline, and summarize recorded QPU execution time and shot budgets across providers. Third, we contextualize these workload measurements against published experimental implementations that employ specialized circuit synthesis, error suppression, classical post-processing, and instance-specific reductions. We further interpret the experimental evidence alongside conditional fault-tolerant cryptanalytic resource estimates and migration standards to
+distinguish demonstrated hardware capability from the basis for software engineering priorities. We are explicit about what this work does not claim: the benchmark characterizes the tested noisy cloud workloads, whereas the migration recommendations follow from Mosca's exposure model, post-quantum standards, and cited systems literature rather than from measurements on small circuits alone. No workload constitutes quantum advantage or an attack on deployed cryptography, and we do not claim general provider superiority, forecast an attack arrival year, or extrapolate fault-tolerant attack resources from measurements on noisy circuits.
 
-The remainder of the paper is organized as follows. Section~\ref{sec:background} describes the software security architecture, algorithmic distinctions, and post-quantum standards. Section~\ref{sec:methods} specifies the hardware corpus, workloads, metrics, statistical aggregation, and execution time telemetry. Section~\ref{sec:results} reports the empirical execution results and runtime summary. Section~\ref{sec:discussion} connects these measurements to migration engineering, conditional fault-tolerant estimates, and study limitations. Section~\ref{sec:conclusions} presents conclusions and directions for future work.
+The remainder of the paper is organized as follows. Section~\ref{sec:background} describes the software security architecture, algorithmic distinctions, and post-quantum standards. Section~\ref{sec:methods} specifies the hardware corpus, workloads, metrics, statistical aggregation, and execution time telemetry. Section~\ref{sec:results} reports the empirical execution results and runtime summary. Section~\ref{sec:discussion} compares the observed execution performance with published workload-specific implementations and discusses migration engineering, conditional fault-tolerant resource estimates, and study limitations. Section~\ref{sec:conclusions} presents conclusions and directions for future work.
 
 \section{Background}\label{sec:background}
 
@@ -207,6 +208,86 @@ Waiting time dominated end-to-end turnaround across the cloud corpus. Across all
 
 \section{Discussion}\label{sec:discussion}
 
+\subsection{Published workload-specific implementations}
+\label{sec:published_workload_implementations}
+
+The execution limits observed in Section~4 are specific to the circuits, processors, and execution settings used in our campaign. Recent hardware experiments have extended the scale or improved the accuracy of the same algorithmic building blocks through circuit synthesis, error suppression, classical post-processing, and instance-specific reductions. Table~\ref{tab:published_workload_implementations} summarizes representative experimental results and the conditions under which they were obtained. These studies are not pooled with our campaign corpus, and their reported metrics are retained rather than converted to the success probability of Eq.~(1) or the normalized order recovery signal of Eq.~(2).
+
+\begin{table*}[!tp]
+\centering
+\caption{Selected experimental implementations of cryptanalytically relevant quantum algorithmic building blocks reported through December 2026. Results are reported under the metrics and execution conditions of the respective studies. Circuit width, process fidelity, post-processed distribution fidelity, and order recovery success characterize different properties and do not establish a common performance ranking. Preprints are identified explicitly.}
+\label{tab:published_workload_implementations}
+
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\begin{tabular}{
+    @{}
+    >{\raggedright\arraybackslash}p{0.19\textwidth}
+    >{\raggedright\arraybackslash}p{0.16\textwidth}
+    >{\raggedright\arraybackslash}p{0.27\textwidth}
+    >{\raggedright\arraybackslash}p{0.32\textwidth}
+    @{}
+}
+\toprule
+
+Workload and study & Processor & Implementation technique & Reported experimental result \\
+
+\midrule
+
+QFT: B\"aumer et al.~\cite{baumer2024dynamicqft} & IBM superconducting & Mid-circuit measurement, classical feedforward, and feedforward-compensated dynamical decoupling (DD) & Certified process fidelity $>50\%$ at 16 qubits and $>1\%$ at 37 qubits for QFT followed by measurement. \\
+
+\addlinespace
+
+QFT: Aumann et al.~\cite{aumann2026qft} (preprint) & IBM Heron r3; Rigetti Ankaa-3 & Parity Twine synthesis, native entangling gates, hardware-aware layout and DD; separate plurality voting & Process fidelity $\sim 1\%$ at 50 qubits on IBM; near-unity post-processed result success through 52 qubits with voting across 21 circuit variants. \\
+
+\addlinespace
+
+QFT: Coote et al.~\cite{coote2026convolutionalqft} (preprint) & IBM Heron r3 (\texttt{ibm\_boston}) & Linear-neighbor convolutional approximate QFT, rotation truncation, layout selection, and DD & Readout-mitigated process fidelity estimates of $11.4\%$ at 50 and $1.8\%$ at 80 qubits; correct frequency remained the modal outcome at 100 qubits. \\
+
+\addlinespace
+
+Phase estimation: Chen et al.~\cite{chen2024forte} & IonQ Forte (30q configuration) & Native compilation and plurality voting across equivalent circuit variants & Average post-mitigation distribution fidelity of $0.78$ at 30 qubits (471 mean compiled two-qubit gates). \\
+
+\addlinespace
+
+Phase estimation: Tranter et al.~\cite{tranter2025phase} (preprint) & 56-qubit trapped-ion processor & Multi-ancilla phase estimation with classically compiled unitary powers for a two-qubit molecular system & 50 bits of energy precision relative to the Trotterized reference for $\mathrm{H}_2$; 32--36 bits when Trotter error is included. \\
+
+\addlinespace
+
+Shor: Santos et al.~\cite{santos2026factoring} & IBM Heron r3 and Nighthawk r1 & Explicit controlled modular multiplications simplified by the structure of Fermat-prime products & Hellinger fidelity up to $0.844$ for $N=85$ and $0.946$ for $N=255$; $0.345$--$0.592$ for $N=771$. \\
+
+\addlinespace
+
+Shor: Abdel-Rehim~\cite{abdelrehim2026shor} & IBM Heron (156q) & Classical preselection of the base and order, retaining the inverse QFT & Reported factoring success of $61.5\%$ for $N=205$ and $73.4\%$ for $N=3427$; the order was known before execution. \\
+
+\addlinespace
+
+Grover: Pokharel and Lidar~\cite{pokharel2024grover} & IBM superconducting & Robust DD and measurement error mitigation & Success above the classical query-model benchmark for complete Grover circuits through five qubits. \\
+
+\addlinespace
+
+Grover: Tenev et al.~\cite{tenev2026grover} (preprint) & IBM Heron r1, r2, and r3 & Topology-aware DD and selection of Grover iteration count & Five-qubit raw success of approximately $35\%$ without DD and $40\%$ with DD on Heron r3; six-qubit target recovery with fewer than the ideal-optimal iterations. \\
+
+\bottomrule
+\end{tabular}
+\end{table*}
+
+For QFT, the distinction between a unitary transform and a transform immediately followed by measurement is consequential. Dynamic implementations replace the quadratic number of controlled two-qubit operations by sequential measurements and classically controlled corrections when no coherent output register is required~\cite{baumer2024dynamicqft}. Parity Twine and convolutional synthesis instead reduce the routing or entangling-gate overhead of unitary circuits~\cite{aumann2026qft,coote2026convolutionalqft}, the latter demonstration also truncates small-angle rotations. The 100-qubit result reported by Coote et al. identifies the correct Fourier frequency as the most frequent measured bitstring rather than establishing high per-shot success at that width. These results differ from our round-trip identity workload, which executes both the forward and inverse transforms.
+
+Similarly, the trapped-ion phase estimation demonstrations use either aggregation across equivalent circuit variants or a two-qubit system whose controlled evolution can be compiled at each power~\cite{chen2024forte,tranter2025phase}. Increasing phase register precision in such a system does not reproduce the cost of controlled modular arithmetic for general cryptanalytic instances. Nevertheless, these experiments demonstrate that the execution quality of phase estimation depends not only on the number of counting qubits but also on the structure of the controlled unitary, its compilation, and the associated classical processing.
+
+For Shor order finding, the size of the modulus alone is an insufficient measure of circuit complexity. Santos et al.~\cite{santos2026factoring} retain explicit controlled multiplication blocks but exploit moduli for which the arithmetic reduces to identities or bit-shift operations; Abdel-Rehim~\cite{abdelrehim2026shor} additionally uses prior classical knowledge of the multiplicative order. These results complement the base-dependent behavior observed at fixed $N=15$ in our campaign, without demonstrating scalable order finding for arbitrary composite integers. Consequently, the largest integer factored on a quantum processor does not, by itself, characterize the resources required for general integer factorization. The arithmetic implemented by the quantum circuit and the information supplied through classical preprocessing must also be considered.
+
+For Grover search, robust DD and a reduction in the number of amplification iterations can improve measured success when the gain from an additional iteration is outweighed by accumulated noise~\cite{pokharel2024grover,tenev2026grover}. The latter study reports five-qubit success probabilities above those observed in our campaign, although differences in processor generation, circuit construction, marked states, and execution settings prevent a direct quantitative comparison. Such improvements depend on the circuit and device, and do not measure the cost of constructing and executing a reversible cryptographic oracle.
+
+Taken together, these experiments show that the degradation measured in our campaign should not be interpreted as a general limit on unencoded quantum execution. The difference between the original Shor protocol and the exploratory control in Section~4.2 is consistent with this implementation dependence, although it does not identify which change in the execution path produced the improvement. Specialized compilation, error suppression, and classical post-processing can extend the scale of executable workloads beyond that observed under conventional execution settings. Their effectiveness, however, remains dependent on the structure of the workload and the resources required to implement these techniques.
+
+A quantitative comparison of the techniques in Table~\ref{tab:published_workload_implementations} would require matched circuit definitions, input instances, processor conditions, shot budgets, and success metrics, together with the additional classical processing and device time associated with each technique. The reported improvements demonstrate that limitations observed under a particular execution protocol can be partially overcome through algorithmic and hardware-specific optimizations, but their transferability to larger and more general computational instances remains to be established.
+
+From a cryptanalytic perspective, these developments are relevant because reductions in circuit depth, entangling-gate counts, and execution errors may contribute to reducing the resources required by future quantum attacks. However, improvements in QFT and phase estimation do not resolve the cost of implementing scalable modular exponentiation or elliptic curve arithmetic, while improvements in Grover search do not address the full cost of reversible cryptographic oracles and their repeated execution. Furthermore, techniques developed for unencoded circuits do not necessarily translate into equivalent resource reductions in fault-tolerant architectures. The reviewed demonstrations therefore provide evidence of progress in individual components of cryptanalytic algorithms, but do not independently establish a shorter timeline for attacks against deployed cryptography. Their relevance to migration planning lies in the need to periodically reassess cryptanalytic resource estimates and demonstrated hardware capabilities, particularly for systems protecting information with prolonged confidentiality requirements.
+
 \subsection{Practical implications for migration}
 The experiments contribute to migration planning by identifying the evidence needed to assess claims of quantum hardware readiness. Section~\ref{sec:results} shows how execution quality varied with circuit structure and execution configuration on the tested processors. The M1--M8 decomposition in Figure~\ref{fig:security} and Table~\ref{tab:security_matrix} identifies the software dependencies to which the corresponding cryptanalytic algorithms are relevant. Migration priorities then draw on published cryptanalytic resource estimates, confidentiality lifetimes, and migration constraints; our experiments do not determine attack feasibility or migration deadlines.
 
@@ -254,16 +335,21 @@ Third, execution time telemetry is asymmetric across providers and export schema
 \section{Conclusions and Future Work}\label{sec:conclusions}
 Across 2,919 completed cloud QPU jobs spanning IBM Heron r2, Rigetti \backend{Cepheus-1-108Q}, and IonQ \backend{Forte-1}, usable execution quality depended sharply on circuit structure and depth rather than headline physical qubit counts. Order finding building blocks degraded steeply within 8--11 unencoded qubits on superconducting processors, and Shor ($N=15$) circuits of order 4 remained near the 0\% random guessing baseline under the original campaign protocol. Across the 2,289 IBM jobs with Resource Unit records, reported QPU usage totaled 4,582.0~s (median 1.972~s per job at 1,024 shots), alongside 816 whole QPU seconds for 404 older \backend{ibm\_fez} jobs and 222,184 total shots across Amazon Braket tasks, while queueing dominated wall-clock turnaround. These small unencoded executions remain categorically distinct from conditional fault-tolerant cryptanalytic resource estimates.
 
+The reviewed experimental literature further shows that specialized circuit synthesis, hardware-aware compilation, error suppression, and classical post-processing can extend the scale and accuracy of individual algorithmic components beyond those observed in our campaign. These improvements
+are consistent with the execution sensitivity observed in our Shor protocol control and reinforce the need to assess quantum computational capability in terms of circuit structure, implementation choices, and associated resource requirements rather than physical qubit counts alone.
+However, larger circuit widths, higher reported fidelities, and factorization demonstrations that exploit instance-specific arithmetic do not establish the feasibility of cryptanalysis at deployed key sizes.
+
 The empirical contribution to software security planning is a basis for scrutinizing hardware readiness claims through workload and execution evidence. The M1--M8 decomposition identifies the affected cryptographic dependencies, while Mosca's exposure criterion, NIST post-quantum standards, and published migration studies supply the basis for prioritizing deployment actions. That synthesis supports early cryptographic inventory, protection of prolonged confidentiality in M1/M2/M5, and preparation for certificate and signing transitions in M3/M4. Implementation choices require direct validation of standardized ML-KEM, ML-DSA, and SLH-DSA on target classical servers, endpoints, and HSMs, alongside review of symmetric parameters and inherited public-key dependencies in M6--M8. Our small circuit measurements inform assessment of demonstrated capability without determining an organization's migration deadline or validating its migration plan.
 
-Several directions follow naturally. Controlled hardware experiments should extend evaluation across additional circuit widths, backends, and larger trapped-ion shot budgets to quantify execution time and accuracy tradeoffs across workloads. On the software engineering side, longitudinal production studies should measure certificate rollover, hybrid TLS 1.3 negotiation under RFC~10024, transitions in HSM key wrapping, and embedded firmware update latency across heterogeneous enterprise estates. Pairing those operational benchmarks with ongoing tracking of verified fault-tolerant gate demonstrations will give engineering teams an objective, continually updated basis for managing post-quantum transition risk.
+Several directions follow naturally. Controlled hardware experiments should extend evaluation across additional circuit widths, backends, and larger
+trapped-ion shot budgets. Matched comparisons between conventional execution and workload-specific compilation, error suppression, and mitigation techniques would help quantify accuracy, sampling overhead, classical processing, and device time tradeoffs across workloads. On the software engineering side, longitudinal production studies should measure certificate rollover, hybrid TLS 1.3 negotiation under RFC~10024, transitions in HSM key wrapping, and embedded firmware update latency across heterogeneous enterprise estates. Pairing those operational benchmarks with ongoing tracking of verified fault-tolerant gate demonstrations will give engineering teams an objective, continually updated basis for managing post-quantum transition risk.
 
 \section*{Declarations}
 \textbf{Data and Code Availability.}
 The project's data and code archive is identified by Zenodo concept DOI \href{https://doi.org/10.5281/zenodo.24486377}{10.5281/zenodo.24486377}, which resolves to versioned repository releases. Frozen dataset exports reside under \texttt{experiments/dataset\_out}, and manuscript scripts, tables, figures, and input SHA-256 provenance records reside under \texttt{papers/quantum-security-ground-truth}. Pre- and post-runtime metrics in the frozen exports were recorded using \texttt{qWard} (\href{https://doi.org/10.5281/zenodo.18773712}{10.5281/zenodo.18773712}); offline reproduction scripts read the frozen CSV exports directly, with \texttt{qWard}~1.0.0 logged in the environment provenance manifest. No additional QPU execution is required to reproduce any table or figure.
 
 \medskip\noindent\textbf{Competing Interests.}
-D.S.-S., K.G., and C.M. are co-authors of the cited external error management benchmark preprint~\cite{sierrasosa2026errormanagement} and the \texttt{qWard} toolkit~\cite{marquez2025qward}. The authors declare no financial or commercial affiliation with IBM, Rigetti, IonQ, Amazon Web Services, Q-CTRL, or Qedma.
+D.S.-S., K.G., and C.M. are co-authors of the cited external error management benchmark preprint~\cite{sierrasosa2026errormanagement} and the \texttt{qWard} toolkit~\cite{marquez2025qward}. 
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
