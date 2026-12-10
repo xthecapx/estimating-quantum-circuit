@@ -29,9 +29,9 @@ Exclude `review.md`, `context/`, and `artifacts/` from Overleaf submission uploa
 
 | Path | Role |
 |---|---|
-| `main.tex` | Manuscript LaTeX source (standard IMRaD structure, 60 verified citations) |
+| `main.tex` | Manuscript LaTeX source (standard IMRaD structure, 62 verified citations) |
 | `main.pdf` | Local compiled 17-page manuscript PDF snapshot |
-| `references.bib` | Single verified bibliography (`unsrtnat`, 60 entries, 0 BibTeX warnings) |
+| `references.bib` | Single verified bibliography (`unsrtnat`, 62 entries, 0 BibTeX warnings) |
 | `figures/` | Active manuscript figures (`security_infrastructure_map`, `decay_wall`, `shor_n15_reality`) |
 | `tables/` | Generated LaTeX tables (`benchmark_selection.tex`, `shor_selection.tex`, `runtime_summary.tex`) |
 | `artifacts/` | Derived numerical CSVs/JSONs (`empirical_benchmark_summary`, `execution_time_summary`, `shor_n15_detail`, `shor_n15_by_protocol`, `grover_scaling_detail`, `qft_qpe_scaling_detail`, `summary_metrics.json`) and SHA-256 input provenance (`manuscript_provenance.json`) |
