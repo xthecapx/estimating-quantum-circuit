@@ -25,6 +25,7 @@
 
 \raggedbottom
 \unnumbered
+\makeatletter\def\toclevel@subparagraph{1}\makeatother
 
 \begin{document}
 
@@ -358,11 +359,11 @@ The authors acknowledge the use of large language models, specifically Opus~5.5,
 
 \bmhead{Data availability}
 
-The frozen dataset exports, derived benchmark summaries, and SHA-256 input provenance records generated and analyzed during this study are archived in Zenodo and the project repository~\cite{marquez2026artifact}. Frozen job exports reside under \texttt{experiments/dataset\_out}, and derived numerical artifacts reside under \texttt{papers/quantum-security-ground-truth/artifacts}. No additional QPU execution is required to reproduce any reported table or figure.
+The frozen dataset exports, derived benchmark summaries, and SHA-256 input provenance records generated and analyzed during this study are publicly available in Zenodo under the title ``Quantum Hardware Benchmarks and Post-Quantum Cryptographic Migration Priorities: Dataset, Reproduction Scripts, and Agent Skills'' at \url{https://doi.org/10.5281/zenodo.24486377}~\cite{marquez2026artifact}. Frozen job exports reside under \texttt{experiments/dataset\_out}, and derived numerical artifacts reside under \texttt{papers/quantum-security-ground-truth/artifacts}. No additional QPU execution is required to reproduce any reported table or figure.
 
 \bmhead{Code availability}
 
-All offline analysis, figure generation, table generation, provenance verification scripts (\texttt{papers/quantum-security-ground-truth/scripts}), and reusable agent skills (\texttt{skills/}) are publicly available in the same Zenodo archive and GitHub repository~\cite{marquez2026artifact}. Pre- and post-runtime circuit metrics in the frozen exports were recorded using the open-source \texttt{qWard} toolkit~\cite{marquez2025qward} (\url{https://doi.org/10.5281/zenodo.18773712}), with \texttt{qWard}~1.0.0 logged in the offline reproduction environment manifest.
+All offline analysis, figure generation, table generation, provenance verification scripts (\texttt{papers/quantum-security-ground-truth/scripts}), and reusable agent skills (\texttt{skills/}) are publicly available in the same Zenodo archive and GitHub repository~\cite{marquez2026artifact}. Pre- and post-runtime circuit metrics in the frozen exports were recorded using the open-source \texttt{qWard} toolkit~\cite{marquez2025qward}, with \texttt{qWard}~1.0.0 logged in the offline reproduction environment manifest.
 
 \bmhead{Acknowledgements}
 
