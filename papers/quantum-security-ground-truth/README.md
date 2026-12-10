@@ -2,7 +2,7 @@
 
 **Authors:** Daniel Sierra-Sosa, Juan G. Lalinde Pulido, Kelly Garces, Cristian Marquez  
 **Writing Style Skill:** `skills/quantum-paper-writing/SKILL.md`  
-**Scope:** Strictly empirical multi-provider QPU benchmarking (2,919 completed jobs across IBM Heron r2, Rigetti `Cepheus-1-108Q`, and IonQ `Forte-1`), recorded execution time and shot budgets across four disjoint cohorts, production software security architecture (`M1-M8`), and conditional fault-tolerant cryptanalytic estimates. Commercial pricing and vendor rate cards are outside scope. Zero QAQS or ML prediction models; zero pooling of legacy datasets.
+**Scope:** Strictly empirical multi-provider QPU benchmarking (2,919 completed jobs across IBM Heron r2, Rigetti `Cepheus-1-108Q`, and IonQ `Forte-1`), recorded execution time and shot budgets across four disjoint cohorts, contextualization against published implementations of the tested algorithms, production software security architecture (`M1-M8`), and conditional fault-tolerant cryptanalytic estimates. Commercial pricing and vendor rate cards are outside scope. Zero QAQS or ML prediction models; zero pooling of legacy datasets.
 
 ## Editing Workflow (Overleaf)
 
@@ -29,9 +29,9 @@ Exclude `review.md`, `context/`, and `artifacts/` from Overleaf submission uploa
 
 | Path | Role |
 |---|---|
-| `main.tex` | Manuscript LaTeX source (standard IMRaD structure, 51 verified citations) |
-| `main.pdf` | Local compiled 14-page manuscript PDF snapshot |
-| `references.bib` | Single verified bibliography (`unsrtnat`, 51 entries, 0 BibTeX warnings) |
+| `main.tex` | Manuscript LaTeX source (standard IMRaD structure, 60 verified citations) |
+| `main.pdf` | Local compiled 17-page manuscript PDF snapshot |
+| `references.bib` | Single verified bibliography (`unsrtnat`, 60 entries, 0 BibTeX warnings) |
 | `figures/` | Active manuscript figures (`security_infrastructure_map`, `decay_wall`, `shor_n15_reality`) |
 | `tables/` | Generated LaTeX tables (`benchmark_selection.tex`, `shor_selection.tex`, `runtime_summary.tex`) |
 | `artifacts/` | Derived numerical CSVs/JSONs (`empirical_benchmark_summary`, `execution_time_summary`, `shor_n15_detail`, `shor_n15_by_protocol`, `grover_scaling_detail`, `qft_qpe_scaling_detail`, `summary_metrics.json`) and SHA-256 input provenance (`manuscript_provenance.json`) |
