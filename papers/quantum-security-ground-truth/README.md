@@ -21,12 +21,10 @@ The manuscript is synced manually between this folder and Overleaf for advisor r
 
 **Notes for *npj Quantum Information* submission (`submission.springernature.com`, Snapp):**
 - **Initial submission:** Upload the compiled single PDF (`main.pdf`, figures and legends embedded inline) plus cover letter and the mandatory Nature Portfolio Editorial Policy Checklist.
-- **Before final upload, review the `[TODO]` comments in `main.tex`:**
-  1. Confirm `Acknowledgements` funding disclosure (and funder role statement if funded; separate Funding section is not permitted).
-  2. Verify `Author contributions` by initials (`D.S.-S.`, `J.G.L.-P.`, `K.G.`, `C.M.`).
-  3. Document any LLM/AI assistance in `Methods` (`Statistics and reproducibility`) if applicable.
-  4. Link the corresponding author's ORCID (`0000-0003-1326-0867`) in the Springer Nature / Snapp profile prior to acceptance.
-  5. Note that `references.bib` currently contains 62 references (`npj Quantum Information` recommends up to 60 as a soft guideline).
+- **Pre-submission portal reminders:**
+  1. Link the corresponding author's ORCID (`0000-0003-1326-0867`) in the Springer Nature / Snapp profile prior to acceptance.
+  2. Upload cover letter and the mandatory Nature Portfolio Editorial Policy Checklist alongside `main.pdf`.
+  3. Note that `references.bib` currently contains 63 references (`npj Quantum Information` recommends up to 60 as a soft guideline).
 - **Acceptance-stage TeX package (Snapp):** Place `main.tex`, `sn-jnl.cls`, `sn-nature.bst`, `references.bib` (or paste `build/main.bbl` directly into `main.tex`), and the three figure `.pdf` files in a flat directory (`\includegraphics` already uses bare filenames with `\graphicspath{{./}{figures/}}`), and upload high-resolution figures separately as required at acceptance.
 
 Exclude `review.md`, `context/`, `tables/`, and `artifacts/` from Overleaf/Snapp submission uploads (`tables/*.tex` remain generated references synchronized with the inline tables in `main.tex`).
@@ -37,11 +35,11 @@ Exclude `review.md`, `context/`, `tables/`, and `artifacts/` from Overleaf/Snapp
 
 | Path | Role |
 |---|---|
-| `main.tex` | Self-contained *npj Quantum Information* Article LaTeX source (`sn-jnl` + `sn-nature`, 139-word abstract, Introduction / Results / Discussion / Methods / Back matter, 62 verified citations) |
+| `main.tex` | Self-contained *npj Quantum Information* Article LaTeX source (`sn-jnl` + `sn-nature`, 139-word abstract, Introduction / Results / Discussion / Methods / Back matter, 63 verified citations) |
 | `sn-jnl.cls` | Official Springer Nature LaTeX document class (v3.1, Dec 2024) |
 | `sn-nature.bst` | Official Nature Portfolio BibTeX style file (v1.1, Jul 2024) |
 | `main.pdf` | Local compiled manuscript PDF snapshot |
-| `references.bib` | Single verified bibliography (`sn-nature`, 62 entries, 0 BibTeX errors/warnings) |
+| `references.bib` | Single verified bibliography (`sn-nature`, 63 entries, 0 BibTeX errors/warnings) |
 | `figures/` | Active manuscript figures (`security_infrastructure_map`, `decay_wall`, `shor_n15_reality`; Helvetica/Arial sans-serif, lowercase bold `a`/`b` panels, 300 dpi, vector PDF) |
 | `tables/` | Generated LaTeX table references (`benchmark_selection.tex`, `shor_selection.tex`, `runtime_summary.tex`; mirrored inline in `main.tex`) |
 | `artifacts/` | Derived numerical CSVs/JSONs (`empirical_benchmark_summary`, `execution_time_summary`, `shor_n15_detail`, `shor_n15_by_protocol`, `grover_scaling_detail`, `qft_qpe_scaling_detail`, `summary_metrics.json`) and SHA-256 input provenance (`manuscript_provenance.json`) |

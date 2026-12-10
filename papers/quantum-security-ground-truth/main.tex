@@ -12,6 +12,7 @@
 \usepackage{tabularx}
 \usepackage{xcolor}
 \usepackage{xurl}
+\usepackage{placeins}
 
 \graphicspath{{./}{figures/}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -193,7 +194,7 @@ Waiting time dominated end-to-end turnaround across the cloud corpus. Across all
 
 The execution limits observed in the Results section are specific to the circuits, processors, and execution settings used in our campaign. Recent hardware experiments have extended the scale or improved the accuracy of the same algorithmic building blocks through circuit synthesis, error suppression, classical post-processing, and reductions for specific problem instances. Table~\ref{tab:published_workload_implementations} summarizes representative experimental results and the conditions under which they were obtained. These studies are not pooled with our campaign corpus, and their reported metrics are retained rather than converted to the success probability of Eq.~\eqref{eq:success} or the normalized order-recovery signal of Eq.~\eqref{eq:signal}.
 
-\begin{table}[t]
+\begin{table}[!tp]
 \caption{Selected experimental implementations of cryptanalytically relevant quantum algorithmic building blocks reported through December 2026. Results are reported under the metrics and execution conditions of the respective studies. Circuit width, process fidelity, post-processed distribution fidelity, and order-recovery success characterize different properties and do not establish a common performance ranking. Preprints are identified explicitly.}\label{tab:published_workload_implementations}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -242,7 +243,7 @@ For M6--M8, the Grover experiments characterize amplitude amplification on small
 
 Two separate experimental fronts deserve continuous technical monitoring because they govern whether the measured gap narrows over the next decade. First, physical error correction and interconnect demonstrations have advanced steadily: surface code memory operating below threshold improves logical error rates as code distance grows~\cite{google2025belowthreshold}, quantum low-density parity-check (qLDPC) constructions promise lower physical qubit overhead alongside emerging logical gate schemes~\cite{bravyi2024memory,malcolm2026qldpc}, and modular superconducting couplers and optical trapped-ion links demonstrate connectivity across multiple modules~\cite{field2024multichip,mollenhauer2025network,main2025distributed}. Each milestone has a narrow scope (quantum memory, simulated logical operations, or links between two modules) and does not yet constitute full fault-tolerant cryptanalytic execution. Second, conditional cryptanalytic resource estimates continue to fall as error-correcting architectures improve. Table~\ref{tab:current_vs_ftqc} places the observed performance of our tested cloud workloads beside recent conditional fault-tolerant estimates. Under specified surface code assumptions, Gidney's 2025 preprint estimates RSA-2048 factoring with fewer than one million noisy physical qubits~\cite{gidney2025rsa}; the 2026 Pinnacle Architecture preprint projects roughly 100,000 physical qubits using qLDPC codes~\cite{webster2026pinnacle}; and a 2026 trapped-ion preprint estimates 256-bit elliptic curve discrete logarithms in 26 days using roughly 20,000 physical qubits ($\sim$1,450 logical qubits, 63\% success probability)~\cite{haner2026ecc}. At the same time, recent uncertainty analysis warns that standard resource estimators often underrepresent physical error correlations and architectural bottlenecks observed on real hardware~\cite{nasir2026estimators}.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \caption{Observed execution performance for the tested cloud workloads in this campaign (top) and published conditional fault-tolerant cryptanalytic resource estimates (bottom). Empirical rows measure unencoded physical qubits on live processors; IBM and Rigetti gate counts reflect different compilation stages and are listed separately. Estimate rows report conditional theoretical models under stated architecture and error rate assumptions.}\label{tab:current_vs_ftqc}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}llL@{}}
@@ -275,7 +276,7 @@ In summary, usable execution quality across 2,919 completed cloud QPU jobs depen
 
 Tables~\ref{tab:cohort} and~\ref{tab:software} summarize the frozen hardware corpus spanning three providers and recorded execution software. The corpus totals 2,919 completed cloud QPU jobs submitted between October 29 and December 6, 2026 across five commercial processors: three 156-qubit IBM Heron r2 chips (\backend{ibm\_fez}, \backend{ibm\_kingston}, and \backend{ibm\_marrakesh}; 2,693 jobs at 1,024 shots), Rigetti's 108-qubit modular superconducting processor (\backend{Cepheus-1-108Q} via Amazon Braket; 216 jobs at 1,024 shots), and IonQ's 36-qubit trapped-ion processor (\backend{Forte-1} via Amazon Braket; 10 exploratory jobs at 100 shots). All analyses use these archived exports with zero additional paid runs and zero pooling of older processor campaigns.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \caption{Hardware campaign: 2,693 IBM Quantum jobs and 226 Amazon Braket jobs submitted in late 2026. Configuration counts are specific to each backend; identical circuits run on multiple processors are counted in each respective row.}\label{tab:cohort}
 \begin{tabular*}{\textwidth}{@{\extracolsep\fill}llrrr}
 \toprule
@@ -292,7 +293,7 @@ Total & Oct.\ 29--Dec.\ 6 & --- & 2,919 & ---\\
 \end{tabular*}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \caption{Recorded execution software and compilation settings across frozen job exports, together with the \texttt{qWard} release recorded in the offline reproduction manifest.}\label{tab:software}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}lLL@{}}
@@ -342,33 +343,34 @@ Repeated jobs of the same circuit configuration are not statistically independen
 
 For fixed Shor configurations (Table~\ref{tab:shor}), each row fixes backend, base $a$, and counting width $M$, so the reported two-sided 95\% percentile bootstrap intervals resample repeated jobs (6--14 jobs per row, 1,000 resamples, seed 42) within that configuration and describe repeat variability over a small sample rather than population scaling. Figure~\ref{fig:shor}a averages available historical configuration means across backends under the original campaign protocol (\backend{ibm\_fez} and \backend{ibm\_kingston}, with \backend{ibm\_marrakesh} contributing only at $a=4, M=3$), whereas Fig.~\ref{fig:shor}b displays job distributions via box-and-whisker plots (median, interquartile range, and full observed job range) for the single-batch base~2 control on \backend{ibm\_kingston} without pooling historical jobs. Because these small control arms contain two to four jobs ($n=2$ per suppression arm; $n=4$ with both disabled), their observed ranges are reported descriptively rather than as confidence intervals. IonQ results are strictly descriptive because each configuration ran once at 100 shots. All derived CSV summaries, manuscript tables, figures, and SHA-256 hashes of every frozen input dataset export are regenerated deterministically offline via \texttt{scripts/prepare\_manuscript.py} with zero additional QPU execution.
 
-% [TODO: Per npj Quantum Information policy, document any LLM/AI assistance used in coding or manuscript preparation here if applicable.]
-
 \subsection{Runtime telemetry and literature synthesis}\label{sec:telemetry}
 
 Runtime telemetry differs across providers and export schemas. For 2,289 of the 2,693 IBM jobs, provider usage metadata records Resource Units (1~RU equals 60~s of reported QPU usage~\cite{ibm2026workloadusage}), which include execution overhead accounted by the provider and are distinct from circuit execution time. For this RU cohort, we also extract circuit execution time from device timing telemetry, active job runtime (provider running to finished timestamps), and queue wait time (provider created to running timestamps). The remaining 404 older \backend{ibm\_fez} jobs use an earlier telemetry schema that logs whole QPU seconds only and omits circuit execution time; we report them separately rather than mixing telemetry resolutions. On Amazon Braket, exported records log shot budgets and submission and completion timestamps in UTC, whose elapsed difference combines queueing, provider processing, and execution and is not comparable to isolated IBM QPU usage or active job runtime.
 
 Commercial pricing, negotiated tariffs, and service fees are outside the scope of this study. Our 2,919-job corpus contains no managed error management executions; where the Discussion cites external runtime and accuracy tradeoffs for commercial error suppression and mitigation on \backend{ibm\_pittsburgh}~\cite{sierrasosa2026errormanagement}, those measurements remain separate from our campaign corpus. Throughout the synthesis, refereed publications, official cryptographic standards, and clearly labeled preprints estimating cryptanalytic resources are kept distinct from our campaign measurements.
 
+\subsection{Use of AI tools and services}\label{sec:ai_use}
+
+The authors acknowledge the use of large language models, specifically Opus~5.5, Gemini~4~Neon, and Astra~6.0, to assist with software implementation, reproduction scripting, and manuscript review and editing. Every output produced with these tools was directly supervised, verified, and approved by the authors; no code, analysis, or text was generated autonomously without human oversight. As part of this supervised workflow, the authors created reusable agent skills (\texttt{skills/}) to standardize repository context and academic writing guidelines, available for inspection in the public repository and Zenodo archive~\cite{marquez2026artifact}. All original ideas, research questions, experimental design, empirical analyses, architectural synthesis, and conclusions in this manuscript remain solely the intellectual contribution of the authors, who take full responsibility for the integrity and accuracy of the work.
+
+\FloatBarrier
 \backmatter
 
 \bmhead{Data availability}
 
-The frozen dataset exports, derived benchmark summaries, and SHA-256 input provenance records generated and analyzed during this study are archived in Zenodo under concept DOI \url{https://doi.org/10.5281/zenodo.24486377}, which resolves to versioned repository releases. Frozen job exports reside under \texttt{experiments/dataset\_out}, and derived numerical artifacts reside under \texttt{papers/quantum-security-ground-truth/artifacts}. No additional QPU execution is required to reproduce any reported table or figure.
+The frozen dataset exports, derived benchmark summaries, and SHA-256 input provenance records generated and analyzed during this study are archived in Zenodo and the project repository~\cite{marquez2026artifact}. Frozen job exports reside under \texttt{experiments/dataset\_out}, and derived numerical artifacts reside under \texttt{papers/quantum-security-ground-truth/artifacts}. No additional QPU execution is required to reproduce any reported table or figure.
 
 \bmhead{Code availability}
 
-All offline analysis, figure generation, table generation, and provenance verification scripts are publicly available in the same Zenodo archive (\url{https://doi.org/10.5281/zenodo.24486377}) under \texttt{papers/quantum-security-ground-truth/scripts}. Pre- and post-runtime circuit metrics in the frozen exports were recorded using the open-source \texttt{qWard} toolkit (\url{https://doi.org/10.5281/zenodo.18773712}), with \texttt{qWard}~1.0.0 logged in the offline reproduction environment manifest.
+All offline analysis, figure generation, table generation, provenance verification scripts (\texttt{papers/quantum-security-ground-truth/scripts}), and reusable agent skills (\texttt{skills/}) are publicly available in the same Zenodo archive and GitHub repository~\cite{marquez2026artifact}. Pre- and post-runtime circuit metrics in the frozen exports were recorded using the open-source \texttt{qWard} toolkit~\cite{marquez2025qward} (\url{https://doi.org/10.5281/zenodo.18773712}), with \texttt{qWard}~1.0.0 logged in the offline reproduction environment manifest.
 
 \bmhead{Acknowledgements}
 
-% [TODO: Confirm funding and acknowledgements before submission. Per npj Quantum Information guidelines, funding must be declared here (no separate Funding section is permitted) together with the funder's role statement, or retain "This study received no funding."]
 This study received no funding.
 
 \bmhead{Author contributions}
 
-% [TODO: Verify exact individual author contributions by initials before submission.]
-C.M. conceived the benchmark study, executed the cloud QPU campaigns, implemented the analysis and reproduction pipeline, and drafted the manuscript. D.S.-S., J.G.L.-P., and K.G. supervised the research, contributed to the methodological design and cryptographic migration synthesis, and reviewed and edited the manuscript. All authors read and approved the final manuscript.
+C.M. conceived the study, executed the cloud QPU benchmark campaigns, implemented the analysis and reproduction pipeline, and drafted the manuscript. D.S.-S. contributed the quantum computing perspective and reviewed and edited the manuscript. K.G. contributed from a computer science perspective and reviewed and edited the manuscript. J.G.L.-P. contributed to the cryptographic portion of the study and reviewed and edited the manuscript. All authors read and approved the final manuscript.
 
 \bmhead{Competing interests}
 
