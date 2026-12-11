@@ -1,0 +1,61 @@
+name: Post-quantum light site checks and Pages publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'post-quantum/**'
+      - 'papers/quantum-security-ground-truth/artifacts/**'
+      - 'papers/quantum-security-ground-truth/main.tex'
+      - 'papers/quantum-security-ground-truth/main.pdf'
+      - '.github/workflows/post-quantum.yml'
+      - '.github/workflows/_deploy-pages.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'post-quantum/**'
+      - 'papers/quantum-security-ground-truth/artifacts/**'
+      - 'papers/quantum-security-ground-truth/main.tex'
+      - 'papers/quantum-security-ground-truth/main.pdf'
+      - '.github/workflows/post-quantum.yml'
+      - '.github/workflows/_deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-post-quantum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: post-quantum/package-lock.json
+      - name: Install post-quantum dependencies
+        run: npm ci --prefix post-quantum
+      - name: Build paper data bundle and copy manuscript PDF
+        run: python post-quantum/build.py
+      - name: Type-check post-quantum site
+        run: npm run check --prefix post-quantum
+      - name: Run post-quantum unit tests
+        run: npm test --prefix post-quantum
+      - name: Build post-quantum static site
+        run: npm run build --prefix post-quantum
+
+  publish-pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: check-post-quantum
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/_deploy-pages.yml

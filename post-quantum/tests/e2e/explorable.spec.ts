@@ -1,0 +1,185 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Post-quantum interactive light companion", () => {
+  test("renders updated manuscript title, zero box overflows, and all interactive Ch. 0–6 flows @narrow", async ({
+    page,
+    request,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("./");
+
+    // Updated paper title from main.tex
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: /Measuring the scalability of cryptanalytic algorithm components for risk assessment/i,
+      }),
+    ).toBeVisible();
+
+    // Bundled manuscript PDF is reachable (HTTP 200)
+    const pdfRes = await request.get("./paper/quantum-security-ground-truth.pdf");
+    expect(pdfRes.status()).toBe(200);
+
+    // Chapter 0: Two Traps dial + Myth intuition check + flip back
+    await page.getByRole("tab", { name: /Trap 1: Doomsday Panic/i }).click();
+    await expect(page.getByText("9.0%")).toBeVisible();
+    await page.getByRole("button", { name: "Misleading" }).first().click();
+    await expect(page.getByText(/1 \/ 4 claims tested/i)).toBeVisible();
+    await page.getByRole("button", { name: /Flip back/i }).first().click();
+    await expect(page.getByText(/0 \/ 4 claims tested/i)).toBeVisible();
+
+    // Chapter 1: Unified bottom-right FAB (Next -> Play -> Finish -> Replay) + ZERO vertical layout jump!
+    const ch1 = page.locator("#ch1");
+    const fab = ch1.locator(".sim-fab");
+    await ch1.scrollIntoViewIfNeeded();
+    await expect(fab).toBeVisible();
+
+    const getCanvasDocTop = () =>
+      page.evaluate(() => {
+        const el = document.querySelector("#ch1 .canvas-stage")!;
+        return Math.round(el.getBoundingClientRect().top + window.scrollY);
+      });
+    const isDesktop = (page.viewportSize()?.width ?? 1280) >= 900;
+    const initialDocTop = await getCanvasDocTop();
+
+    // Verify Play actually advances animation frames
+    await fab.getByRole("button", { name: /Play/i }).click();
+    await expect(fab.getByRole("button", { name: /Pause/i })).toBeVisible();
+    await page.waitForTimeout(350);
+    await fab.getByRole("button", { name: /Pause/i }).click();
+
+    // Step across all phases and verify canvas document Y never jumps on desktop (0px layout shift!)
+    await fab.getByRole("button", { name: /Next/i }).click();
+    await expect(ch1.getByText(/Step 2 \/ 9/i)).toBeVisible();
+    if (isDesktop) expect(Math.abs((await getCanvasDocTop()) - initialDocTop)).toBeLessThanOrEqual(1);
+
+    await ch1.getByRole("tab", { name: /2\. M1–M8 Map/i }).click();
+    await expect(ch1.locator(".fade-layer.visible .mod-pill")).toHaveCount(8);
+    if (isDesktop) expect(Math.abs((await getCanvasDocTop()) - initialDocTop)).toBeLessThanOrEqual(1);
+
+    await fab.getByRole("button", { name: /See Threats/i }).click();
+    await expect(ch1.getByText(/Inside a Wrapped Backup/i)).toBeVisible();
+    if (isDesktop) expect(Math.abs((await getCanvasDocTop()) - initialDocTop)).toBeLessThanOrEqual(1);
+
+    // Advance to final Step 9 (PQC Shields active) and confirm Next becomes Replay
+    await fab.getByRole("button", { name: /Next/i }).click(); // Step 7 Shor
+    await fab.getByRole("button", { name: /Next/i }).click(); // Step 8 Grover
+    await fab.getByRole("button", { name: /Enable PQC/i }).click(); // Step 9 PQC Shields
+    await expect(ch1.getByText(/Outer PQC wrapper holds/i)).toBeVisible();
+    if (isDesktop) expect(Math.abs((await getCanvasDocTop()) - initialDocTop)).toBeLessThanOrEqual(1);
+    await expect(fab.getByRole("button", { name: /Replay/i })).toBeVisible();
+
+    // Click Replay -> resets to Step 1 and starts playing
+    await fab.getByRole("button", { name: /Replay/i }).click();
+    await expect(ch1.getByText(/Step 1 \/ 9/i)).toBeVisible();
+    await expect(fab.getByRole("button", { name: /Pause/i })).toBeVisible();
+    await fab.getByRole("button", { name: /Pause/i }).click();
+    await ch1.getByRole("tab", { name: /3\. Quantum Threats/i }).click();
+
+    // Assert zero SVG station-box overflows in Chapter 1
+    const stationOverflows = await page.evaluate(() => {
+      const issues: string[] = [];
+      document.querySelectorAll("#ch1 .station-node").forEach((g) => {
+        const rect = g.querySelector("rect.station-box");
+        if (!rect) return;
+        const rBox = rect.getBoundingClientRect();
+        g.querySelectorAll("text").forEach((txt) => {
+          const tBox = txt.getBoundingClientRect();
+          if (tBox.right > rBox.right + 1.5 || tBox.left < rBox.left - 1.5) {
+            issues.push(`${txt.textContent?.trim()} overflow`);
+          }
+        });
+      });
+      return issues;
+    });
+    expect(stationOverflows).toEqual([]);
+
+    // Chapter 2: Gate-depth race + Reset + 100-dot guessing floor + ECharts explorer
+    await page.getByRole("button", { name: /Run Signal Pulse/i }).click();
+    await expect(page.getByText(/81\.8% measured success/i)).toBeVisible();
+    await page.getByRole("button", { name: /Reset/i }).click();
+    await page.getByRole("button", { name: /Peel Away Random Luck/i }).click();
+    await expect(page.getByText(/83\.9% Chance-Corrected/i)).toBeVisible();
+    await page.getByRole("button", { name: /Across Providers/i }).click();
+    await expect(page.getByText(/IonQ Forte-1 ran 1 exploratory/i)).toBeVisible();
+
+    // Chapter 3: Shor N=15 blindfold range + Kingston switches
+    await page.getByRole("button", { name: /a = 7/i }).click();
+    await expect(page.getByText(/Why can signal dip below 0%/i)).toBeVisible();
+
+    const ch3 = page.locator("#ch3");
+    const switches = ch3.locator("button.toggle-switch");
+    await switches.nth(0).click();
+    await switches.nth(1).click();
+    await expect(ch3.locator(".readout-val")).toContainText("+72.1%");
+
+    // Chapter 4: Zoom turnaround + Headline X-Ray All
+    await page.getByRole("button", { name: /Magnify the 0\.27 s Quantum Sliver/i }).click();
+    await expect(page.getByText(/Zoomed into the 4\.92 s active job window/i)).toBeVisible();
+    await page.getByRole("button", { name: /X-Ray all visible/i }).click();
+    await expect(page.getByText(/What made it scale:/i).first()).toBeVisible();
+
+    // Chapter 5: Interactive mini M1-M8 chips + Preview brief + Defenses close overlap
+    const ch5 = page.locator("#ch5");
+    await expect(ch5.getByText(/Retroactive exposure window detected/i)).toBeVisible();
+    await ch5.locator(".mini-m-chip").first().click(); // Activates M1 hybrid TLS
+    const checkboxes = ch5.locator(".defense-item input[type='checkbox']");
+    expect(await checkboxes.nth(0).isChecked()).toBe(true);
+    for (let i = 1; i < 4; i++) {
+      await checkboxes.nth(i).check();
+    }
+    await expect(ch5.getByText(/Covered under this tested horizon Z/i)).toBeVisible();
+    await ch5.getByRole("button", { name: /Preview brief/i }).click();
+    await expect(ch5.locator("textarea.brief-preview")).toBeVisible();
+
+    // Chapter 6: Provenance drawer
+    await page.getByRole("button", { name: /Expand Tables 7–8/i }).click();
+    await expect(page.getByText(/experiments\/dataset_out\/dataset_manifest\.json/i)).toBeVisible();
+
+    // Bilingual EN -> ES toggle + Spanish Chapter 1 zero overflow check
+    await page.getByRole("button", { name: "ES", exact: true }).click();
+    await expect(page.getByRole("link", { name: /VERSIÓN INTERACTIVA LIGERA/i })).toBeVisible();
+    await expect(page.getByText(/Dos errores opuestos al evaluar el riesgo cuántico/i)).toBeVisible();
+    expect(page.url()).toContain("lang=es");
+
+    const esOverflows = await page.evaluate(() => {
+      const issues: string[] = [];
+      document.querySelectorAll("#ch1 .station-node").forEach((g) => {
+        const rect = g.querySelector("rect.station-box");
+        if (!rect) return;
+        const rBox = rect.getBoundingClientRect();
+        g.querySelectorAll("text").forEach((txt) => {
+          const tBox = txt.getBoundingClientRect();
+          if (tBox.right > rBox.right + 1.5 || tBox.left < rBox.left - 1.5) {
+            issues.push(`${txt.textContent?.trim()} overflow`);
+          }
+        });
+      });
+      return issues;
+    });
+    expect(esOverflows).toEqual([]);
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Play FAB animates live packets and advances steps even with reduced-motion enabled", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./");
+
+    const ch1 = page.locator("#ch1");
+    const fab = ch1.locator(".sim-fab");
+    await fab.getByRole("button", { name: /Play/i }).click();
+
+    const pkt = ch1.locator(".live-packet").first();
+    const box1 = await pkt.boundingBox();
+    await page.waitForTimeout(450);
+    const box2 = await pkt.boundingBox();
+
+    expect(box1).not.toBeNull();
+    expect(box2).not.toBeNull();
+    const moved = Math.hypot((box2!.x - box1!.x), (box2!.y - box1!.y));
+    expect(moved).toBeGreaterThan(2);
+  });
+});

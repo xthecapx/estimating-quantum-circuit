@@ -1,0 +1,25 @@
+{
+  "snapshot_date": "2026-12-06",
+  "source_manifest_sha256": "6b1a3d086cec29afc6af7775cb119c24c04dfae81e3c1b3ee5eb98344984a850",
+  "source_braket_sha256": "6bb939b1556882decb623aa26d237aad33048df0a7326c6cc65d09feba5b8c21",
+  "description": "Matched round-trip QFT (config_id matching ^SR\\d+$) backend-configuration unweighted means and observed per-job min/max envelopes across IBM Heron r2, Rigetti Cepheus-1-108Q, and IonQ Forte-1 (matches Figure 2 of main.tex).",
+  "rows": [
+    { "provider": "ibm", "qubits": 2, "mean": 0.954712, "min": 0.866211, "max": 0.983398, "jobs": 18 },
+    { "provider": "ibm", "qubits": 3, "mean": 0.854281, "min": 0.700195, "max": 0.916016, "jobs": 16 },
+    { "provider": "ibm", "qubits": 4, "mean": 0.801514, "min": 0.590820, "max": 0.884766, "jobs": 12 },
+    { "provider": "ibm", "qubits": 5, "mean": 0.665690, "min": 0.565430, "max": 0.784180, "jobs": 12 },
+    { "provider": "ibm", "qubits": 6, "mean": 0.528320, "min": 0.342773, "max": 0.676758, "jobs": 12 },
+    { "provider": "ibm", "qubits": 7, "mean": 0.349121, "min": 0.223633, "max": 0.509766, "jobs": 12 },
+    { "provider": "ibm", "qubits": 8, "mean": 0.255371, "min": 0.117188, "max": 0.462891, "jobs": 18 },
+    { "provider": "ibm", "qubits": 10, "mean": 0.089681, "min": 0.020508, "max": 0.222656, "jobs": 6 },
+    { "provider": "ionq", "qubits": 3, "mean": 0.980000, "min": 0.980000, "max": 0.980000, "jobs": 1 },
+    { "provider": "ionq", "qubits": 4, "mean": 0.990000, "min": 0.990000, "max": 0.990000, "jobs": 1 },
+    { "provider": "ionq", "qubits": 6, "mean": 0.990000, "min": 0.990000, "max": 0.990000, "jobs": 1 },
+    { "provider": "rigetti", "qubits": 2, "mean": 0.913086, "min": 0.910156, "max": 0.916016, "jobs": 2 },
+    { "provider": "rigetti", "qubits": 3, "mean": 0.590576, "min": 0.332031, "max": 0.845703, "jobs": 4 },
+    { "provider": "rigetti", "qubits": 4, "mean": 0.331299, "min": 0.274414, "max": 0.384766, "jobs": 4 },
+    { "provider": "rigetti", "qubits": 5, "mean": 0.071777, "min": 0.071289, "max": 0.072266, "jobs": 2 },
+    { "provider": "rigetti", "qubits": 6, "mean": 0.011475, "min": 0.005859, "max": 0.015625, "jobs": 4 },
+    { "provider": "rigetti", "qubits": 8, "mean": 0.004394, "min": 0.003906, "max": 0.004883, "jobs": 2 }
+  ]
+}

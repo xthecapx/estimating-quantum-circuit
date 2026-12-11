@@ -1,0 +1,96 @@
+name: Reusable GitHub Pages publisher
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never interrupt an active Pages deployment; serialize dashboard & post-quantum publishes.
+concurrency:
+  group: github-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci --prefix dashboard
+      - run: python dashboard/build.py
+      - run: npm run build --prefix dashboard
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-dist
+          path: dashboard/dist
+          retention-days: 1
+
+  build-post-quantum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: post-quantum/package-lock.json
+      - run: npm ci --prefix post-quantum
+      - run: python post-quantum/build.py
+      - run: npm run build --prefix post-quantum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-quantum-dist
+          path: post-quantum/dist
+          retention-days: 1
+
+  deploy:
+    needs: [build-dashboard, build-post-quantum]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: dashboard-dist
+          path: _site/dashboard
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-quantum-dist
+          path: _site/post-quantum
+      - name: Assemble root site
+        run: |
+          cp -R site/. _site/
+          touch _site/.nojekyll
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

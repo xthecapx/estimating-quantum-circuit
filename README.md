@@ -4,7 +4,7 @@
 
 How accurately can we predict a quantum circuit’s output quality and billed execution time before running it on hardware? This thesis repository brings together the circuits, hardware measurements, and prediction models used to study that question.
 
-[Explore the dashboard](https://xthecapx.github.io/estimating-quantum-circuit/dashboard/) · [Browse the IBM data](experiments/dataset_out/) · [Read the multi-provider training results](report/ml_estimation/multi_provider/report.md)
+[Explore the dashboard](https://xthecapx.github.io/estimating-quantum-circuit/dashboard/) · [Post-quantum interactive light guide](https://xthecapx.github.io/estimating-quantum-circuit/post-quantum/) · [Browse the IBM data](experiments/dataset_out/) · [Read the multi-provider training results](report/ml_estimation/multi_provider/report.md)
 
 ## Explore the data
 
@@ -41,7 +41,12 @@ To run the dashboard locally from the committed tables, follow the [dashboard qu
 
 ## Publish the website on GitHub Pages
 
-The [Pages workflow](.github/workflows/dashboard.yml) builds the [research site](https://xthecapx.github.io/estimating-quantum-circuit/) and dashboard. To publish new measurements, commit the complete rebuilt export and push to `main` with **GitHub Actions** selected as the Pages source. Pull requests run the build checks.
+Two path-filtered workflows publish the [research site](https://xthecapx.github.io/estimating-quantum-circuit/) via a shared Pages publisher ([`_deploy-pages.yml`](.github/workflows/_deploy-pages.yml)):
+
+- [Dashboard workflow](.github/workflows/dashboard.yml) builds and validates `dashboard/` (the full thesis QAQS explorer).
+- [Post-quantum workflow](.github/workflows/post-quantum.yml) triggers only on changes to `post-quantum/` (and the manuscript deliverables) to build and ship the **interactive light version** at [https://xthecapx.github.io/estimating-quantum-circuit/post-quantum/](https://xthecapx.github.io/estimating-quantum-circuit/post-quantum/). All data in `post-quantum/` comes directly from the frozen artifacts in [`papers/quantum-security-ground-truth/artifacts/`](papers/quantum-security-ground-truth/artifacts/) (zero QAQS/ML models).
+
+To publish updates, commit the changes and push to `main` with **GitHub Actions** selected as the Pages source. Pull requests run the path-relevant build checks.
 
 ## Agent skills
 

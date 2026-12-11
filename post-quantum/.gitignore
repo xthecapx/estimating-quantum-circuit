@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/data/
+public/paper/
+test-results/
+playwright-report/
+# The root .gitignore ignores Python build "lib/" dirs; this is TypeScript source.
+!src/lib/

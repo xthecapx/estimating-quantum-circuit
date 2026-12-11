@@ -6,6 +6,13 @@
 **Writing Style Skill:** `skills/quantum-paper-writing/SKILL.md`  
 **Scope:** Strictly empirical multi-provider QPU benchmarking (2,919 completed jobs across IBM Heron r2, Rigetti `Cepheus-1-108Q`, and IonQ `Forte-1`), recorded execution time and shot budgets across four disjoint cohorts, contextualization against published implementations of the tested algorithms, production software security architecture (`M1-M8`), and conditional fault-tolerant cryptanalytic estimates. Commercial pricing and vendor rate cards are outside scope. Zero QAQS or ML prediction models; zero pooling of legacy datasets.
 
+## Interactive Light Version (`post-quantum/`)
+
+An accessible, bilingual (`EN` / `ES`) **interactive light version** of this manuscript is published at **[https://xthecapx.github.io/estimating-quantum-circuit/post-quantum/](https://xthecapx.github.io/estimating-quantum-circuit/post-quantum/)** (source in [`post-quantum/`](../../post-quantum/)).
+
+- All empirical numbers, scaling curves, Shor $N=15$ protocols, runtime cohorts, and SHA-256 provenance records in `post-quantum/` come directly from `papers/quantum-security-ground-truth/artifacts/` (with title parity from `main.tex` and bundled PDF download from `main.pdf`).
+- Deployed automatically via `.github/workflows/post-quantum.yml` when `post-quantum/` or the manuscript deliverables change. Do not upload `post-quantum/` to Overleaf or Snapp.
+
 ## Editing & Submission Workflow (Overleaf and Snapp)
 
 The manuscript is synced manually between this folder and Overleaf for advisor review. Do not generate `.zip` or `.tar.gz` upload bundles here.
