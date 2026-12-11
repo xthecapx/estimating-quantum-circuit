@@ -29,48 +29,51 @@
 </script>
 
 <section id="ch0" class="chapter hero-chapter">
-  <span class="eyebrow">{t.hero.kicker}</span>
-  <h1 class="hero-title">{data.paper.title}</h1>
-  <p class="hero-authors">
-    {data.paper.authors.map((a) => a.name).join(", ")}
-    <span class="sep">·</span>
-    {#if PUBLICATION.status === "published" && PUBLICATION.journalUrl}
-      <a href={PUBLICATION.journalUrl} target="_blank" rel="noreferrer">
-        {t.nav.readJournal} <em>{PUBLICATION.targetJournal}</em>
+  <!-- Distinctive Observatory Indigo Monograph Hero Band -->
+  <div class="hero-monograph">
+    <span class="hero-kicker">{t.hero.kicker}</span>
+    <h1 class="hero-title">{data.paper.title}</h1>
+    <p class="hero-authors">
+      {data.paper.authors.map((a) => a.name).join(", ")}
+      <span class="sep">·</span>
+      {#if PUBLICATION.status === "published" && PUBLICATION.journalUrl}
+        <a href={PUBLICATION.journalUrl} target="_blank" rel="noreferrer">
+          {t.nav.readJournal} <em>{PUBLICATION.targetJournal}</em>
+        </a>
+      {:else}
+        <span>{t.nav.targetJournal} <em>{PUBLICATION.targetJournal}</em></span>
+      {/if}
+    </p>
+
+    <p class="hero-lead">{t.hero.subtitle}</p>
+
+    <div class="btn-row hero-actions">
+      <a class="hero-btn primary" href={PUBLICATION.pdfPath} download={data.paper.pdfFilename}>
+        ↓ {t.nav.downloadPdf}
       </a>
-    {:else}
-      <span>{t.nav.targetJournal} <em>{PUBLICATION.targetJournal}</em></span>
-    {/if}
-  </p>
-
-  <p class="chapter-lead">{t.hero.subtitle}</p>
-
-  <div class="btn-row hero-actions">
-    <a class="btn btn-primary" href={PUBLICATION.pdfPath} download={data.paper.pdfFilename}>
-      ↓ {t.nav.downloadPdf}
-    </a>
-    <a class="btn" href={PUBLICATION.zenodoUrl} target="_blank" rel="noreferrer">
-      {t.nav.zenodo} (DOI)
-    </a>
-    {#if PUBLICATION.status === "published" && PUBLICATION.journalUrl}
-      <a class="btn" href={PUBLICATION.journalUrl} target="_blank" rel="noreferrer">
-        {t.nav.readJournal} {PUBLICATION.targetJournal} ↗
+      <a class="hero-btn" href={PUBLICATION.zenodoUrl} target="_blank" rel="noreferrer">
+        {t.nav.zenodo} (DOI)
       </a>
-    {/if}
-    <a class="btn" href="#ch1">
-      {lang === "es" ? "Comenzar simulación ↓" : "Start live simulation ↓"}
-    </a>
-  </div>
+      {#if PUBLICATION.status === "published" && PUBLICATION.journalUrl}
+        <a class="hero-btn" href={PUBLICATION.journalUrl} target="_blank" rel="noreferrer">
+          {t.nav.readJournal} {PUBLICATION.targetJournal} ↗
+        </a>
+      {/if}
+      <a class="hero-btn accent" href="#ch1">
+        {lang === "es" ? "Comenzar simulación ↓" : "Start live simulation ↓"}
+      </a>
+    </div>
 
-  <p class="source-note">{t.hero.sourceNote}</p>
+    <p class="source-note">{t.hero.sourceNote}</p>
 
-  <div class="grid-4 stat-strip">
-    {#each t.hero.stats as stat}
-      <div class="stat-card">
-        <div class="stat-val mono">{stat.value}</div>
-        <div class="stat-lbl">{stat.label}</div>
-      </div>
-    {/each}
+    <div class="grid-4 stat-strip">
+      {#each t.hero.stats as stat}
+        <div class="stat-card">
+          <div class="stat-val mono">{stat.value}</div>
+          <div class="stat-lbl">{stat.label}</div>
+        </div>
+      {/each}
+    </div>
   </div>
 
   <!-- Interactive Two Traps Balance Lever -->
@@ -171,57 +174,128 @@
 
 <style>
   .hero-chapter {
-    padding-top: clamp(28px, 4vw, 48px);
+    padding-top: clamp(20px, 3vw, 34px);
+  }
+
+  .hero-monograph {
+    background:
+      radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.18), transparent 42%),
+      radial-gradient(circle at 12% 90%, rgba(99, 102, 241, 0.2), transparent 46%),
+      linear-gradient(150deg, #0b1220 0%, #0f172a 58%, #16213e 100%);
+    color: #f8fafc;
+    border-radius: 16px;
+    padding: clamp(24px, 4vw, 44px);
+    margin-bottom: 26px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .hero-kicker {
+    display: inline-block;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #38bdf8;
+    margin-bottom: 12px;
   }
 
   .hero-title {
-    font-size: clamp(1.95rem, 4.1vw, 3rem);
+    font-size: clamp(1.95rem, 4.1vw, 2.95rem);
     max-width: 24ch;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    color: #ffffff;
   }
 
   .hero-authors {
     font-size: 0.94rem;
-    color: var(--muted);
+    color: #cbd5e1;
     margin: 0 0 18px;
+  }
+
+  .hero-authors a {
+    color: #7dd3fc;
+  }
+
+  .hero-lead {
+    font-size: clamp(1rem, 1.35vw, 1.12rem);
+    color: #cbd5e1;
+    max-width: 70ch;
+    margin: 0 0 22px;
   }
 
   .sep {
     margin: 0 8px;
+    opacity: 0.55;
   }
 
   .hero-actions {
-    margin-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    transition: background 140ms ease, border-color 140ms ease;
+  }
+
+  .hero-btn:hover {
+    background: rgba(255, 255, 255, 0.17);
+    color: #ffffff;
+  }
+
+  .hero-btn.primary {
+    background: #2546d8;
+    border-color: #4f6ef5;
+  }
+
+  .hero-btn.primary:hover {
+    background: #1d39b8;
+  }
+
+  .hero-btn.accent {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #e0f2fe;
   }
 
   .source-note {
-    font-size: 0.82rem;
-    color: var(--muted);
-    margin: 0 0 24px;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin: 0 0 22px;
   }
 
   .stat-strip {
-    margin-bottom: 24px;
+    margin-bottom: 0;
   }
 
   .stat-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px;
     padding: 14px 16px;
-    box-shadow: var(--shadow);
   }
 
   .stat-val {
     font-size: 1.55rem;
     font-weight: 800;
-    color: var(--ink-strong);
+    color: #ffffff;
     line-height: 1.1;
   }
 
   .stat-lbl {
-    font-size: 0.8rem;
-    color: var(--muted);
+    font-size: 0.79rem;
+    color: #cbd5e1;
     margin-top: 4px;
   }
 

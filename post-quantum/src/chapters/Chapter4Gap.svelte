@@ -489,8 +489,8 @@
   }
 
   .xray-box {
-    background: #143e39;
-    color: #eef5f0;
+    background: #0f172a;
+    color: #e2e8f0;
     border-radius: 8px;
     padding: 10px 12px;
     font-size: 0.81rem;
@@ -504,7 +504,7 @@
   }
 
   .xray-box strong {
-    color: #c5df86;
+    color: #38bdf8;
   }
 
   .scale-extras {

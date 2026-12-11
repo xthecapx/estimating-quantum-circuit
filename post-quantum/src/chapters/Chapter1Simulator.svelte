@@ -465,9 +465,9 @@
 
           <!-- User / Client Device -->
           <g transform="translate(18, 156)">
-            <rect width="108" height="70" rx="12" fill="#143e39" stroke="#0e2e2a" stroke-width="1.5" />
+            <rect width="108" height="70" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5" />
             <text x="54" y="31" text-anchor="middle" fill="#ffffff" font-size="20">💻</text>
-            <text x="54" y="54" text-anchor="middle" fill="#f4f8f2" font-size="12" font-weight="700">
+            <text x="54" y="54" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">
               {lang === "es" ? "Usuario / API" : "User / API"}
             </text>
           </g>
@@ -989,10 +989,10 @@
     gap: 6px;
     padding: 6px;
     border-radius: 999px;
-    background: rgba(20, 62, 57, 0.94);
+    background: rgba(15, 23, 42, 0.95);
     backdrop-filter: blur(8px);
-    box-shadow: 0 8px 24px rgba(14, 36, 32, 0.24);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+    border: 1px solid rgba(148, 163, 184, 0.28);
   }
 
   .fab-icon,
@@ -1039,18 +1039,18 @@
   }
 
   .fab-secondary.playing {
-    background: #c5df86;
-    color: #102a26;
+    background: #38bdf8;
+    color: #0b1220;
   }
 
   .fab-primary {
     padding: 8px 16px;
-    background: #0ea48c;
+    background: #2546d8;
     color: #ffffff;
   }
 
   .fab-primary:hover {
-    background: #0c8e79;
+    background: #1d39b8;
   }
 
   .fab-primary.replay {

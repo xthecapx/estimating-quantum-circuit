@@ -657,8 +657,8 @@
   }
 
   .readout-box {
-    background: #143e39;
-    color: #f4f8f2;
+    background: #0f172a;
+    color: #f8fafc;
     border-radius: var(--radius-sm);
     padding: 14px 16px;
   }
@@ -666,13 +666,13 @@
   .readout-val {
     font-size: 2rem;
     font-weight: 800;
-    color: #c5df86;
+    color: #38bdf8;
     line-height: 1.1;
   }
 
   .readout-meta {
     font-size: 0.8rem;
-    color: #cfe0da;
+    color: #cbd5e1;
     margin-top: 4px;
   }
 
