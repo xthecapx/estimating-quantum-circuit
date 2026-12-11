@@ -80,6 +80,18 @@
 </script>
 
 <section id="ch6" class="chapter">
+  <div class="chapter-sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-left">
+        <span class="sticky-num mono">{t.nav.chapters[6].num}</span>
+        <span class="sticky-title">{t.nav.chapters[6].title}</span>
+      </div>
+      <a class="paper-ref-pill mono" href={PUBLICATION.pdfPath} target="_blank" rel="noreferrer">
+        📄 {t.nav.paperBadgePrefix} {t.nav.chapters[6].paperRef} ↗
+      </a>
+    </div>
+  </div>
+  <div class="chapter-body">
   <span class="eyebrow">{t.ch6.eyebrow}</span>
   <h2 class="chapter-title">{t.ch6.title}</h2>
   <p class="chapter-lead">{t.ch6.lead}</p>
@@ -253,6 +265,7 @@
       </a>
     </div>
   </footer>
+  </div>
 </section>
 
 <style>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import { SECURITY_MODULES } from "../lib/data/curated";
+  import { PUBLICATION } from "../lib/data/publication";
   import type { Lang, ModuleId, SecurityModule } from "../lib/data/types";
   import { dict, pick } from "../lib/i18n";
 
@@ -377,6 +378,18 @@
 </script>
 
 <section id="ch1" class="chapter">
+  <div class="chapter-sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-left">
+        <span class="sticky-num mono">{t.nav.chapters[1].num}</span>
+        <span class="sticky-title">{t.nav.chapters[1].title}</span>
+      </div>
+      <a class="paper-ref-pill mono" href={PUBLICATION.pdfPath} target="_blank" rel="noreferrer">
+        📄 {t.nav.paperBadgePrefix} {t.nav.chapters[1].paperRef} ↗
+      </a>
+    </div>
+  </div>
+  <div class="chapter-body">
   <span class="eyebrow">{t.ch1.eyebrow}</span>
   <h2 class="chapter-title">{t.ch1.title}</h2>
   <p class="chapter-lead">{t.ch1.lead}</p>
@@ -820,6 +833,7 @@
         <p>{pick(activeModule.bottleneckNote, lang)}</p>
       </div>
     </div>
+  </div>
   </div>
 </section>
 

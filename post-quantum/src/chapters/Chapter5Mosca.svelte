@@ -2,6 +2,7 @@
   import EChart from "../lib/charts/EChart.svelte";
   import { palette, type EChartsCoreOption } from "../lib/charts/echarts";
   import { SECURITY_MODULES } from "../lib/data/curated";
+  import { PUBLICATION } from "../lib/data/publication";
   import type { Lang } from "../lib/data/types";
   import {
     buildMigrationMarkdownBrief,
@@ -155,6 +156,18 @@
 </script>
 
 <section id="ch5" class="chapter">
+  <div class="chapter-sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-left">
+        <span class="sticky-num mono">{t.nav.chapters[5].num}</span>
+        <span class="sticky-title">{t.nav.chapters[5].title}</span>
+      </div>
+      <a class="paper-ref-pill mono" href={PUBLICATION.pdfPath} target="_blank" rel="noreferrer">
+        📄 {t.nav.paperBadgePrefix} {t.nav.chapters[5].paperRef} ↗
+      </a>
+    </div>
+  </div>
+  <div class="chapter-body">
   <span class="eyebrow">{t.ch5.eyebrow}</span>
   <h2 class="chapter-title">{t.ch5.title}</h2>
   <p class="chapter-lead">{t.ch5.lead}</p>
@@ -328,6 +341,7 @@
     </div>
 
     <div class="callout warn">{t.ch5.disclaimer}</div>
+  </div>
   </div>
 </section>
 

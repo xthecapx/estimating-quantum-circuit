@@ -71,7 +71,7 @@ def parse_paper_metadata(tex_path: Path) -> dict[str, Any]:
         "authors": [
             {"name": "Daniel Sierra-Sosa", "affiliation": "The Catholic University of America", "corresponding": True},
             {"name": "Juan G. Lalinde-Pulido", "affiliation": "Universidad EAFIT", "corresponding": False},
-            {"name": "Kelly Garces", "affiliation": "Universidad de los Andes", "corresponding": False},
+            {"name": "Kelly Garcés", "affiliation": "Universidad de los Andes", "corresponding": False},
             {"name": "Cristian Marquez", "affiliation": "Universidad de los Andes", "corresponding": False},
         ],
         "zenodoDoi": zenodo_doi,

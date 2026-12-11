@@ -22,6 +22,24 @@ test.describe("Post-quantum interactive light companion", () => {
     const pdfRes = await request.get("./paper/quantum-security-ground-truth.pdf");
     expect(pdfRes.status()).toBe(200);
 
+    // Initial top load starts cleanly at 0% progress
+    await expect(page.locator(".rail-foot")).toHaveText("0%");
+
+    // Paper-to-Interactive map cards visible in Ch. 0
+    await expect(page.locator(".map-card")).toHaveCount(6);
+
+    // Chapter 0: Interactive author anchors + floating popover card (zero hero layout shift!)
+    const heroLead = page.locator(".hero-lead");
+    const leadYBefore = (await heroLead.boundingBox())!.y;
+    await page.getByRole("link", { name: /Daniel Sierra-Sosa/i }).click();
+    await expect(page.getByRole("link", { name: /sierrasosa@cua\.edu/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /ORCID 0000-0003-1326-0867/i })).toBeVisible();
+    expect(Math.abs((await heroLead.boundingBox())!.y - leadYBefore)).toBeLessThanOrEqual(1);
+    await page.getByRole("link", { name: /Cristian Marquez/i }).click();
+    await expect(page.getByRole("link", { name: /c\.marquezb@uniandes\.edu\.co/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /0009-0003-2708-0469/i })).toBeVisible();
+    await page.locator(".author-close").click();
+
     // Chapter 0: Two Traps dial + Myth intuition check + flip back
     await page.getByRole("tab", { name: /Trap 1: Doomsday Panic/i }).click();
     await expect(page.getByText("9.0%")).toBeVisible();
@@ -138,9 +156,40 @@ test.describe("Post-quantum interactive light companion", () => {
     await page.getByRole("button", { name: /Expand Tables 7–8/i }).click();
     await expect(page.getByText(/experiments\/dataset_out\/dataset_manifest\.json/i)).toBeVisible();
 
-    // Bilingual EN -> ES toggle + Spanish Chapter 1 zero overflow check
-    await page.getByRole("button", { name: "ES", exact: true }).click();
-    await expect(page.getByRole("link", { name: /VERSIÓN INTERACTIVA LIGERA/i })).toBeVisible();
+    // Slim left spine rail + 7 full-width sticky push chapter headers
+    await expect(page.locator(".rail-seg")).toHaveCount(7);
+    await expect(page.locator(".chapter-sticky-bar")).toHaveCount(7);
+
+    // Sticky bar spans full width to the right edge of the viewport
+    const stickyMetrics = await page.evaluate(() => {
+      const bar = document.querySelector(".chapter-sticky-bar")!.getBoundingClientRect();
+      return { right: Math.round(bar.right), viewportWidth: window.innerWidth };
+    });
+    expect(Math.abs(stickyMetrics.right - stickyMetrics.viewportWidth)).toBeLessThanOrEqual(2);
+
+    // Sticky push contact test: scrolling until ch1 is 20px from top pushes ch0 flush with 0px gap!
+    const pushGap = await page.evaluate(() => {
+      const ch1 = document.getElementById("ch1")!;
+      const ch1DocTop = ch1.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: ch1DocTop - 20, behavior: "instant" });
+      const bar0 = document.querySelector("#ch0 .chapter-sticky-bar")!.getBoundingClientRect();
+      const bar1 = document.querySelector("#ch1 .chapter-sticky-bar")!.getBoundingClientRect();
+      return Math.round(bar1.top - bar0.bottom);
+    });
+    expect(Math.abs(pushGap)).toBeLessThanOrEqual(1);
+
+    // Scrolling to bottom sets progress to 100% and fills last section (06) to 100%
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+    );
+    await page.waitForTimeout(120);
+    await expect(page.locator(".rail-foot")).toHaveText("100%");
+    await expect(page.locator(".rail-seg").last()).toHaveClass(/current/);
+    await expect(page.locator(".rail-seg .seg-fill").last()).toHaveAttribute("style", /height:\s*100%/);
+
+    // Bilingual EN -> ES toggle via slim left rail icon button + Spanish Chapter 1 zero overflow check
+    await page.locator(".rail-icon-btn.lang").click();
+    await expect(page.getByText(/Mapa: cómo conecta esta guía interactiva con el artículo/i)).toBeVisible();
     await expect(page.getByText(/Dos errores opuestos al evaluar el riesgo cuántico/i)).toBeVisible();
     expect(page.url()).toContain("lang=es");
 

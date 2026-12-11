@@ -2,6 +2,7 @@
   import EChart from "../lib/charts/EChart.svelte";
   import { palette, type EChartsCoreOption } from "../lib/charts/echarts";
   import { FTQC_ESTIMATES, FTQC_MILESTONES, PUBLISHED_STUDIES } from "../lib/data/curated";
+  import { PUBLICATION } from "../lib/data/publication";
   import type { Lang, PaperData, PublishedStudy } from "../lib/data/types";
   import { dict, pick } from "../lib/i18n";
 
@@ -111,6 +112,18 @@
 </script>
 
 <section id="ch4" class="chapter">
+  <div class="chapter-sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-left">
+        <span class="sticky-num mono">{t.nav.chapters[4].num}</span>
+        <span class="sticky-title">{t.nav.chapters[4].title}</span>
+      </div>
+      <a class="paper-ref-pill mono" href={PUBLICATION.pdfPath} target="_blank" rel="noreferrer">
+        📄 {t.nav.paperBadgePrefix} {t.nav.chapters[4].paperRef} ↗
+      </a>
+    </div>
+  </div>
+  <div class="chapter-body">
   <span class="eyebrow">{t.ch4.eyebrow}</span>
   <h2 class="chapter-title">{t.ch4.title}</h2>
   <p class="chapter-lead">{t.ch4.lead}</p>
@@ -297,6 +310,7 @@
     </div>
 
     <div class="callout">{t.ch4.aesFootnote}</div>
+  </div>
   </div>
 </section>
 

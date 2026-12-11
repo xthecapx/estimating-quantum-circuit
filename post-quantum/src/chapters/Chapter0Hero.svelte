@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { RESEARCHERS, researcherLinkedinHref, type ResearcherProfile } from "../lib/data/authors";
   import { PUBLICATION } from "../lib/data/publication";
   import type { Lang, PaperData } from "../lib/data/types";
-  import { dict } from "../lib/i18n";
+  import { dict, pick } from "../lib/i18n";
 
   interface Props {
     data: PaperData;
@@ -11,11 +12,40 @@
   let { data, lang }: Props = $props();
   const t = $derived(dict(lang));
 
+  let selectedAuthorId = $state<string | null>(null);
+  let copiedEmail = $state<string | null>(null);
   let trapIndex = $state(1); // Start centered on Ground-Truth Assessment
   let answers = $state<Record<string, "true" | "misleading" | "missing">>({});
 
+  const selectedAuthor = $derived<ResearcherProfile | null>(
+    RESEARCHERS.find((r) => r.id === selectedAuthorId) ?? null,
+  );
   const activeTrap = $derived(t.hero.traps[trapIndex]);
   const testedCount = $derived(Object.keys(answers).length);
+
+  function toggleAuthor(e: MouseEvent, id: string) {
+    e.preventDefault();
+    selectedAuthorId = selectedAuthorId === id ? null : id;
+    copiedEmail = null;
+  }
+
+  function handleWindowKeydown(e: KeyboardEvent) {
+    if (e.key === "Escape" && selectedAuthorId) {
+      selectedAuthorId = null;
+    }
+  }
+
+  async function copyAuthorEmail(email: string) {
+    try {
+      await navigator.clipboard.writeText(email);
+      copiedEmail = email;
+      setTimeout(() => {
+        if (copiedEmail === email) copiedEmail = null;
+      }, 2000);
+    } catch {
+      copiedEmail = null;
+    }
+  }
 
   function chooseVerdict(mythId: string, verdict: "true" | "misleading" | "missing") {
     answers = { ...answers, [mythId]: verdict };
@@ -28,23 +58,112 @@
   }
 </script>
 
+<svelte:window onkeydown={handleWindowKeydown} />
+
 <section id="ch0" class="chapter hero-chapter">
+  <div class="chapter-sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-left">
+        <span class="sticky-num mono">{t.nav.chapters[0].num}</span>
+        <span class="sticky-title">{t.nav.chapters[0].title}</span>
+      </div>
+      <a class="paper-ref-pill mono" href={PUBLICATION.pdfPath} target="_blank" rel="noreferrer">
+        📄 {t.nav.paperBadgePrefix} {t.nav.chapters[0].paperRef} ↗
+      </a>
+    </div>
+  </div>
+
+  <div class="chapter-body">
   <!-- Distinctive Observatory Indigo Monograph Hero Band -->
   <div class="hero-monograph">
     <span class="hero-kicker">{t.hero.kicker}</span>
     <h1 class="hero-title">{data.paper.title}</h1>
-    <p class="hero-authors">
-      {data.paper.authors.map((a) => a.name).join(", ")}
-      <span class="sep">·</span>
-      {#if PUBLICATION.status === "published" && PUBLICATION.journalUrl}
-        <a href={PUBLICATION.journalUrl} target="_blank" rel="noreferrer">
-          {t.nav.readJournal} <em>{PUBLICATION.targetJournal}</em>
-        </a>
-      {:else}
-        <span>{t.nav.targetJournal} <em>{PUBLICATION.targetJournal}</em></span>
-      {/if}
-    </p>
 
+    <!-- Interactive Author Anchors + Floating Popover Card (zero layout shift!) -->
+    <div class="author-wrap">
+      <p class="hero-authors" aria-label={lang === "es" ? "Autores del estudio" : "Study authors"}>
+        {#each RESEARCHERS as author, idx}
+          <a
+            href="#author-{author.id}"
+            class="author-anchor"
+            class:active={selectedAuthorId === author.id}
+            aria-expanded={selectedAuthorId === author.id}
+            onclick={(e) => toggleAuthor(e, author.id)}
+          >{author.name}{#if author.corresponding}<sup>*</sup>{/if}</a>{#if idx < RESEARCHERS.length - 1}<span class="author-sep">, </span>{/if}
+        {/each}
+        <span class="sep">·</span>
+        <span class="journal-meta">
+          {#if PUBLICATION.status === "published" && PUBLICATION.journalUrl}
+            <a href={PUBLICATION.journalUrl} target="_blank" rel="noreferrer">
+              {t.nav.readJournal} <em>{PUBLICATION.targetJournal}</em>
+            </a>
+          {:else}
+            {t.nav.targetJournal} <em>{PUBLICATION.targetJournal}</em>
+          {/if}
+        </span>
+      </p>
+
+      {#if selectedAuthor}
+        <button
+          type="button"
+          class="author-backdrop"
+          aria-label={lang === "es" ? "Cerrar ficha" : "Close researcher card"}
+          tabindex="-1"
+          onclick={() => (selectedAuthorId = null)}
+        ></button>
+        <div class="author-popover" role="dialog" aria-label={selectedAuthor.name}>
+          <div class="author-card-head">
+            <div>
+              <strong>{selectedAuthor.name}</strong>
+              {#if selectedAuthor.corresponding}
+                <span class="corr-tag">{lang === "es" ? "Autor de correspondencia" : "Corresponding author"}</span>
+              {/if}
+              <div class="author-affil">
+                {pick(selectedAuthor.department, lang)} · {selectedAuthor.institution} ({selectedAuthor.location})
+              </div>
+            </div>
+            <button
+              type="button"
+              class="author-close"
+              aria-label={lang === "es" ? "Cerrar ficha" : "Close researcher card"}
+              onclick={() => (selectedAuthorId = null)}
+            >
+              ✕
+            </button>
+          </div>
+
+          <p class="author-contrib">{pick(selectedAuthor.contribution, lang)}</p>
+
+          <div class="author-links">
+            <a class="author-link-btn" href="mailto:{selectedAuthor.email}">
+              ✉ {selectedAuthor.email}
+            </a>
+            <button type="button" class="author-link-btn" onclick={() => copyAuthorEmail(selectedAuthor.email)}>
+              {copiedEmail === selectedAuthor.email
+                ? lang === "es"
+                  ? "✓ Correo copiado"
+                  : "✓ Email copied"
+                : lang === "es"
+                  ? "📋 Copiar correo"
+                  : "📋 Copy email"}
+            </button>
+            <a class="author-link-btn orcid" href={selectedAuthor.orcidUrl} target="_blank" rel="noreferrer">
+              <span class="orcid-dot">iD</span> ORCID {selectedAuthor.orcid} ↗
+            </a>
+            <a class="author-link-btn linkedin" href={researcherLinkedinHref(selectedAuthor)} target="_blank" rel="noreferrer">
+              <span class="li-dot">in</span>
+              {selectedAuthor.linkedinUrl
+                ? "LinkedIn ↗"
+                : lang === "es"
+                  ? "Buscar en LinkedIn ↗"
+                  : "Find on LinkedIn ↗"}
+            </a>
+          </div>
+        </div>
+      {/if}
+    </div>
+
+    <p class="hero-hook">{t.hero.headlineHook}</p>
     <p class="hero-lead">{t.hero.subtitle}</p>
 
     <div class="btn-row hero-actions">
@@ -72,6 +191,25 @@
           <div class="stat-val mono">{stat.value}</div>
           <div class="stat-lbl">{stat.label}</div>
         </div>
+      {/each}
+    </div>
+  </div>
+
+  <!-- Paper-to-Interactive Connection Map ("Connect the Dots") -->
+  <div class="panel map-panel">
+    <h2 class="panel-heading">{t.hero.mapHeading}</h2>
+    <p class="panel-sub">{t.hero.mapLead}</p>
+    <div class="grid-3 map-grid">
+      {#each t.hero.mapCards as card}
+        <a class="map-card" href="#{card.id}">
+          <div class="map-card-top">
+            <span class="map-num mono">{card.num}</span>
+            <span class="map-arrow" aria-hidden="true">→</span>
+          </div>
+          <strong class="map-title">{card.title}</strong>
+          <p class="map-desc">{card.whatYouDo}</p>
+          <span class="map-paper-tag mono">📄 {card.paperRef}</span>
+        </a>
       {/each}
     </div>
   </div>
@@ -170,11 +308,12 @@
       {/each}
     </div>
   </div>
+  </div>
 </section>
 
 <style>
   .hero-chapter {
-    padding-top: clamp(20px, 3vw, 34px);
+    padding-top: 0;
   }
 
   .hero-monograph {
@@ -208,26 +347,260 @@
     color: #ffffff;
   }
 
+  .author-wrap {
+    position: relative;
+    margin-bottom: 18px;
+  }
+
   .hero-authors {
-    font-size: 0.94rem;
+    font-size: 0.95rem;
     color: #cbd5e1;
-    margin: 0 0 18px;
+    margin: 0;
+    line-height: 1.6;
   }
 
-  .hero-authors a {
-    color: #7dd3fc;
+  .author-anchor {
+    position: relative;
+    z-index: 26;
+    color: #e2e8f0;
+    text-decoration: underline;
+    text-decoration-color: rgba(56, 189, 248, 0.55);
+    text-decoration-style: dotted;
+    text-underline-offset: 4px;
+    font-weight: 600;
+    transition: color 140ms ease, text-decoration-color 140ms ease;
   }
 
-  .hero-lead {
-    font-size: clamp(1rem, 1.35vw, 1.12rem);
-    color: #cbd5e1;
-    max-width: 70ch;
-    margin: 0 0 22px;
+  .author-anchor:hover,
+  .author-anchor.active {
+    color: #38bdf8;
+    text-decoration-style: solid;
+    text-decoration-color: #38bdf8;
+  }
+
+  .author-sep {
+    margin-right: 4px;
   }
 
   .sep {
     margin: 0 8px;
     opacity: 0.55;
+  }
+
+  .journal-meta {
+    color: #94a3b8;
+  }
+
+  .journal-meta a {
+    color: #7dd3fc;
+  }
+
+  .author-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: default;
+  }
+
+  .author-popover {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 10px);
+    z-index: 30;
+    width: min(560px, 100%);
+    background: #0f172a;
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    border-radius: 12px;
+    padding: 15px 17px;
+    box-shadow: 0 18px 42px rgba(2, 6, 23, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .author-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .author-card-head strong {
+    font-size: 1rem;
+    color: #ffffff;
+  }
+
+  .corr-tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .author-affil {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  .author-close {
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: #cbd5e1;
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+  }
+
+  .author-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  .author-contrib {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+  }
+
+  .author-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .author-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    background: rgba(15, 23, 42, 0.55);
+    color: #f8fafc;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .author-link-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+
+  .orcid-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #a6ce39;
+    color: #0b1220;
+    font-size: 0.68rem;
+    font-weight: 900;
+  }
+
+  .li-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: #0a66c2;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 900;
+  }
+
+  .hero-hook {
+    font-size: clamp(1.08rem, 1.65vw, 1.28rem);
+    font-weight: 700;
+    color: #e0f2fe;
+    max-width: 66ch;
+    margin: 0 0 12px;
+    line-height: 1.4;
+  }
+
+  .hero-lead {
+    font-size: clamp(0.95rem, 1.25vw, 1.04rem);
+    color: #cbd5e1;
+    max-width: 70ch;
+    margin: 0 0 22px;
+  }
+
+  .map-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color 150ms ease, transform 130ms ease, background 150ms ease;
+  }
+
+  .map-card:hover {
+    border-color: var(--teal);
+    background: var(--surface);
+    transform: translateY(-2px);
+    color: var(--ink-strong);
+  }
+
+  .map-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .map-num {
+    display: inline-grid;
+    place-items: center;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: var(--topbar-bg);
+    color: #38bdf8;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  .map-arrow {
+    color: var(--teal);
+    font-weight: 800;
+  }
+
+  .map-title {
+    font-family: "Iowan Old Style", Georgia, serif;
+    font-size: 1.02rem;
+    color: var(--ink-strong);
+    line-height: 1.25;
+  }
+
+  .map-desc {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .map-paper-tag {
+    font-size: 0.72rem;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border: 1px solid #c7d2fe;
+    border-radius: 5px;
+    padding: 4px 8px;
+    line-height: 1.3;
   }
 
   .hero-actions {

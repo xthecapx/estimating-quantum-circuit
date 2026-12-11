@@ -1,6 +1,7 @@
 <script lang="ts">
   import EChart from "../lib/charts/EChart.svelte";
   import { palette, type EChartsCoreOption } from "../lib/charts/echarts";
+  import { PUBLICATION } from "../lib/data/publication";
   import type { Lang, PaperData } from "../lib/data/types";
   import {
     ALGORITHM_LABELS,
@@ -258,6 +259,18 @@
 </script>
 
 <section id="ch2" class="chapter">
+  <div class="chapter-sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-left">
+        <span class="sticky-num mono">{t.nav.chapters[2].num}</span>
+        <span class="sticky-title">{t.nav.chapters[2].title}</span>
+      </div>
+      <a class="paper-ref-pill mono" href={PUBLICATION.pdfPath} target="_blank" rel="noreferrer">
+        📄 {t.nav.paperBadgePrefix} {t.nav.chapters[2].paperRef} ↗
+      </a>
+    </div>
+  </div>
+  <div class="chapter-body">
   <span class="eyebrow">{t.ch2.eyebrow}</span>
   <h2 class="chapter-title">{t.ch2.title}</h2>
   <p class="chapter-lead">{t.ch2.lead}</p>
@@ -492,6 +505,7 @@
         </table>
       </div>
     {/if}
+  </div>
   </div>
 </section>
 
