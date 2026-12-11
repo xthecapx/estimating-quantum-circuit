@@ -216,38 +216,63 @@
     </div>
   </div>
 
-  <!-- Interactive Two Traps Balance Lever -->
-  <div class="panel traps-panel">
-    <h2 class="panel-heading">{t.hero.trapsHeading}</h2>
-    <p class="panel-sub">{t.hero.trapsLead}</p>
+  <!-- Interactive Two Traps Balance Slider -->
+  <div class="panel traps-panel" data-trap={activeTrap.id}>
+    <div class="traps-head-row">
+      <div>
+        <h2 class="panel-heading">{t.hero.trapsHeading}</h2>
+        <p class="panel-sub">{t.hero.trapsLead}</p>
+      </div>
+      <span class="trap-hint mono">{t.hero.trapsSliderHint}</span>
+    </div>
 
-    <div class="trap-tabs" role="tablist" aria-label={t.hero.trapsHeading}>
-      {#each t.hero.traps as trap, idx}
-        <button
-          type="button"
-          role="tab"
-          aria-selected={trapIndex === idx}
-          class="trap-tab"
-          class:active={trapIndex === idx}
-          class:panic={idx === 0}
-          class:balanced={idx === 1}
-          class:complacency={idx === 2}
-          onclick={() => (trapIndex = idx)}
-        >
-          {trap.label}
-        </button>
-      {/each}
+    <div class="trap-slider-shell" data-trap={activeTrap.id}>
+      <div class="trap-track-wrap">
+        <div class="trap-gradient-bar" aria-hidden="true">
+          <span class="trap-dot left" class:active={trapIndex === 0}></span>
+          <span class="trap-dot center" class:active={trapIndex === 1}></span>
+          <span class="trap-dot right" class:active={trapIndex === 2}></span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="2"
+          step="1"
+          bind:value={trapIndex}
+          class="trap-range"
+          aria-label={t.hero.trapsHeading}
+          aria-valuetext={activeTrap.label}
+        />
+      </div>
+
+      <div class="trap-stops" role="group" aria-label={t.hero.trapsHeading}>
+        {#each t.hero.traps as trap, idx}
+          <button
+            type="button"
+            class="trap-stop"
+            class:active={trapIndex === idx}
+            class:panic={idx === 0}
+            class:balanced={idx === 1}
+            class:complacency={idx === 2}
+            aria-pressed={trapIndex === idx}
+            onclick={() => (trapIndex = idx)}
+          >
+            <span class="stop-dot" aria-hidden="true"></span>
+            <span>{trap.label}</span>
+          </button>
+        {/each}
+      </div>
     </div>
 
     <div class="trap-stage" data-trap={activeTrap.id}>
       <div class="trap-quote-col">
-        <span class="badge" class:capture={trapIndex === 0} class:review={trapIndex === 1} class:trust={trapIndex === 2}>
+        <span class="trap-badge" data-trap={activeTrap.id}>
           {activeTrap.visualBadge}
         </span>
         <blockquote class="trap-quote">{activeTrap.claim}</blockquote>
         <p class="trap-takeaway">{activeTrap.takeaway}</p>
       </div>
-      <div class="trap-metric-col">
+      <div class="trap-metric-col" data-trap={activeTrap.id}>
         <div class="trap-big mono">{activeTrap.metric}</div>
         <p class="trap-metric-lbl">{activeTrap.metricLabel}</p>
       </div>
@@ -676,47 +701,236 @@
     margin-top: 4px;
   }
 
-  .trap-tabs {
+  .traps-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .traps-head-row .panel-sub {
+    margin-bottom: 0;
+  }
+
+  .trap-hint {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+
+  .trap-slider-shell {
+    --zone-accent: #0f766e;
+    --zone-ring: rgba(15, 118, 110, 0.25);
+    padding: 14px 16px 12px;
+    margin-bottom: 16px;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+
+  .trap-slider-shell[data-trap="panic"] {
+    --zone-accent: #dc2626;
+    --zone-ring: rgba(220, 38, 38, 0.28);
+  }
+
+  .trap-slider-shell[data-trap="balanced"] {
+    --zone-accent: #0f766e;
+    --zone-ring: rgba(15, 118, 110, 0.28);
+  }
+
+  .trap-slider-shell[data-trap="complacency"] {
+    --zone-accent: #d97706;
+    --zone-ring: rgba(217, 119, 6, 0.28);
+  }
+
+  .trap-track-wrap {
+    position: relative;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    margin: 0 10px 10px;
+  }
+
+  .trap-gradient-bar {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      #dc2626 0%,
+      #ef4444 18%,
+      #0d9488 50%,
+      #f59e0b 82%,
+      #d97706 100%
+    );
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.18);
+  }
+
+  .trap-dot {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid rgba(15, 23, 42, 0.35);
+    transform: translate(-50%, -50%);
+    transition: transform 160ms ease, border-color 160ms ease;
+  }
+
+  .trap-dot.left {
+    left: 0%;
+    border-color: #dc2626;
+  }
+
+  .trap-dot.center {
+    left: 50%;
+    border-color: #0f766e;
+  }
+
+  .trap-dot.right {
+    left: 100%;
+    border-color: #d97706;
+  }
+
+  .trap-dot.active {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+
+  .trap-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: grab;
+    z-index: 2;
+  }
+
+  .trap-range:active {
+    cursor: grabbing;
+  }
+
+  .trap-range::-webkit-slider-runnable-track {
+    height: 10px;
+    background: transparent;
+  }
+
+  .trap-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 4px solid var(--zone-accent);
+    box-shadow:
+      0 0 0 5px var(--zone-ring),
+      0 4px 10px rgba(15, 23, 42, 0.25);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 140ms ease;
+  }
+
+  .trap-range::-webkit-slider-thumb:hover {
+    transform: scale(1.08);
+  }
+
+  .trap-range::-moz-range-track {
+    height: 10px;
+    background: transparent;
+  }
+
+  .trap-range::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 4px solid var(--zone-accent);
+    box-shadow:
+      0 0 0 5px var(--zone-ring),
+      0 4px 10px rgba(15, 23, 42, 0.25);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 140ms ease;
+  }
+
+  .trap-stops {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-    margin-bottom: 16px;
   }
 
-  @media (max-width: 720px) {
-    .trap-tabs {
+  @media (max-width: 680px) {
+    .trap-stops {
       grid-template-columns: 1fr;
     }
   }
 
-  .trap-tab {
-    border: 1.5px solid var(--line-strong);
-    background: var(--paper);
-    color: var(--ink);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
+  .trap-stop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 7px 10px;
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     cursor: pointer;
-    transition: all 140ms ease;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
-  .trap-tab.active.panic {
-    background: var(--capture);
-    border-color: var(--capture);
-    color: #fff;
+  .trap-stop:hover {
+    background: var(--surface);
+    color: var(--ink-strong);
   }
 
-  .trap-tab.active.balanced {
-    background: var(--teal);
-    border-color: var(--teal);
-    color: #fff;
+  .stop-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
   }
 
-  .trap-tab.active.complacency {
-    background: var(--trust);
-    border-color: var(--trust);
-    color: #fff;
+  .trap-stop.panic .stop-dot {
+    background: #dc2626;
+  }
+
+  .trap-stop.balanced .stop-dot {
+    background: #0f766e;
+  }
+
+  .trap-stop.complacency .stop-dot {
+    background: #d97706;
+  }
+
+  .trap-stop.active.panic {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+
+  .trap-stop.active.balanced {
+    background: #f0fdfa;
+    border-color: #5eead4;
+    color: #115e59;
+  }
+
+  .trap-stop.active.complacency {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #92400e;
   }
 
   .trap-stage {
@@ -725,9 +939,56 @@
     gap: 18px;
     align-items: center;
     background: var(--paper);
-    border: 1px solid var(--line);
+    border: 1.5px solid var(--line);
+    border-left-width: 5px;
     border-radius: var(--radius-sm);
     padding: 18px;
+    transition: background 220ms ease, border-color 220ms ease;
+  }
+
+  .trap-stage[data-trap="panic"] {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+    border-color: #fecaca;
+    border-left-color: #dc2626;
+  }
+
+  .trap-stage[data-trap="balanced"] {
+    background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+    border-color: #99f6e4;
+    border-left-color: #0f766e;
+  }
+
+  .trap-stage[data-trap="complacency"] {
+    background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+    border-color: #fde68a;
+    border-left-color: #d97706;
+  }
+
+  .trap-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .trap-badge[data-trap="panic"] {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+
+  .trap-badge[data-trap="balanced"] {
+    background: #ccfbf1;
+    color: #115e59;
+    border: 1px solid #5eead4;
+  }
+
+  .trap-badge[data-trap="complacency"] {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
   }
 
   @media (max-width: 760px) {
@@ -751,14 +1012,39 @@
 
   .trap-metric-col {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: 1.5px solid var(--line);
     border-radius: var(--radius-sm);
     padding: 16px;
     text-align: center;
+    transition: border-color 220ms ease;
+  }
+
+  .trap-metric-col[data-trap="panic"] {
+    border-color: #fca5a5;
+  }
+
+  .trap-metric-col[data-trap="panic"] .trap-big {
+    color: #b91c1c;
+  }
+
+  .trap-metric-col[data-trap="balanced"] {
+    border-color: #5eead4;
+  }
+
+  .trap-metric-col[data-trap="balanced"] .trap-big {
+    color: #0f766e;
+  }
+
+  .trap-metric-col[data-trap="complacency"] {
+    border-color: #fcd34d;
+  }
+
+  .trap-metric-col[data-trap="complacency"] .trap-big {
+    color: #b45309;
   }
 
   .trap-big {
-    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-size: clamp(1.45rem, 2.5vw, 2.05rem);
     font-weight: 800;
     color: var(--ink-strong);
     line-height: 1.15;

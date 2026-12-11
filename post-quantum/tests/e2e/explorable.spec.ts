@@ -58,9 +58,16 @@ test.describe("Post-quantum interactive light companion", () => {
     await citeDialog.locator(".cite-close").click();
     await expect(citeDialog).toBeHidden();
 
-    // Chapter 0: Two Traps dial + Myth intuition check + flip back
-    await page.getByRole("tab", { name: /Trap 1: Doomsday Panic/i }).click();
+    // Chapter 0: Two Traps balance slider (left panic, center balanced, right complacency) + Myth check
+    const trapSlider = page.locator("input.trap-range");
+    await expect(trapSlider).toBeVisible();
+    await expect(page.locator(".trap-stage")).toHaveAttribute("data-trap", "balanced");
+    await trapSlider.fill("0");
+    await expect(page.locator(".trap-stage")).toHaveAttribute("data-trap", "panic");
     await expect(page.getByText("9.0%")).toBeVisible();
+    await trapSlider.fill("2");
+    await expect(page.locator(".trap-stage")).toHaveAttribute("data-trap", "complacency");
+    await expect(page.getByText("Record Now")).toBeVisible();
     await page.getByRole("button", { name: "Misleading" }).first().click();
     await expect(page.getByText(/1 \/ 4 claims tested/i)).toBeVisible();
     await page.getByRole("button", { name: /Flip back/i }).first().click();
@@ -207,7 +214,7 @@ test.describe("Post-quantum interactive light companion", () => {
 
     // Bilingual EN -> ES toggle via slim left rail icon button + Spanish Chapter 1 zero overflow check
     await page.locator(".rail-icon-btn.lang").click();
-    await expect(page.getByText(/Mapa: cómo conecta esta guía interactiva con el artículo/i)).toBeVisible();
+    await expect(page.getByText(/Cómo conecta esta guía interactiva con el artículo/i)).toBeVisible();
     await expect(page.getByText(/Dos errores opuestos al evaluar el riesgo cuántico/i)).toBeVisible();
     expect(page.url()).toContain("lang=es");
 
