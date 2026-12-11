@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CiteModal from "../components/CiteModal.svelte";
   import { RESEARCHERS, researcherLinkedinHref, type ResearcherProfile } from "../lib/data/authors";
   import { PUBLICATION } from "../lib/data/publication";
   import type { Lang, PaperData } from "../lib/data/types";
@@ -13,6 +14,7 @@
   const t = $derived(dict(lang));
 
   let selectedAuthorId = $state<string | null>(null);
+  let citeOpen = $state(false);
   let copiedEmail = $state<string | null>(null);
   let trapIndex = $state(1); // Start centered on Ground-Truth Assessment
   let answers = $state<Record<string, "true" | "misleading" | "missing">>({});
@@ -170,9 +172,9 @@
       <a class="hero-btn primary" href={PUBLICATION.pdfPath} download={data.paper.pdfFilename}>
         ↓ {t.nav.downloadPdf}
       </a>
-      <a class="hero-btn" href={PUBLICATION.zenodoUrl} target="_blank" rel="noreferrer">
-        {t.nav.zenodo} (DOI)
-      </a>
+      <button type="button" class="hero-btn" onclick={() => (citeOpen = true)}>
+        ❝ {t.nav.citeUs}
+      </button>
       {#if PUBLICATION.status === "published" && PUBLICATION.journalUrl}
         <a class="hero-btn" href={PUBLICATION.journalUrl} target="_blank" rel="noreferrer">
           {t.nav.readJournal} {PUBLICATION.targetJournal} ↗
@@ -309,6 +311,8 @@
     </div>
   </div>
   </div>
+
+  <CiteModal open={citeOpen} paper={data.paper} {lang} onClose={() => (citeOpen = false)} />
 </section>
 
 <style>

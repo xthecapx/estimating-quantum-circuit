@@ -14,7 +14,10 @@ export const PUBLICATION = {
   zenodoDoi: "10.5281/zenodo.24486377",
   zenodoUrl: "https://doi.org/10.5281/zenodo.24486377",
   pdfPath: "./paper/quantum-security-ground-truth.pdf",
+  githubPdfUrl:
+    "https://github.com/xthecapx/estimating-quantum-circuit/blob/main/papers/quantum-security-ground-truth/main.pdf",
   repoUrl: "https://github.com/xthecapx/estimating-quantum-circuit/tree/main/papers/quantum-security-ground-truth",
+  year: 2026,
   dashboardUrl: "../dashboard/",
   siteHomeUrl: "../",
 };

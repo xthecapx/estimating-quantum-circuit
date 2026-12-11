@@ -40,6 +40,24 @@ test.describe("Post-quantum interactive light companion", () => {
     await expect(page.getByRole("link", { name: /0009-0003-2708-0469/i })).toBeVisible();
     await page.locator(".author-close").click();
 
+    // Chapter 0: Cite Us interactive citation modal (BibTeX / APA 7 / IEEE / Plain + GitHub PDF URL)
+    await page.locator("#ch0").getByRole("button", { name: /Cite Us/i }).click();
+    const citeDialog = page.getByRole("dialog");
+    await expect(citeDialog).toBeVisible();
+    const citeBox = citeDialog.locator("textarea.cite-box");
+    await expect(citeBox).toHaveValue(/@unpublished\{sierrasosa2026scalability/);
+    await expect(citeBox).toHaveValue(
+      /https:\/\/github\.com\/xthecapx\/estimating-quantum-circuit\/blob\/main\/papers\/quantum-security-ground-truth\/main\.pdf/,
+    );
+    await citeDialog.getByRole("tab", { name: "APA 7" }).click();
+    await expect(citeBox).toHaveValue(/Garcés, K\., & Marquez, C\. \(2026\)/);
+    await citeDialog.getByRole("tab", { name: "IEEE" }).click();
+    await expect(citeBox).toHaveValue(/D\. Sierra-Sosa, J\. G\. Lalinde-Pulido, K\. Garcés, and C\. Marquez/);
+    await citeDialog.getByRole("tab", { name: "Plain" }).click();
+    await expect(citeBox).toHaveValue(/PDF: https:\/\/github\.com\/xthecapx/);
+    await citeDialog.locator(".cite-close").click();
+    await expect(citeDialog).toBeHidden();
+
     // Chapter 0: Two Traps dial + Myth intuition check + flip back
     await page.getByRole("tab", { name: /Trap 1: Doomsday Panic/i }).click();
     await expect(page.getByText("9.0%")).toBeVisible();

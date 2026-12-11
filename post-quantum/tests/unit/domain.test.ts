@@ -6,6 +6,7 @@ import type { PaperData } from "../../src/lib/data/types";
 import { chanceCorrectedSuccess, shorNormalizedSignalPct, shorSeriesByBase } from "../../src/lib/domain/shor";
 import { buildMigrationMarkdownBrief, evaluateMosca, runHorizonSweep } from "../../src/lib/domain/mosca";
 import { cohortMetricPct, ibmFiveQubitGrover } from "../../src/lib/domain/benchmarks";
+import { buildCitation } from "../../src/lib/domain/citation";
 
 const dataPath = path.resolve(__dirname, "../../public/data/paper-data.json");
 const paperData = JSON.parse(fs.readFileSync(dataPath, "utf-8")) as PaperData;
@@ -107,5 +108,32 @@ describe("Mosca X + Y > Z sensitivity engine", () => {
     expect(sweep.map((s) => s.z)).toEqual([8, 12, 18, 25]);
     expect(buildMigrationMarkdownBrief(controls, "en")).toContain("Mosca X + Y > Z");
     expect(buildMigrationMarkdownBrief(controls, "es")).toContain("Modelo Mosca X + Y > Z");
+  });
+});
+
+describe("Citation generator (BibTeX, APA 7, IEEE, Plain)", () => {
+  const githubPdf =
+    "https://github.com/xthecapx/estimating-quantum-circuit/blob/main/papers/quantum-security-ground-truth/main.pdf";
+
+  it("generates all four formats referencing the GitHub PDF and full manuscript metadata", () => {
+    const bib = buildCitation(paperData.paper, "bibtex");
+    expect(bib).toContain("@unpublished{sierrasosa2026scalability,");
+    expect(bib).toContain("Garc{\\'e}s, Kelly");
+    expect(bib).toContain(paperData.paper.title);
+    expect(bib).toContain(githubPdf);
+
+    const apa = buildCitation(paperData.paper, "apa");
+    expect(apa).toContain("Sierra-Sosa, D., Lalinde-Pulido, J. G., Garcés, K., & Marquez, C. (2026).");
+    expect(apa).toContain(paperData.paper.title);
+    expect(apa).toContain(githubPdf);
+
+    const ieee = buildCitation(paperData.paper, "ieee");
+    expect(ieee).toContain("D. Sierra-Sosa, J. G. Lalinde-Pulido, K. Garcés, and C. Marquez");
+    expect(ieee).toContain(paperData.paper.title);
+    expect(ieee).toContain(githubPdf);
+
+    const plain = buildCitation(paperData.paper, "plain");
+    expect(plain).toContain("Garcés, K., & Marquez, C. (2026).");
+    expect(plain).toContain(`PDF: ${githubPdf}`);
   });
 });

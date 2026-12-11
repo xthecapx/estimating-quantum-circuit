@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CiteModal from "../components/CiteModal.svelte";
   import { PUBLICATION } from "../lib/data/publication";
   import type { Lang, PaperData } from "../lib/data/types";
   import { chanceCorrectedSuccess, shorNormalizedSignalPct } from "../lib/domain/shor";
@@ -13,6 +14,7 @@
   const t = $derived(dict(lang));
 
   let showProvenance = $state(false);
+  let citeOpen = $state(false);
   let sampleIdx = $state(0);
 
   const formulaSamples = [
@@ -249,9 +251,9 @@
       <a class="btn btn-primary" href={PUBLICATION.pdfPath} download={data.paper.pdfFilename}>
         ↓ {t.nav.downloadPdf}
       </a>
-      <a class="btn" href={PUBLICATION.zenodoUrl} target="_blank" rel="noreferrer">
-        {t.nav.zenodo} ({data.paper.zenodoDoi})
-      </a>
+      <button type="button" class="btn" onclick={() => (citeOpen = true)}>
+        ❝ {t.nav.citeUs}
+      </button>
       {#if PUBLICATION.status === "published" && PUBLICATION.journalUrl}
         <a class="btn" href={PUBLICATION.journalUrl} target="_blank" rel="noreferrer">
           {t.nav.readJournal} {PUBLICATION.targetJournal} ↗
@@ -260,12 +262,17 @@
       <a class="btn" href={PUBLICATION.repoUrl} target="_blank" rel="noreferrer">
         GitHub Source ↗
       </a>
+      <a class="btn" href={PUBLICATION.zenodoUrl} target="_blank" rel="noreferrer">
+        {t.nav.zenodo} ↗
+      </a>
       <a class="btn" href={PUBLICATION.dashboardUrl}>
         {t.nav.thesisDashboard} →
       </a>
     </div>
   </footer>
   </div>
+
+  <CiteModal open={citeOpen} paper={data.paper} {lang} onClose={() => (citeOpen = false)} />
 </section>
 
 <style>
