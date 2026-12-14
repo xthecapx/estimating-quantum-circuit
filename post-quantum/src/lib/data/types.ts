@@ -239,21 +239,30 @@ export interface PublishedStudy {
   authors: string;
   year: number;
   preprint: boolean;
-  processor: string;
-  headline: LocalizedText;
+  reference: number;
+  url: string;
+  processor: LocalizedText;
+  question: LocalizedText;
   technique: LocalizedText;
   result: LocalizedText;
-  xrayCondition: LocalizedText;
-  whyNotGeneral: LocalizedText;
+  meaning: LocalizedText;
 }
 
-export interface FtqcEstimate {
+interface ScaleRow {
   id: string;
-  kind: "empirical" | "ftqc";
   label: LocalizedText;
-  qubitsDisplay: string;
-  qubitsNumeric: number;
-  qubitType: LocalizedText;
   summary: LocalizedText;
-  source: string;
+  interpretation: LocalizedText;
 }
+
+export type FtqcEstimate = ScaleRow & (
+  | { kind: "empirical"; min: number; max: number; chapter: 2 | 3 }
+  | {
+      kind: "ftqc";
+      target: "ECC-256" | "RSA-2048";
+      count: number;
+      qualifier: "approximate" | "upperBound";
+      source: string;
+      url: string;
+    }
+);

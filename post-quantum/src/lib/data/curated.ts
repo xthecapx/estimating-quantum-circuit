@@ -273,26 +273,24 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
     authors: "Bäumer et al.",
     year: 2024,
     preprint: false,
-    processor: "IBM superconducting",
-    headline: {
-      en: "37-qubit dynamic QFT with certified fidelity",
-      es: "QFT dinámica de 37 cúbits con fidelidad certificada",
-    },
-    technique: {
-      en: "Mid-circuit measurement, classical feedforward, and feedforward-compensated DD",
-      es: "Medición a mitad de circuito, retroalimentación clásica y DD compensado",
+    reference: 40,
+    url: "https://doi.org/10.1103/PhysRevLett.133.150602",
+    processor: { en: "IBM superconducting processor", es: "Procesador superconductor de IBM" },
+    question: {
+      en: "How did measuring early help a Fourier transform reach 37 qubits?",
+      es: "¿Cómo ayudó medir antes a llegar a 37 cúbits en la transformada de Fourier?",
     },
     result: {
-      en: "Certified process fidelity >50% at 16 qubits and >1% at 37 qubits (QFT followed by measurement).",
-      es: "Fidelidad de proceso certificada >50% en 16 cúbits y >1% en 37 cúbits (QFT seguida de medición).",
+      en: "The team certified that process fidelity exceeded 50% at 16 qubits and 1% at 37 qubits. This measures how closely the operation matches the ideal transform.",
+      es: "El equipo certificó una fidelidad de proceso superior al 50 % en 16 cúbits y al 1 % en 37. Esta medida indica cuánto se parece la operación a la transformación ideal.",
     },
-    xrayCondition: {
-      en: "Only applies when QFT is immediately measured — replaces quadratic 2Q gates with sequential measurements + classical corrections.",
-      es: "Solo aplica cuando la QFT se mide al final: sustituye compuertas 2Q cuadráticas por mediciones secuenciales y corrección clásica.",
+    technique: {
+      en: "A classical computer used each measurement to adjust later operations (feedforward). This replaced many two-qubit gates. Pulses protected idle qubits during the wait (dynamical decoupling, or DD).",
+      es: "Un computador clásico usó cada medición para ajustar operaciones posteriores y sustituyó muchas compuertas de dos cúbits. Una serie de pulsos protegió los cúbits inactivos durante la espera (desacoplamiento dinámico o DD).",
     },
-    whyNotGeneral: {
-      en: "Cannot preserve a coherent quantum output register for deeper subroutines; not a full round-trip unitary transform.",
-      es: "No mantiene un registro cuántico coherente para subrutinas posteriores; difiere de una transformación unitaria ida y vuelta.",
+    meaning: {
+      en: "This works when the quantum Fourier transform (QFT) ends in a measurement. Our test needed the quantum output intact to run the inverse transform.",
+      es: "El método funciona cuando la transformada cuántica de Fourier (QFT) termina en una medición. Nuestra prueba necesitaba conservar la salida cuántica para aplicar la transformada inversa.",
     },
   },
   {
@@ -301,26 +299,24 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
     authors: "Aumann et al.",
     year: 2026,
     preprint: true,
-    processor: "IBM Heron r3; Rigetti Ankaa-3",
-    headline: {
-      en: "52-qubit QFT reaching near-unity post-processed success",
-      es: "QFT de 52 cúbits con éxito postprocesado cercano al 100%",
-    },
-    technique: {
-      en: "Parity Twine synthesis, native entangling gates, hardware-aware layout & DD, plus separate plurality voting",
-      es: "Síntesis Parity Twine, compuertas nativas, layout consciente del chip + DD y votación por pluralidad",
+    reference: 41,
+    url: "https://arxiv.org/abs/2604.12465v3",
+    processor: { en: "IBM Heron r3 · Rigetti Ankaa-3", es: "IBM Heron r3 · Rigetti Ankaa-3" },
+    question: {
+      en: "How could a 52-qubit result be nearly perfect after voting?",
+      es: "¿Cómo se logró un resultado casi perfecto con 52 cúbits tras una votación?",
     },
     result: {
-      en: "Process fidelity ~1% at 50 qubits on IBM; near-unity post-processed result through 52 qubits via voting across 21 circuit variants.",
-      es: "Fidelidad de proceso ~1% en 50 cúbits en IBM; éxito postprocesado cercano a 1 hasta 52 cúbits votando entre 21 variantes.",
+      en: "On IBM, process fidelity was about 1% at 50 qubits. After voting, the team got the right answer almost every time through 52 qubits.",
+      es: "En IBM la fidelidad de proceso fue de cerca del 1 % en 50 cúbits. Tras la votación, el equipo obtuvo la respuesta correcta casi siempre hasta los 52 cúbits.",
     },
-    xrayCondition: {
-      en: "Raw process fidelity at 50 qubits is ~1%; near-unity success comes from classical plurality voting across 21 circuit variants.",
-      es: "La fidelidad cruda en 50 cúbits es ~1%; el éxito casi perfecto proviene de votación clásica por pluralidad sobre 21 variantes.",
+    technique: {
+      en: "The team combined Parity Twine synthesis, gates native to the chip and dynamical decoupling (DD). A vote picked the most common answer across 21 circuit variants.",
+      es: "El equipo combinó la técnica Parity Twine, compuertas nativas del chip y desacoplamiento dinámico (DD). Una votación eligió la respuesta más frecuente entre 21 variantes del circuito.",
     },
-    whyNotGeneral: {
-      en: "Extra circuit ensembles and classical aggregation do not remove modular-arithmetic depth required for Shor.",
-      es: "Multiplicar variantes y agregar clásicamente no resuelve el costo de la aritmética modular de Shor.",
+    meaning: {
+      en: "The vote measures how well a group of runs identifies an answer. Process fidelity measures the quality of the quantum operation itself.",
+      es: "La votación mide qué tan bien identifica una respuesta el conjunto de ejecuciones. La fidelidad de proceso evalúa la operación cuántica en sí.",
     },
   },
   {
@@ -329,26 +325,24 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
     authors: "Coote et al.",
     year: 2026,
     preprint: true,
-    processor: "IBM Heron r3 (ibm_boston)",
-    headline: {
-      en: "100-qubit approximate QFT recovers target frequency",
-      es: "QFT aproximada de 100 cúbits recupera la frecuencia correcta",
-    },
-    technique: {
-      en: "Linear-neighbor convolutional approximate QFT, rotation truncation, layout selection, and DD",
-      es: "QFT aproximada convolucional de vecinos lineales, truncamiento de rotaciones, selección de layout y DD",
+    reference: 42,
+    url: "https://arxiv.org/abs/2608.05435",
+    processor: { en: "IBM Heron r3 (ibm_boston)", es: "IBM Heron r3 (ibm_boston)" },
+    question: {
+      en: "What did finding the right frequency at 100 qubits mean?",
+      es: "¿Qué significó hallar la frecuencia correcta con 100 cúbits?",
     },
     result: {
-      en: "Readout-mitigated process fidelity 11.4% at 50q and 1.8% at 80q; correct frequency remained the modal outcome at 100q.",
-      es: "Fidelidad mitigada de 11.4% en 50q y 1.8% en 80q; la frecuencia correcta fue el resultado modal en 100q.",
+      en: "At 100 qubits the correct frequency appeared more often than any other single answer. With readout errors mitigated, estimated process fidelity was 11.4% at 50 qubits and 1.8% at 80.",
+      es: "En 100 cúbits la frecuencia correcta apareció más veces que cualquier otra respuesta individual. Tras mitigar errores de lectura, la fidelidad de proceso estimada fue del 11,4 % en 50 cúbits y del 1,8 % en 80.",
     },
-    xrayCondition: {
-      en: "Truncates small-angle rotations and checks whether the correct frequency is merely the most common bitstring (modal outcome), not high per-shot fidelity.",
-      es: "Trunca rotaciones pequeñas y evalúa si la frecuencia correcta es la cadena más frecuente (moda), no alta fidelidad por disparo.",
+    technique: {
+      en: "The team shortened the QFT by using neighboring qubits and skipping small rotations. They also chose where to place each qubit and used dynamical decoupling (DD) to reduce noise.",
+      es: "El equipo acortó la QFT usando cúbits vecinos y omitiendo rotaciones pequeñas. También eligió la ubicación de cada cúbit y aplicó desacoplamiento dinámico (DD) para reducir el ruido.",
     },
-    whyNotGeneral: {
-      en: "Approximate QFT alone does not execute controlled modular exponentiation for factoring.",
-      es: "Una QFT aproximada aislada no ejecuta exponenciación modular controlada para factorizar.",
+    meaning: {
+      en: "The most frequent answer can still be rare. We would need its share of all shots to know how likely a single run was to succeed.",
+      es: "Incluso la respuesta más frecuente puede ser poco común. Para conocer la probabilidad de acertar en un intento haría falta saber qué fracción de las mediciones dio esa respuesta.",
     },
   },
   {
@@ -357,26 +351,24 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
     authors: "Chen et al.",
     year: 2024,
     preprint: false,
-    processor: "IonQ Forte (30q config)",
-    headline: {
-      en: "30-qubit Phase Estimation at 0.78 distribution fidelity",
-      es: "Estimación de fase de 30 cúbits con fidelidad de distribución 0.78",
-    },
-    technique: {
-      en: "Native trapped-ion compilation and plurality voting across equivalent circuit variants",
-      es: "Compilación nativa en iones atrapados y votación por pluralidad sobre variantes equivalentes",
+    reference: 43,
+    url: "https://doi.org/10.22331/q-2024-11-07-1516",
+    processor: { en: "IonQ Forte (30 qubits)", es: "IonQ Forte (30 cúbits)" },
+    question: {
+      en: "What does a fidelity of 0.78 mean at 30 qubits?",
+      es: "¿Qué significa una fidelidad de 0,78 en 30 cúbits?",
     },
     result: {
-      en: "Average post-mitigation distribution fidelity of 0.78 at 30 qubits (471 mean compiled 2Q gates).",
-      es: "Fidelidad promedio de distribución post-mitigación de 0.78 en 30 cúbits (471 compuertas 2Q promedio).",
+      en: "After error mitigation, the measured distribution of answers had an average fidelity of 0.78 to the ideal distribution. The compiled circuits averaged 471 two-qubit gates.",
+      es: "Tras mitigar errores, la distribución de respuestas tuvo una fidelidad media de 0,78 respecto a la distribución ideal. Los circuitos compilados usaron en promedio 471 compuertas de dos cúbits.",
     },
-    xrayCondition: {
-      en: "Uses post-mitigation plurality voting across equivalent variants and a structured unitary far shallower than cryptographic modular arithmetic.",
-      es: "Usa votación por pluralidad post-mitigación entre variantes y un operador unitario mucho menos profundo que la aritmética modular.",
+    technique: {
+      en: "The team compiled equivalent versions for a trapped-ion processor and combined their answers by voting.",
+      es: "El equipo compiló versiones equivalentes para un procesador de iones atrapados y combinó sus respuestas por votación.",
     },
-    whyNotGeneral: {
-      en: "Phase precision on a compact unitary does not reflect controlled modular exponentiation cost.",
-      es: "La precisión de fase sobre un unitario compacto no refleja el costo de la exponenciación modular.",
+    meaning: {
+      en: "The score compares two distributions. Reading it as a 78% chance of recovering an order in Shor’s algorithm would mix up two different tests.",
+      es: "La cifra compara dos distribuciones. Interpretarla como un 78 % de probabilidad de recuperar el orden en Shor mezclaría dos pruebas distintas.",
     },
   },
   {
@@ -385,26 +377,24 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
     authors: "Tranter et al.",
     year: 2025,
     preprint: true,
-    processor: "56-qubit trapped-ion",
-    headline: {
-      en: "50 bits of energy precision on a 56-qubit trapped-ion chip",
-      es: "50 bits de precisión energética en un chip de iones de 56 cúbits",
-    },
-    technique: {
-      en: "Multi-ancilla phase estimation with classically compiled unitary powers for a 2-qubit H2 system",
-      es: "Estimación de fase multi-ancilla con potencias unitarias compiladas clásicamente para H2 de 2 cúbits",
+    reference: 44,
+    url: "https://arxiv.org/abs/2506.17207",
+    processor: { en: "56-qubit trapped-ion processor", es: "Procesador de iones atrapados de 56 cúbits" },
+    question: {
+      en: "How did a two-qubit molecule model yield 50 bits of precision?",
+      es: "¿Cómo dio un modelo molecular de dos cúbits 50 bits de precisión?",
     },
     result: {
-      en: "50 bits precision vs. Trotterized reference for H2 (32–36 bits including Trotter error).",
-      es: "50 bits de precisión respecto a la referencia Trotterizada de H2 (32–36 bits con error Trotter).",
+      en: "The energy estimate for hydrogen matched a simplified reference to 50 bits. Including the approximation error in that reference (Trotter error) left 32–36 bits.",
+      es: "La energía estimada del hidrógeno coincidió en 50 bits con una referencia simplificada. Al incluir el error de esa aproximación (error de Trotter), quedaron entre 32 y 36 bits.",
     },
-    xrayCondition: {
-      en: "Every controlled power of the 2-qubit molecular Hamiltonian can be classically compiled in advance.",
-      es: "Cada potencia controlada del sistema molecular de 2 cúbits se compila clásicamente de antemano.",
+    technique: {
+      en: "The H₂ model was small enough for a classical computer to prepare each controlled operation in advance. Extra qubits recorded the phase with high precision.",
+      es: "El modelo de H₂ era tan pequeño que un computador clásico podía preparar cada operación controlada de antemano. Los cúbits auxiliares registraron la fase con alta precisión.",
     },
-    whyNotGeneral: {
-      en: "Classical pre-compilation of unitary powers cannot scale to cryptanalytic order finding.",
-      es: "Precompilar potencias clásicamente no escala a la búsqueda de orden criptoanalítica.",
+    meaning: {
+      en: "As in Chapter 3, adding counting qubits improves resolution. The difficult part for factoring is carrying out the arithmetic on a large work register.",
+      es: "Como en el capítulo 3, añadir cúbits de conteo mejora la resolución. Al factorizar, la dificultad está en ejecutar la aritmética sobre un registro de trabajo grande.",
     },
   },
   {
@@ -413,26 +403,24 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
     authors: "dos Santos et al.",
     year: 2026,
     preprint: false,
-    processor: "IBM Heron r3 & Nighthawk r1",
-    headline: {
-      en: "Factoring N = 85, 255, and 771 on IBM processors",
-      es: "Factorización de N = 85, 255 y 771 en procesadores IBM",
-    },
-    technique: {
-      en: "Explicit controlled modular multiplications simplified by the structure of Fermat-prime products",
-      es: "Multiplicaciones modulares controladas simplificadas por la estructura de productos de primos de Fermat",
+    reference: 45,
+    url: "https://doi.org/10.1038/s41598-026-69823-6",
+    processor: { en: "IBM Heron r3 · Nighthawk r1", es: "IBM Heron r3 · Nighthawk r1" },
+    question: {
+      en: "What made 85, 255 and 771 easier to factor?",
+      es: "¿Qué facilitó la factorización de 85, 255 y 771?",
     },
     result: {
-      en: "Hellinger fidelity up to 0.844 (N=85), 0.946 (N=255), and 0.345–0.592 (N=771).",
-      es: "Fidelidad Hellinger hasta 0.844 (N=85), 0.946 (N=255) y 0.345–0.592 (N=771).",
+      en: "The team compared measured and ideal distributions using Hellinger fidelity. It reached 0.844 for 85 and 0.946 for 255, and ranged from 0.345 to 0.592 for 771.",
+      es: "El equipo comparó las distribuciones medidas e ideales con la fidelidad de Hellinger. Alcanzó 0,844 para 85 y 0,946 para 255, y osciló entre 0,345 y 0,592 para 771.",
     },
-    xrayCondition: {
-      en: "Moduli are special Fermat-prime products whose modular arithmetic collapses into bit-shifts and identities.",
-      es: "Los módulos son productos especiales de primos de Fermat cuya aritmética modular colapsa a desplazamientos de bits e identidades.",
+    technique: {
+      en: "These numbers are products of Fermat primes. For the chosen inputs, some modular multiplications reduced to shifting bits or leaving them unchanged.",
+      es: "Estos números son productos de primos de Fermat. Para las entradas elegidas, algunas multiplicaciones modulares se redujeron a desplazar bits o dejarlos intactos.",
     },
-    whyNotGeneral: {
-      en: "Larger N alone does not measure circuit complexity; general RSA composites do not permit bit-shift shortcuts.",
-      es: "Un N más grande no mide por sí solo la complejidad; los compuestos RSA generales no admiten estos atajos.",
+    meaning: {
+      en: "A larger number can still have a short circuit. An arbitrary RSA modulus offers no guarantee of the same shortcuts.",
+      es: "Un número mayor puede tener un circuito corto. Un módulo RSA arbitrario no garantiza los mismos atajos.",
     },
   },
   {
@@ -441,26 +429,24 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
     authors: "Abdel-Rehim",
     year: 2026,
     preprint: false,
-    processor: "IBM Heron (156q)",
-    headline: {
-      en: "73.4% reported factoring success for N = 3,427",
-      es: "73.4% de éxito reportado factorizando N = 3,427",
-    },
-    technique: {
-      en: "Classical preselection of the base and multiplicative order, retaining the inverse QFT",
-      es: "Preselección clásica de la base y el orden multiplicativo, conservando la QFT inversa",
+    reference: 46,
+    url: "https://doi.org/10.1109/IICC69623.2026.11582691",
+    processor: { en: "IBM Heron (156 qubits)", es: "IBM Heron (156 cúbits)" },
+    question: {
+      en: "What was already known before factoring 3,427?",
+      es: "¿Qué se sabía de antemano al factorizar 3427?",
     },
     result: {
-      en: "Reported factoring success of 61.5% for N=205 and 73.4% for N=3,427.",
-      es: "Éxito reportado de 61.5% para N=205 y 73.4% para N=3,427.",
+      en: "The study reported factoring success of 61.5% for 205 and 73.4% for 3,427.",
+      es: "El estudio informó un éxito de factorización del 61,5 % para 205 y del 73,4 % para 3427.",
     },
-    xrayCondition: {
-      en: "The multiplicative order r was already known classically before compiling and running the quantum circuit.",
-      es: "El orden multiplicativo r ya se conocía clásicamente antes de compilar y ejecutar el circuito cuántico.",
+    technique: {
+      en: "The researcher chose the base and calculated its order on a classical computer before running the quantum circuit. The circuit still included the inverse QFT.",
+      es: "El investigador eligió la base y calculó su orden en un computador clásico antes de ejecutar el circuito cuántico. El circuito conservó la QFT inversa.",
     },
-    whyNotGeneral: {
-      en: "Knowing the order beforehand already solves the factoring problem classically — mirrors Smolin et al.'s critique.",
-      es: "Conocer el orden de antemano ya resuelve la factorización clásicamente — refleja la crítica de Smolin et al.",
+    meaning: {
+      en: "Recall the repeating cycle in Chapter 3. Its length is the order. Finding that unknown length is the very task Shor assigns to the quantum computer.",
+      es: "Recuerda el ciclo del capítulo 3. Su longitud es el orden. Descubrir esa longitud desconocida es precisamente la tarea que Shor asigna al computador cuántico.",
     },
   },
   {
@@ -469,26 +455,24 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
     authors: "Pokharel & Lidar",
     year: 2024,
     preprint: false,
-    processor: "IBM superconducting",
-    headline: {
-      en: "5-qubit Grover outperforms classical query baseline",
-      es: "Grover de 5 cúbits supera la referencia clásica de consultas",
-    },
-    technique: {
-      en: "Robust dynamical decoupling (DD) and measurement error mitigation",
-      es: "Desacoplamiento dinámico robusto (DD) y mitigación de error de medición",
+    reference: 47,
+    url: "https://doi.org/10.1038/s41534-023-00794-6",
+    processor: { en: "IBM superconducting processor", es: "Procesador superconductor de IBM" },
+    question: {
+      en: "Which classical benchmark did five-qubit search beat?",
+      es: "¿Qué referencia clásica superó la búsqueda con cinco cúbits?",
     },
     result: {
-      en: "Success above the classical query-model benchmark for complete Grover circuits through 5 qubits.",
-      es: "Éxito por encima de la referencia clásica de consultas para circuitos completos de Grover hasta 5 cúbits.",
+      en: "Through five qubits, complete Grover circuits beat the classical success benchmark for a given number of queries to a function that checks an answer.",
+      es: "Hasta cinco cúbits, los circuitos completos de Grover superaron el éxito clásico para una cantidad dada de consultas a una función que verifica la respuesta.",
     },
-    xrayCondition: {
-      en: "Compares abstract oracle query counts on a 5-qubit toy search space with tailored DD and readout mitigation.",
-      es: "Compara consultas abstractas sobre un espacio pequeño de 5 cúbits con DD ajustado y mitigación de lectura.",
+    technique: {
+      en: "The team applied pulses to protect idle qubits (dynamical decoupling, or DD) and mitigated errors when reading the result.",
+      es: "El equipo aplicó pulsos para proteger los cúbits inactivos (desacoplamiento dinámico o DD) y mitigó errores al leer el resultado.",
     },
-    whyNotGeneral: {
-      en: "Does not implement a reversible AES or SHA cryptographic oracle or its massive serial gate depth.",
-      es: "No implementa un oráculo criptográfico reversible de AES o SHA ni su enorme profundidad serial.",
+    meaning: {
+      en: "Counting queries leaves out the cost of each check. For AES, a single check would need a reversible version of the cipher.",
+      es: "Contar consultas deja fuera el costo de cada verificación. En AES, una sola verificación exigiría una versión reversible del cifrado.",
     },
   },
   {
@@ -497,26 +481,24 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
     authors: "Tenev et al.",
     year: 2026,
     preprint: true,
-    processor: "IBM Heron r1, r2, and r3",
-    headline: {
-      en: "~40% raw success on 5-qubit Grover (Heron r3) & 6-qubit recovery",
-      es: "~40% de éxito crudo en Grover de 5 cúbits (Heron r3) y recuperación en 6q",
-    },
-    technique: {
-      en: "Topology-aware DD and reducing Grover iteration count below the noiseless optimum",
-      es: "DD consciente de la topología y reducción de iteraciones por debajo del óptimo sin ruido",
+    reference: 48,
+    url: "https://arxiv.org/abs/2604.23228",
+    processor: { en: "IBM Heron r1, r2, r3", es: "IBM Heron r1, r2, r3" },
+    question: {
+      en: "Why did fewer Grover iterations help at six qubits?",
+      es: "¿Por qué ayudó usar menos iteraciones de Grover en seis cúbits?",
     },
     result: {
-      en: "5q raw success ~35% without DD and ~40% with DD on Heron r3; 6q target recovery with fewer iterations.",
-      es: "Éxito crudo en 5q de ~35% sin DD y ~40% con DD en Heron r3; recuperación en 6q con menos iteraciones.",
+      en: "At six qubits, fewer iterations recovered the target. At five qubits on Heron r3, raw success was about 35% without dynamical decoupling (DD) and 40% with it.",
+      es: "Con seis cúbits y menos iteraciones se recuperó el objetivo. Con cinco cúbits en Heron r3 el éxito observado fue de alrededor del 35 % sin desacoplamiento dinámico (DD) y del 40 % con él.",
     },
-    xrayCondition: {
-      en: "Cuts iteration count short because additional iterations accumulate more noise than amplitude gain; uses newer Heron r3 hardware.",
-      es: "Recorta iteraciones porque cada iteración adicional añade más ruido que ganancia; usa hardware más reciente (Heron r3).",
+    technique: {
+      en: "The team tailored DD to the chip’s connections and stopped earlier than the ideal, noise-free algorithm would.",
+      es: "El equipo ajustó el DD a las conexiones del chip y detuvo la búsqueda antes de lo que indicaría el algoritmo ideal sin ruido.",
     },
-    whyNotGeneral: {
-      en: "Circuit- and device-specific tuning does not translate into reversible symmetric-cipher cryptanalysis.",
-      es: "El ajuste específico por chip y circuito no se traduce en criptoanálisis reversible de cifrados simétricos.",
+    meaning: {
+      en: "Each extra round can amplify the right answer but also adds noise. The best stopping point depends on both the circuit and the device.",
+      es: "Cada ronda puede reforzar la respuesta correcta y también añade ruido. El mejor momento para detenerse depende tanto del circuito como del dispositivo.",
     },
   },
 ];
@@ -526,116 +508,136 @@ export const PUBLISHED_STUDIES: PublishedStudy[] = [
  */
 export const FTQC_ESTIMATES: FtqcEstimate[] = [
   {
-    id: "emp-grover",
+    id: "emp-qft",
     kind: "empirical",
-    label: { en: "This study: Grover search (4–5q)", es: "Este estudio: búsqueda de Grover (4–5q)" },
-    qubitsDisplay: "4–5 unencoded",
-    qubitsNumeric: 5,
-    qubitType: { en: "Unencoded physical qubits", es: "Cúbits físicos sin corrección" },
+    label: { en: "QFT / phase estimation", es: "QFT / estimación de fase" },
+    min: 8,
+    max: 11,
+    chapter: 2,
     summary: {
-      en: "IBM 5q: 517 median 2Q gates, 6.9%–19.3% raw (3.9%–16.7% chance-corrected). Rigetti 4q: 10.4% raw (1.1% chance-corrected).",
-      es: "IBM 5q: 517 compuertas 2Q medianas, 6.9%–19.3% crudo (3.9%–16.7% corregido). Rigetti 4q: 10.4% crudo (1.1% corregido).",
+      en: "Round-trip QFT success on IBM fell from 25.5% at 8 qubits to 9.0% at 10. Rigetti recorded 0.44% at 8 qubits. At 11 qubits, phase estimation reached 27.8% before and 27.6% after correcting for chance.",
+      es: "En la QFT de ida y vuelta, el éxito en IBM bajó del 25,5 % en 8 cúbits al 9,0 % en 10. Rigetti registró un 0,44 % en 8 cúbits. En 11 cúbits la estimación de fase alcanzó un 27,8 % antes de corregir por azar y un 27,6 % después.",
     },
-    source: "Empirical corpus (2,919 jobs)",
+    interpretation: {
+      en: "Our QFT test had to undo the transform and recover the input. That extra step matters when comparing it with the 37-qubit experiment in Table 5.",
+      es: "Nuestra prueba de QFT debía invertir la transformación y recuperar la entrada. Ese paso adicional importa al compararla con el experimento de 37 cúbits de la tabla 5.",
+    },
   },
   {
     id: "emp-shor",
     kind: "empirical",
-    label: { en: "This study: Shor N=15 (a=2, 7)", es: "Este estudio: Shor N=15 (a=2, 7)" },
-    qubitsDisplay: "7–10 unencoded",
-    qubitsNumeric: 10,
-    qubitType: { en: "Unencoded physical qubits", es: "Cúbits físicos sin corrección" },
+    label: { en: "Shor · N = 15", es: "Shor · N = 15" },
+    min: 7,
+    max: 10,
+    chapter: 3,
     summary: {
-      en: "153–1,167 transpiled 2Q gates; −3.6% to +4.4% normalized signal under original campaign protocol.",
-      es: "153–1,167 compuertas 2Q transpiladas; señal normalizada de −3.6% a +4.4% bajo el protocolo original.",
+      en: "For bases 2 and 7 the compiled circuits used 153–1,167 two-qubit gates. Under the original settings the normalized signal ranged from −3.6% to +4.4%.",
+      es: "Para las bases 2 y 7, los circuitos compilados usaron entre 153 y 1167 compuertas de dos cúbits. Con los ajustes originales la señal normalizada fue del −3,6 % al +4,4 %.",
     },
-    source: "Empirical corpus (209 historical jobs)",
+    interpretation: {
+      en: "Zero is the guessing baseline from Chapter 3. Even for the same number, 15, changing the base changed how much work the processor had to do.",
+      es: "El cero corresponde al azar del capítulo 3. Incluso con el mismo número, 15, cambiar la base alteró la cantidad de trabajo del procesador.",
+    },
   },
   {
-    id: "emp-qft",
+    id: "emp-grover",
     kind: "empirical",
-    label: { en: "This study: QFT (SR) / Phase Est.", es: "Este estudio: QFT (SR) / Est. de fase" },
-    qubitsDisplay: "8–11 unencoded",
-    qubitsNumeric: 11,
-    qubitType: { en: "Unencoded physical qubits", es: "Cúbits físicos sin corrección" },
+    label: { en: "Grover search", es: "Búsqueda de Grover" },
+    min: 4,
+    max: 5,
+    chapter: 2,
     summary: {
-      en: "25.5% IBM (8q) & 9.0% IBM (10q) QFT; 0.44% Rigetti (8q); 27.8% raw / 27.6% chance-corrected Phase Est. (11q).",
-      es: "25.5% IBM (8q) y 9.0% IBM (10q) en QFT; 0.44% Rigetti (8q); 27.8% crudo / 27.6% corregido en Est. de fase (11q).",
+      en: "At 5 qubits on IBM, raw success ranged from 6.9% to 19.3% (3.9%–16.7% after correcting for chance). At 4 qubits on Rigetti, it was 10.4% (1.1% after correction).",
+      es: "En 5 cúbits de IBM el éxito fue del 6,9 % al 19,3 % (del 3,9 % al 16,7 % tras corregir por azar). En 4 cúbits de Rigetti fue del 10,4 % (1,1 % tras la corrección).",
     },
-    source: "Empirical corpus (IBM / Rigetti)",
+    interpretation: {
+      en: "IBM recorded a median of 517 two-qubit gates after compilation. Rigetti counted up to 84 at submission. These counts describe different stages.",
+      es: "IBM registró una mediana de 517 compuertas de dos cúbits tras la compilación. En Rigetti se contaron hasta 84 al enviar el circuito. Son etapas distintas.",
+    },
   },
   {
     id: "ftqc-ecc256",
     kind: "ftqc",
-    label: { en: "ECC-256 discrete logarithm", es: "Logaritmo discreto ECC-256" },
-    qubitsDisplay: "~20,000 physical (~1,450 logical)",
-    qubitsNumeric: 20000,
-    qubitType: { en: "Fault-tolerant trapped-ion model", es: "Modelo tolerante a fallos (iones atrapados)" },
+    target: "ECC-256",
+    label: { en: "ECC-256 · trapped ions", es: "ECC-256 · iones atrapados" },
+    count: 20000,
+    qualifier: "approximate",
     summary: {
-      en: "Conditional model: ~26 days runtime, ~63% success probability under assumed trapped-ion error rates.",
-      es: "Modelo condicional: ~26 días de ejecución y ~63% de éxito bajo tasas de error asumidas en iones atrapados.",
+      en: "The model uses about 20,000 physical qubits to support about 1,450 logical qubits. It estimates a 63% chance of solving the elliptic curve discrete logarithm in about 26 days.",
+      es: "El modelo usa unos 20.000 cúbits físicos para mantener unos 1450 cúbits lógicos. Estima una probabilidad del 63 % de resolver el logaritmo discreto de la curva elíptica en unos 26 días.",
     },
-    source: "Häner et al. (2026, preprint)",
+    interpretation: {
+      en: "Those 26 days assume the machine already exists and meets the model’s error rates. They describe the duration of one calculation.",
+      es: "Esos 26 días suponen que la máquina ya existe y cumple las tasas de error del modelo. Describen la duración de un cálculo.",
+    },
+    source: "[59] Häner et al. (2026)",
+    url: "https://arxiv.org/abs/2609.05625",
   },
   {
     id: "ftqc-rsa-qldpc",
     kind: "ftqc",
-    label: { en: "RSA-2048 factoring (qLDPC)", es: "Factorización RSA-2048 (qLDPC)" },
-    qubitsDisplay: "~100,000 physical",
-    qubitsNumeric: 100000,
-    qubitType: { en: "Fault-tolerant qLDPC model", es: "Modelo qLDPC tolerante a fallos" },
+    target: "RSA-2048",
+    label: { en: "RSA-2048 · qLDPC", es: "RSA-2048 · qLDPC" },
+    count: 100000,
+    qualifier: "approximate",
     summary: {
-      en: "Pinnacle qLDPC architecture conditional on achieving target error thresholds and logical gate overhead.",
-      es: "Arquitectura Pinnacle qLDPC condicionada a alcanzar umbrales de error y sobrecarga lógica proyectados.",
+      en: "The Pinnacle design estimates about 100,000 physical qubits to factor an RSA-2048 modulus. It uses a quantum low-density parity-check code (qLDPC) to protect the calculation.",
+      es: "El diseño Pinnacle estima unos 100.000 cúbits físicos para factorizar un módulo RSA de 2048 bits. Protege el cálculo con un código cuántico de verificación de paridad de baja densidad (qLDPC).",
     },
-    source: "Webster et al. (2026, preprint)",
+    interpretation: {
+      en: "Both RSA rows aim to factor the same size of number. This design uses a different error-correction method and assumes the hardware meets its error thresholds.",
+      es: "Las dos filas de RSA buscan factorizar números del mismo tamaño. Este diseño usa otro método de corrección y supone que el equipo cumple sus umbrales de error.",
+    },
+    source: "[58] Webster et al. (2026)",
+    url: "https://arxiv.org/abs/2602.11457",
   },
   {
     id: "ftqc-rsa-surface",
     kind: "ftqc",
-    label: { en: "RSA-2048 factoring (Surface code)", es: "Factorización RSA-2048 (Código de superficie)" },
-    qubitsDisplay: "<1,000,000 physical",
-    qubitsNumeric: 950000,
-    qubitType: { en: "Fault-tolerant surface code model", es: "Modelo de código de superficie tolerante a fallos" },
+    target: "RSA-2048",
+    label: { en: "RSA-2048 · surface code", es: "RSA-2048 · código de superficie" },
+    count: 1000000,
+    qualifier: "upperBound",
     summary: {
-      en: "Surface code with magic-state distillation projecting <1 week runtime under specified noise assumptions.",
-      es: "Código de superficie con destilación de estados mágicos proyectando <1 semana bajo supuestos de ruido.",
+      en: "This model estimates that a machine using a surface code and magic-state distillation could factor an RSA-2048 modulus in less than a week with fewer than one million physical qubits.",
+      es: "El modelo estima que una máquina con código de superficie y destilación de estados mágicos podría factorizar un módulo RSA de 2048 bits en menos de una semana con menos de un millón de cúbits físicos.",
     },
-    source: "Gidney (2025, preprint)",
+    interpretation: {
+      en: "One million is an upper bound. The paper gives no exact count here, so the two RSA rows cannot establish a precise ratio.",
+      es: "Un millón es un límite superior. Sin una cifra exacta, las dos filas de RSA no permiten calcular una proporción precisa.",
+    },
+    source: "[57] Gidney (2025)",
+    url: "https://arxiv.org/abs/2505.15917",
   },
 ];
 
 export const FTQC_MILESTONES = [
   {
-    id: "non-clifford",
-    title: { en: "Universal non-Clifford logical gates", es: "Compuertas lógicas universales no-Clifford" },
+    title: { en: "Logical gates", es: "Compuertas lógicas" },
     detail: {
-      en: "Error-corrected quantum memory alone is not enough — cryptanalysis requires fault-tolerant T / Toffoli magic-state execution at scale.",
-      es: "La memoria cuántica corregida no basta: el criptoanálisis exige compuertas lógicas no-Clifford (T / Toffoli) tolerantes a fallos a escala.",
+      en: "Can the machine perform all necessary operations, including non-Clifford gates, while correcting errors?",
+      es: "¿Puede realizar todas las operaciones necesarias, incluidas las compuertas no Clifford, mientras corrige errores?",
     },
   },
   {
-    id: "decoding-latency",
-    title: { en: "Full circuit depth & real-time decoding", es: "Profundidad completa y decodificación en tiempo real" },
+    title: { en: "Circuit depth", es: "Profundidad del circuito" },
     detail: {
-      en: "Classical error decoders must keep up continuously across billions of gate cycles without falling behind.",
-      es: "Los decodificadores clásicos deben seguir el ritmo sin retraso a lo largo de miles de millones de ciclos.",
+      en: "Can a classical decoder keep up with every error check until the full calculation finishes?",
+      es: "¿Puede el decodificador clásico seguir el ritmo de las comprobaciones de errores hasta terminar el cálculo?",
     },
   },
   {
-    id: "failure-prob",
-    title: { en: "End-to-end correlated error rates", es: "Tasas reales de error correlacionado" },
+    title: { en: "Overall reliability", es: "Fiabilidad del cálculo" },
     detail: {
-      en: "Resource estimates assume independent low physical errors; correlated crosstalk and cosmic/leakage faults can inflate overhead.",
-      es: "Las estimaciones asumen errores físicos independientes; los errores correlacionados y fugas pueden multiplicar el costo.",
+      en: "How often does the entire calculation succeed when several qubits suffer errors together?",
+      es: "¿Con qué frecuencia se completa el cálculo con éxito cuando varios cúbits sufren errores a la vez?",
     },
   },
   {
-    id: "interconnects",
-    title: { en: "High-fidelity inter-module links", es: "Enlaces de alta fidelidad entre módulos" },
+    title: { en: "Connections", es: "Conexiones" },
     detail: {
-      en: "Scaling from hundreds to tens of thousands of qubits requires fast, low-error couplers or optical links across chips.",
-      es: "Escalar de cientos a decenas de miles de cúbits exige acopladores o enlaces ópticos rápidos y de bajo error entre chips.",
+      en: "How much time and accuracy does the machine lose when it moves information between modules?",
+      es: "¿Cuánto tiempo y precisión se pierden al transferir información entre módulos?",
     },
   },
 ];

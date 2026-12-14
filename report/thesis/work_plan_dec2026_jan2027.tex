@@ -1,0 +1,216 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.55in, top=0.46in, bottom=0.70in,footskip=23pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+% Palette: restrained academic navy, slate, teal, plum, green, warm amber
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{tealaccent}{HTML}{0E6B74}
+\definecolor{amberaccent}{HTML}{B46504}
+\definecolor{plumaccent}{HTML}{5B3E7A}
+\definecolor{greenaccent}{HTML}{2B6E46}
+\definecolor{slate}{HTML}{475569}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{softbg}{HTML}{F4F7FA}
+\definecolor{holidaybg}{HTML}{FDECE6}
+\definecolor{holidaytxt}{HTML}{9A3412}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+
+\usepackage{etoolbox}
+\hypersetup{pdftitle={Thesis work plan | December 2026 to January 2027},pdfauthor={Cristian Marquez}}
+\titleformat{\section}{\fontsize{12}{14}\selectfont\bfseries\color{navy}}{}{0pt}{}[\vspace{1pt}{\color{navy}\titlerule[0.65pt]}]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\fontsize{8}{10}\selectfont\color{muted}Cristian Marquez \quad\textbar\quad PhD work plan \quad\textbar\quad December 14, 2026 to January 12, 2027}
+\fancyfoot[R]{\fontsize{8}{10}\selectfont\color{muted}Page \thepage\ of 2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist[itemize]{leftmargin=16pt,labelsep=5pt,itemsep=2.2pt,topsep=3pt,parsep=0pt,partopsep=0pt}
+\newcommand{\note}[1]{\par\begingroup\setlength{\fboxsep}{4pt}\colorbox{softbg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\par\endgroup}
+\newcommand{\week}[2]{\par\vspace{6pt}{\fontsize{10.6}{13}\selectfont\bfseries\color{tealaccent}#1\quad\textcolor{navy}{#2}\par}}
+% Compile twice with pdfLaTeX. Each task has a unique PDF field name.
+% Embed both widget appearances so a viewer can display and print saved ticks.
+\newcommand{\appearance}[2]{%
+  \setbox0=\hbox to 10bp{\vrule width0pt height10bp\pdfliteral direct{q #2 Q}\hss}%
+  \immediate\pdfxform0\edef#1{\the\pdflastxform\space 0 R}}
+\makeatletter
+\patchcmd{\PDFForm@Check}{/N <</Yes<<>>>>}{/N <</Yes \boxYes\space /Off \boxOff>>}{}{\errmessage{Checkbox appearance patch failed}}
+\makeatother
+\newcommand{\task}[2][]{%
+  \item[\raisebox{-1.6pt}{\CheckBox[name={#2},altname={#2},width=10bp,height=10bp,print,bordercolor={.29 .43 .56},borderwidth=0,#1]{}}]}
+\begin{document}
+\appearance{\boxOff}{1 1 1 rg .29 .43 .56 RG .85 w .6 .6 8.8 8.8 re B}
+\appearance{\boxYes}{.03 .42 .38 rg .3 .3 9.4 9.4 re f 1 1 1 RG 1.35 w 1 J 1 j 2.1 5 m 4.1 2.9 l 8.1 7.3 l S}
+\begin{Form}[NeedAppearances=false]
+\raggedright
+\begin{minipage}[c]{.09\linewidth}\includegraphics[width=.95\linewidth]{logo_uniandes.png}\end{minipage}\hfill
+\begin{minipage}[c]{.89\linewidth}
+{\fontsize{14}{16}\selectfont\bfseries\color{navy}PhD work plan \enspace\textbar\enspace December 14, 2026 to January 12, 2027\par}
+\vspace{2pt}{\fontsize{10}{12}\selectfont\color{slate}\textit{Pre-runtime Structural Analysis for Quantum Software Quality}\par}
+\vspace{2pt}{\fontsize{8.7}{10}\selectfont\color{slate}\textbf{Cristian Marquez} (c.marquezb@uniandes.edu.co) \enspace\textbar\enspace Prof. Kelly Garcés (Uniandes) and Prof. Daniel Sierra-Sosa (CUA)\par}
+\end{minipage}
+\par\vspace{7pt}
+\fontsize{9.8}{12.1}\selectfont
+\note{By \textbf{Tuesday, January 12}, I plan to send you the full QAQS paper draft and a first draft of the dissertation. In the closing chapter, I'll explain when a circuit's structure helps predict the quality of its results and how that changes with the algorithm, problem size and provider.}
+\section{1. Where things stand}
+\begin{itemize}
+  \task[checked]{Collect hardware runs} I've collected \textbf{2,693 IBM runs, 216 Rigetti runs and 10 IonQ runs}. Seven IonQ runs are for training and three for testing.
+  \task[checked]{Evaluate predictions on unseen circuits} I've tested the model on unseen circuits. On IBM Kingston, it met the accuracy target for Hellinger fidelity and total variation distance, but fell short for differential success rate (DSR).
+  \task[checked]{Test transfer across providers} I've tested transfer across providers. The model struggled to predict success rates when I left IBM or Rigetti out of training.
+\end{itemize}
+\vspace{2pt}{\color{tealaccent}\bfseries What I'd like to decide with you this week\par}
+\begin{itemize}
+  \task{Agree on the IonQ budget and design} \textbf{Could we budget an extra USD 199.20 for IonQ?} Eight of the ten small circuits succeeded on at least 93 of 100 shots. I'd like to see whether the results vary more on larger circuits. At USD 8.30 per 100-shot run, we could add 20 training runs and four new validation runs. I'd defer the four smaller tests and keep their original predictions.
+  \task{Agree on the dissertation structure} \textbf{Does the chapter structure below work for you?} I'd use my five first-author papers as the main chapters, put the two co-authored studies in an appendix and leave the representational analysis for later.
+  \task{Choose the paper scope and journal} \textbf{Which journal would you suggest for the QAQS paper?} I'd like to cover all four hypotheses in one article, with a separate section on IBM's billed QPU time.
+\end{itemize}
+
+\section{2. How I'll use the next four weeks}
+\vspace{2pt}
+\begin{tikzpicture}[x=.4125cm,y=.59cm,font=\sffamily,inner sep=0pt]
+  \def\leftedge{-15.5}
+  \fill[navy] (\leftedge,0) rectangle (30,1);
+  \fill[softbg] (\leftedge,-.85) rectangle (30,0);
+  \foreach \row in {1,3,5,7} {\fill[softbg!65] (\leftedge,.15-\row) rectangle (30,-.85-\row);}
+  \foreach \a in {10,17} {\fill[holidaybg] (\a,0) rectangle (\a+2,-7.85);}
+  \foreach \d in {0,7,14,21,28,30} {\draw[rulegray,thin] (\d,1) -- (\d,-7.85);}
+  \foreach \k in {0,...,7} {\draw[rulegray!80,very thin] (\leftedge,-.85-\k) -- (30,-.85-\k);}
+  \begin{scope}[text=white,font=\bfseries\fontsize{8.1}{9}\selectfont]
+    \node[anchor=west] at (-15.1,.5) {Planned work};
+    \node at (3.5,.5) {Dec 14--20};
+    \node at (10.5,.5) {Dec 21--27};
+    \node at (17.5,.5) {Dec 28--Jan 3};
+    \node at (24.5,.5) {Jan 4--10};
+    \node[font=\bfseries\fontsize{7}{8}\selectfont] at (29,.5) {11--12};
+  \end{scope}
+  \node[anchor=west,text=slate,font=\footnotesize] at (-15.1,-.425) {Day of month};
+  \foreach \d [count=\i from 0] in {14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,1,2,3,4,5,6,7,8,9,10,11,12} {
+    \node[text=slate,font=\fontsize{7.1}{8}\selectfont] at (\i+.5,-.425) {\d};
+  }
+  \foreach \title [count=\i] in {Check larger circuits offline,Draft the methods section,Run and validate on IonQ,Analyze the results,Finish the QAQS paper,Write introductions and synthesis,Check and send both drafts} {
+    \node[anchor=west,font=\fontsize{9}{10}\selectfont] at (-15.1,-\i-.35) {\title};
+  }
+  % Day zero is Dec 14. Leave the four holiday dates clear.
+  \foreach \row/\start/\stop/\colour in {1/0/4/tealaccent,2/0/10/plumaccent,3/4/10/tealaccent,4/7/10/tealaccent,4/12/13.6/tealaccent,5/12/17/plumaccent,5/19/20.6/plumaccent,6/21/28/greenaccent,7/28/29.6/navy}{
+    \fill[\colour,rounded corners=1.6pt] (\start+.07,-\row-.08) rectangle (\stop-.07,-\row-.62);
+  }
+  \foreach \x/\row in {13.5/4,20.5/5,29.5/7}
+    \node[diamond,fill=amberaccent,draw=white,line width=.8pt,inner sep=2.4pt] at (\x,-\row-.35) {};
+  \begin{scope}[font=\bfseries\fontsize{7.8}{9}\selectfont,text=navy]
+    \node[anchor=west,fill=white,inner sep=1pt] at (14.1,-4.35) {Dec 27 \quad Analysis complete};
+    \node[anchor=west] at (21.2,-5.35) {Jan 3 \quad Full paper draft};
+    \node[anchor=east] at (27.65,-7.35) {Jan 12 \quad Send both drafts};
+  \end{scope}
+\end{tikzpicture}
+\par\vspace{3pt}
+{\fontsize{8.3}{10}\selectfont\color{slate}
+\textcolor{tealaccent}{\rule{8pt}{5pt}} Experiments and analysis \quad
+\textcolor{plumaccent}{\rule{8pt}{5pt}} QAQS paper \quad
+\textcolor{greenaccent}{\rule{8pt}{5pt}} Dissertation \quad
+\textcolor{navy}{\rule{8pt}{5pt}} Review \quad
+\textcolor{amberaccent}{$\blacklozenge$} Milestone \quad
+\colorbox{holidaybg}{\textcolor{holidaytxt}{Holiday break}}\par}
+\vspace{5pt}
+If the new IonQ results aren't in by \textbf{December 23}, I'll treat IonQ as a pilot and finish the paper with the results we have.
+
+\section{3. How the papers fit together}
+\begingroup
+\fontsize{8.7}{10.7}\selectfont
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}l X l l@{}}
+\toprule
+\textbf{ID} & \textbf{Paper or chapter} & \textbf{Authorship and status} & \textbf{Role in the thesis} \\
+\midrule
+\textbf{\color{navy}P1} & Systematic mapping study (CIbSE 2025) & First author \textperiodcentered{} Published & Ch. 2 \textperiodcentered{} Research gap and taxonomy (O1) \\
+\textbf{\color{navy}P2} & qWard toolkit (IEEE CHILECON 2025) & First author \textperiodcentered{} Published & Ch. 3 \textperiodcentered{} Measuring the footprint (O1) \\
+\textbf{\color{navy}P3} & Teleportation variant (IEEE Access 2025) & First author \textperiodcentered{} Published & Ch. 4 \textperiodcentered{} Early evidence for H1 \\
+\textbf{\color{navy}P4} & Differential success rate (EPJ Quantum Technology) & First author \textperiodcentered{} Under review & Ch. 5 \textperiodcentered{} Measuring outcomes (O1, O2) \\
+\textbf{\color{navy}P5} & QAQS predictions of quality and billed time & First author \textperiodcentered{} Draft due Jan 3 & Ch. 6 \textperiodcentered{} Tests of H1 to H4 (O1 to O4) \\
+\midrule
+\textbf{\color{tealaccent}C1} & Q-CTRL and Qedma benchmark & Third author \textperiodcentered{} Manuscript & Proposed appendix on error management \\
+\textbf{\color{tealaccent}C2} & Scalability of cryptanalytic algorithms & Fourth author \textperiodcentered{} Manuscript & Proposed appendix on scalability \\
+\textbf{\color{tealaccent}C3} & Representational analysis of success measures & First author \textperiodcentered{} Draft & I suggest deferring this paper \\
+\midrule
+\textbf{\color{tealaccent}S1} & Thesis introduction and closing chapter & Draft due Jan 12 & Chs. 1 and 7 \textperiodcentered{} Answer to the research question \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\newpage
+\section{4. My weekly checklist}
+\fontsize{9.6}{11.8}\selectfont
+\week{Week 1 \textperiodcentered{} Dec 14 to 20}{Prepare the IonQ runs and start writing}
+\begin{itemize}
+  \task{Select larger circuits} Select GHZ, BV, QFT, phase estimation, Grover and random circuits of varying depth, aiming for \textbf{12 to 36 qubits}.
+  \task{Reserve four validation circuits} Set aside four new circuits for validation and keep the previously recorded predictions for the smaller tests intact.
+  \task{Extend reference checks} Extend the offline checks beyond 12 measured bits. Use known analytical outputs where full simulation is impractical.
+  \task{Verify circuit outputs and metrics} By \textbf{Dec 17}, check the gate counts, expected outputs and qWard metrics for each proposed circuit.
+  \task{Start the IonQ training runs if feasible} Start the training runs on \textbf{Dec 18} if the checks pass, we have funding and Forte-1 is available.
+  \task{Start writing the methods} Set up the journal template and start the methods section this week.
+\end{itemize}
+\note{\textbf{By Dec 20} \textperiodcentered{} I'll have started the methods section and recorded which IonQ circuits are ready to run.}
+\week{Week 2 \textperiodcentered{} Dec 21 to 27}{Finish the analysis}
+\begin{itemize}
+  \task{Collect training runs and verify fold sizes} Collect the new results and check that each training fold has at least 20 usable runs for the IonQ model.
+  \task{Save the IonQ predictions} If the IonQ model is ready, save its predictions before submitting the four validation circuits.
+  \task{Run and score the validation circuits} Run those circuits and report each prediction error along with the uncertainty in the success rate from 100 shots.
+  \task{Record the data cutoff and exclusions} Apply the \textbf{Dec 23 cutoff} and record which runs I used, which I excluded and why.
+  \task{Refit models on training runs} Refit the quality models using only training data. Keep test, validation and exploratory runs out of model selection.
+  \task{Verify IBM billed time} Check the IBM billed-time estimates against usage reports. Keep the Braket task fees separate.
+  \task{Prepare tables and figures} Prepare tables and figures with 95\% confidence intervals by resampling circuit configurations.
+  \task{Update the dashboard} Update the dashboard and check that its numbers match the tables.
+\end{itemize}
+\note{\textbf{By Dec 27} \textperiodcentered{} I'll have the analysis, figures and tables ready for the paper, including any limits on the IonQ results.}
+\week{Week 3 \textperiodcentered{} Dec 28 to Jan 3}{Complete the QAQS paper}
+\begin{itemize}
+  \task{Finish the methods} Finish the methods. Explain how I separated earlier datasets, selected the footprint and tested it on unseen circuits, later calibration cycles and new runs with predictions recorded in advance.
+  \task{Write H1 findings} \textbf{H1} \textperiodcentered{} Show which quality measures meet the accuracy target and how much repeated runs vary. Explain the DSR results.
+  \task{Write H2 findings} \textbf{H2} \textperiodcentered{} Test larger circuits within each family. Compare the analytical estimate with and without the learned correction.
+  \task{Write H3 findings} \textbf{H3} \textperiodcentered{} Separate transfer between IBM chips from transfer to a provider left out of training. Compare circuit, calibration and combined inputs where the data allow.
+  \task{Write H4 findings} \textbf{H4} \textperiodcentered{} Compare random circuits, algorithm families and both together. Repeat the comparison with equal training sizes.
+  \task{Report IBM billed time} Report how accurately the model estimated billed QPU time on IBM hardware.
+  \task{Write introduction and background} Write the introduction and background.
+  \task{Write discussion and conclusions} Discuss the findings and limitations, then finish the conclusion and abstract.
+  \task{Compile and check the paper} Compile the paper and check the figures, tables and references.
+\end{itemize}
+\note{\textbf{By Jan 3} \textperiodcentered{} I'll have a complete PDF draft of the QAQS paper with a conclusion for each hypothesis.}
+\week{Week 4 \textperiodcentered{} Jan 4 to 10}{Bring the dissertation together}
+\begin{itemize}
+  \task{Assemble thesis and revise Chapter 1} Assemble the dissertation and rewrite Chapter 1 around the research question and what I found.
+  \task{Compare with cloud computing} Address the committee's first comment by comparing our work with studies of quality and cost in cloud computing.
+  \task{Map the objectives to the evidence} For the second, build a table linking the thesis question, objectives (O1--O4) and hypotheses (H1--H4) to the evidence.
+  \task{Introduce each paper} Introduce each paper in one or two pages covering my contribution, the data and the link to the thesis.
+  \task{Write the closing chapter} Answer the thesis question in the closing chapter. Explain where predictions work, where they fail and why.
+  \task{Explain threats to validity} Document the limits of the evidence and any threats to validity.
+  \task{List research outputs} List the qWard release, DataPort and Zenodo records, dashboard and three undergraduate theses I co-supervised.
+\end{itemize}
+\note{\textbf{By Jan 10} \textperiodcentered{} I'll have one dissertation PDF with the paper introductions, supporting material and closing chapter.}
+\week{Jan 11 to 12}{Check both drafts and send them for review}
+\begin{itemize}
+  \task{Check results in both drafts} Verify the numbers, confidence intervals and figures against the analysis in both drafts.
+  \task{Verify publication details} Check authorship, venues, DOIs and publication status for every paper.
+  \task{Send both drafts} Send both PDFs and links to the results for review on \textbf{Tuesday, January 12}.
+\end{itemize}
+\note{Would \textbf{January 13 to 26} work for feedback before I revise the dissertation for the jury?
+}
+\end{Form}
+\end{document}

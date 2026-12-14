@@ -167,11 +167,14 @@ test.describe("Post-quantum interactive light companion", () => {
     await switches.nth(1).click();
     await expect(ch3.locator(".readout-val")).toContainText("+72.1%");
 
-    // Chapter 4: Zoom turnaround + Headline X-Ray All
-    await page.getByRole("button", { name: /Inspect the 4\.92 s active window/i }).click();
-    await expect(page.getByText(/Zoomed into the 4\.92 s active job window/i)).toBeVisible();
-    await page.getByRole("button", { name: /Expand all/i }).click();
-    await expect(page.getByText(/How it worked/i).first()).toBeVisible();
+    // Chapter 4: compare time scales and inspect the studies in Table 5.
+    const ch4 = page.locator("#ch4");
+    await ch4.getByRole("button", { name: /Full scale/ }).click();
+    await expect(ch4.locator(".queue-marker")).toContainText("526.4 s");
+    await ch4.getByRole("button", { name: /Zoom to 4\.92 s/ }).click();
+    await expect(ch4.getByText(/three timings overlap/)).toBeVisible();
+    await ch4.getByRole("button", { name: /Expand all/i }).click();
+    await expect(ch4.getByText("How it worked")).toHaveCount(9);
 
     // Chapter 5: Interactive mini M1-M8 chips + Preview brief + Defenses close overlap
     const ch5 = page.locator("#ch5");

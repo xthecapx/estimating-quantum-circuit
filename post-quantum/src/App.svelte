@@ -85,7 +85,12 @@
       .then((loaded) => {
         data = loaded;
         document.title = `${loaded.paper.shortTitle} · Post-Quantum Guide`;
-        requestAnimationFrame(() => onScroll());
+        requestAnimationFrame(() => {
+          // A link to a chapter or table can arrive before the paper data renders.
+          const anchor = window.location.hash.slice(1);
+          if (anchor) document.getElementById(anchor)?.scrollIntoView({ behavior: "instant" });
+          onScroll();
+        });
       })
       .catch((err) => {
         error = err instanceof Error ? err.message : String(err);
