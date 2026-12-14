@@ -29,8 +29,8 @@ export function averageQuestion(axis: AxisKey, key: QuestionKey, target: number 
     return `Across ${settings}, ${trend[key]} on average?`;
   }
   const percent = target.toLocaleString("en", { style: "percent", maximumFractionDigits: 12 });
-  const criterion: Record<QuestionKey, string> = {
-    success: `do at least ${percent} of shots return an accepted answer`,
+  if (key === "success") return `At which ${settings} does average success reach ${percent}?`;
+  const criterion = {
     dsr: `does contrast between the average accepted peak and the strongest wrong answer reach ${target}`,
     contrast: `does contrast between the leading bitstring and the runner-up reach ${target}`,
     coarse: `must at most ${percent} of probability shift between answer groups to reach their target shares`,

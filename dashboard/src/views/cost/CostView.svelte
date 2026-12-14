@@ -80,12 +80,12 @@
   {:else}
     <div class="lead">
       <p class="eyebrow">Execution cost · resource units</p>
-      <h2>What will a job cost before it runs?</h2>
+      <h2>How much QPU time will IBM bill?</h2>
       <p class="intro-text">
         IBM bills QPU time in resource units (RU): 1 RU = 1 minute of QPU time, charged in whole seconds rounded up.
         One QAQS cost model, shared by every chip, predicts the billed time from the compiled circuit, its scheduled
         duration, the runtime options and the number of shots. Tested on the {data.jobs.newRun} new validation jobs.
-        To test custom circuits or calculate exact AWS Braket prices for Rigetti and IonQ, open the
+        To test custom circuits or estimate AWS Braket charges for Rigetti and IonQ, open the
         <a class="inline-link" href="#section=playground&pt=cost">Playground cost estimator</a>.
       </p>
     </div>
@@ -97,14 +97,14 @@
         <p class="tile-sub">mean absolute error on ~{fmt(data.observed.medianSeconds, 2)} s jobs ({fmt(headline?.mapePercent, 2)}%)</p>
       </article>
       <article class="tile" role="listitem">
-        <p class="tile-label">Whole seconds charged correctly</p>
+        <p class="tile-label">Correct whole-second predictions</p>
         <p class="tile-value">{pct(headline?.billedSecondsAccuracy)}</p>
         <p class="tile-sub">2 vs 3 billed seconds, {data.jobs.newRun} new-run jobs</p>
       </article>
       <article class="tile" role="listitem">
-        <p class="tile-label">Typical job</p>
-        <p class="tile-value">{fmt(data.observed.medianRus, 4)} RU</p>
-        <p class="tile-sub">{fmt(data.observed.medianSeconds, 3)} s billed; {pct(data.observed.overheadShare)} is fixed per-job overhead</p>
+        <p class="tile-label">Median billed time</p>
+        <p class="tile-value">{fmt(data.observed.medianSeconds, 3)} s</p>
+        <p class="tile-sub">{fmt(data.observed.medianRus, 4)} RU · {pct(data.observed.overheadShare)} is fixed per-job overhead</p>
       </article>
       <article class="tile" role="listitem">
         <p class="tile-label">IBM rule of thumb, same jobs</p>

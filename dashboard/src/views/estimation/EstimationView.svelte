@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errorText, interval } from "../../lib/domain/evidence";
   import type { PooledTrainingRow } from "../../lib/data/types";
   import type { EstimationChoices } from "../../lib/state/dashboard";
   import { estimationData } from "../../lib/data/load";
@@ -142,10 +143,6 @@
     return "ML regressor";
   }
 
-  function points(mae?: number | null) {
-    return mae == null || !Number.isFinite(mae) ? "—" : `${(mae * 100).toFixed(1)} pts`;
-  }
-
   function chipLabel(id: string) {
     return (SCOPE_LABELS[id] ?? id).replace(/ \(ibm_\w+\)$/, "");
   }
@@ -166,17 +163,17 @@
 
 <section
   class={footprintOnly ? "surface estimation footprint-mode" : "estimation"}
-  aria-label={footprintOnly ? "Footprint selection experiment" : "Model training & CV"}
+  aria-label={footprintOnly ? "Footprint selection experiment" : "Training & cross-validation"}
 >
   {#if !footprintOnly}
     <div class="lead">
       <p class="eyebrow">Model training &amp; cross-validation</p>
       <h2>How were the models trained and graded?</h2>
       <p class="intro-text">
-        Training circuits are split repeatedly so every configuration is predicted by a model that never trained on it.
-        Use this view to compare candidate models, inspect circuit features, and check hardware or scaling ablations.
-        To see the fitted models tested on reserved hardware runs never used in training, open
-        <a class="inline-link" href="#section=validation">Models in action</a>.
+        Each test fold holds out entire circuit configurations. Compare models and see how circuit size,
+        hardware and training data affect predictions. For reserved hardware jobs, see
+        <a class="inline-link" href={"#section=validation&vt=" + targetKey + "&vs=" + activeScope +
+          (activeScope === "pooled" || activeScope === "provider_ibm" ? "" : "&vc=" + activeScope)}>Held-out results</a>.
       </p>
     </div>
   {/if}
@@ -193,7 +190,7 @@
     {/if}
     {#if targetKeys.length}
       <Select
-        label="Target quality metric"
+        label="Quality measure"
         value={targetKey}
         options={targetKeys}
         format={(k) => {
@@ -263,10 +260,10 @@
               <span class="verdict {verdictClass(verdict)}">{VERDICT_LABELS[verdict]}</span>
             </p>
             <p class="tile-value">R² {fmt(topMetrics.r2, 3)}</p>
-            <p class="tile-sub">Typical error ± {points(topMetrics.mae)} (MAE {fmt(topMetrics.mae, 4)})</p>
+            <p class="tile-sub">Mean absolute error {errorText(targetKey,topMetrics.mae)} · {topMetrics.n.toLocaleString("en-US")} scored jobs</p>
             <p class="tile-meta">
               {#if topMetrics.r2CiLow != null && topMetrics.r2CiHigh != null}
-                95% CI [{fmt(topMetrics.r2CiLow, 2)}, {fmt(topMetrics.r2CiHigh, 2)}] ·
+                95% CI {interval(topMetrics)} ·
               {/if}
               RMSE {fmt(topMetrics.rmse, 4)}
             </p>
@@ -615,7 +612,7 @@
                     <th scope="row">{row.heldOutProvider}</th>
                     <td>{row.label}</td>
                     <td>{row.nTrain} / {row.nTest}</td>
-                    <td>{fmt(row.r2, 3)}</td>
+                    <td>{fmt(row.r2, 3)}<br/><small>95% CI {interval(row)}</small></td>
                     <td>{fmt(row.mae, 4)}</td>
                   </tr>
                 {/each}
@@ -648,11 +645,13 @@
             <tbody>
               {#each report.h2 as row}
                 <tr>
-                  <td><strong>{row.task}</strong></td>
+                  <td><strong>{row.task}</strong>
+                    {#if row.variant}<br/>{row.variant === "m2_residual" ? "M2 with learned residual" : row.variant === "m2_only" ? "M2 only" : row.variant === "footprint" ? "Circuit footprint" : row.variant}{/if}
+                  </td>
                   <td>{row.trainScope}</td>
                   <td>{row.testTarget}</td>
                   <td>{row.nTrain} / {row.nTest}</td>
-                  <td>{fmt(row.r2, 3)}</td>
+                  <td>{fmt(row.r2, 3)}<br/><small>95% CI {interval(row)}</small></td>
                   <td>{fmt(row.mae, 4)}</td>
                   <td>{fmt(row.rmse, 4)}</td>
                   <td>{fmt(row.spearmanRho, 3)}</td>
@@ -668,6 +667,12 @@
           <h3>Random Volumetric vs. paradigm benchmarks (H4)</h3>
           <p class="note">Measures whether adding structured algorithm benchmarks improves accuracy over Random Volumetric circuits alone.</p>
         </div>
+        {#each report.h4Contrasts?.filter(c => c.b === "random_only") ?? [] as c}
+          <p class="note"><strong>{c.a === "combined" ? "Combined training" : "Equal training size"}</strong> ·
+            ΔR² {fmt(c.diff,3)} (95% CI [{fmt(c.ciLow,3)}, {fmt(c.ciHigh,3)}]) across {c.nConfigs} test configurations.
+            {c.ciLow > 0 ? "The gain is above zero." : c.ciHigh < 0 ? "The change is below zero." : "No clear difference."}
+          </p>
+        {/each}
         <EChart
           option={regimeBarChart(h4ChartItems, "r2")}
           replace
@@ -693,7 +698,7 @@
                 <tr>
                   <td><strong>{row.label}</strong></td>
                   <td>{row.nTrain} / {row.nTest}</td>
-                  <td>{fmt(row.r2, 3)}</td>
+                  <td>{fmt(row.r2, 3)}<br/><small>95% CI {interval(row)}</small></td>
                   <td>{fmt(row.mae, 4)}</td>
                   <td>{fmt(row.rmse, 4)}</td>
                   <td>{fmt(row.byFamily?.fourier?.r2, 3)}</td>

@@ -2,16 +2,14 @@
   import type { ProspectiveChoices } from "../../lib/state/dashboard";
   import { validationData } from "../../lib/data/load";
   import EChart from "../../lib/charts/EChart.svelte";
-  import CardCarousel from "../../lib/ui/CardCarousel.svelte";
+  import { evidence, errorText, interval } from "../../lib/domain/evidence";
   import Select from "../../lib/ui/Select.svelte";
   import {
     CHIP_LABELS,
     GROUP_HELP,
     GROUP_LABELS,
-    H1_THRESHOLD,
     REGIME_LABELS,
     TARGET_LABELS,
-    VERDICT_LABELS,
     findScore,
     fmt,
     intervalChart,
@@ -19,7 +17,6 @@
     orderChips,
     parityChart,
     transferLabel,
-    type ChipRun,
     type Group,
     type ScoreRow,
   } from "./model";
@@ -48,7 +45,7 @@
   const chips = $derived(orderChips(data?.chips ?? []));
   const chip = $derived(chips.find((c) => c.backend === choices.chip) ?? chips[0]);
 
-  /** Headline rows: every chip × every model that predicted it, `new` group. */
+
   function rowsFor(group: ScoreRow["group"]) {
     if (!data) return [];
     return chips.flatMap((c) =>
@@ -60,17 +57,12 @@
       })),
     );
   }
-  const newRows = $derived(rowsFor("all"));
-
-  /** One headline number per chip: its default model on new circuits. */
-  function headline(c: ChipRun) {
-    if (!data) return undefined;
-    const scope = modelsFor(c, data.scores.filter(s => s.target === target && s.regime === regime))[0];
-    return { scope, score: findScore(data.scores, { backend: c.backend, scope, target, regime, group: "all" }) };
-  }
-
+  const newRows = $derived(rowsFor("all").filter(r => evidence(r.score) !== "Limited data"));
   const chipModels = $derived(chip && data ? modelsFor(chip, data.scores.filter(s => s.target === target && s.regime === regime)) : []);
-  const scatterScope = $derived(chipModels[0]);
+  const scatterScope = $derived(chipModels.includes(choices.scope) ? choices.scope : chipModels[0]);
+  const selected = $derived(chip && data ? findScore(data.scores, {
+    backend: chip.backend, scope: scatterScope, target, regime, group: "all"
+  }) : undefined);
   const scatterPoints = $derived(
     data && chip
       ? data.points.filter((p) => p.backend === chip.backend && p.scope === scatterScope && p.target === target && p.regime === regime)
@@ -81,18 +73,10 @@
     onchange({ ...choices, ...v });
   }
 
-  const verdictClass = (v?: string) => (v === "pass" ? "ok" : v === "fail" ? "bad" : "mid");
   const day = (iso?: string) => (iso ? iso.slice(0, 10) : "");
-  const points = (mae?: number | null) => (mae == null || !Number.isFinite(mae) ? "—" : `${(mae * 100).toFixed(1)} points`);
-  const chipBadge = (c: ChipRun): { text: string; warm: boolean } => {
-    if (c.qpu === "unseen") return { text: "unseen QPU", warm: true };
-    if (c.backend === "Forte-1") return { text: `7 train · ${c.jobs} test`, warm: true };
-    if (c.backend === "Cepheus-1-108Q") return { text: `148 train · ${c.jobs} test`, warm: false };
-    return { text: "seen QPU", warm: false };
-  };
 </script>
 
-<section class="prospective" aria-label="Models in action">
+<section class="prospective" aria-label="Held-out results">
   {#if $resource.error}
     <p role="alert">The held-out evaluation results could not be loaded. Reload to try again.</p>
   {:else if !reports["current"]}
@@ -101,17 +85,17 @@
     <p role="status">Loading held-out evaluation results…</p>
   {:else}
     <div class="lead">
-      <p class="eyebrow">Models in action · unseen hardware runs</p>
+      <p class="eyebrow">Held-out results · reserved jobs</p>
       <h2>How well do the models predict runs never used in training?</h2>
       <p class="intro-text">
-        Every score here uses reserved IBM, Rigetti and IonQ runs excluded from training so you can see the fitted models in action.
-        To inspect how candidate models were split and graded during training, open <a class="inline-link" href="#section=estimation">Model training &amp; CV</a>.
+        These jobs were excluded from fitting. Some repeat familiar configurations. For the separate test that
+        holds out whole configurations, see <a class="inline-link" href={"#section=estimation&es=cv&et=" + target + "&eb=" + (scatterScope ?? "pooled")}>Training &amp; cross-validation</a>.
       </p>
     </div>
 
     <div class="settings controls">
       <Select
-        label="Quality metric"
+        label="Quality measure"
         value={target}
         options={targets}
         format={(k) => TARGET_LABELS[k] ?? k}
@@ -124,51 +108,44 @@
         format={(r) => REGIME_LABELS[r] ?? r}
         onchange={(r) => change({ regime: r })}
       />
+      <Select label="Test chip" value={chip?.backend ?? ""} options={chips.map(c => c.backend)}
+        format={id => CHIP_LABELS[id] ?? id} onchange={chip => change({chip, scope:""})} />
+      {#if chipModels.length}
+        <Select label="Training scope" value={scatterScope} options={chipModels}
+          format={id => CHIP_LABELS[id] ?? id} onchange={scope => change({scope})} />
+      {/if}
     </div>
 
-    <CardCarousel label="Held-out accuracy per chip" itemLabels={chips.map((c) => CHIP_LABELS[c.backend] ?? c.backend)}>
-      {#each chips as c (c.backend)}
-        {@const h = headline(c)}
-        {@const s = h?.score}
-        {@const badge = chipBadge(c)}
-        {@const smallSample = (s?.configs ?? 0) < 5}
-        <div class="carousel-slide" role="none">
-          <article class="tile" role="listitem">
-            <p class="tile-chip">
-              <span>{CHIP_LABELS[c.backend] ?? c.backend}</span>
-              <span class="qpu" class:unseen={badge.warm}>{badge.text}</span>
-            </p>
-            {#if smallSample}
-              <p class="tile-value">± {points(s?.mae)}</p>
-              <p class="tile-sub">typical error · {transferLabel(c, h?.scope ?? "")}</p>
-              <p class="tile-meta">
-                R² {fmt(s?.r2)} <span class="dim">(too few circuits for CI)</span><br />
-                {s?.configs ?? 0} circuits · {s?.jobs ?? 0} held-out jobs
-              </p>
-            {:else}
-              <p class="tile-value">R² {fmt(s?.r2)}</p>
-              <p class="tile-sub">MAE ± {points(s?.mae)} · {transferLabel(c, h?.scope ?? "")}</p>
-              <p class="tile-meta">
-                95% CI [{fmt(s?.r2CiLow)}, {fmt(s?.r2CiHigh)}]<br />
-                {s?.configs ?? 0} circuits · {s?.jobs ?? 0} held-out jobs
-              </p>
-            {/if}
-            <p class="tile-foot">
-              <span class="verdict {verdictClass(s?.h1Verdict)}">
-                {s ? VERDICT_LABELS[s.h1Verdict] : "—"}
-              </span>
-              <span>vs H1 ≥ {H1_THRESHOLD.toFixed(2)}</span>
-            </p>
-          </article>
+    {#if chip && selected}
+      <article class="card selected">
+        <div>
+          <p class="eyebrow">{CHIP_LABELS[chip.backend]} · {transferLabel(chip, scatterScope)}</p>
+          <h3>Predicted vs. observed {TARGET_LABELS[target].toLowerCase()}</h3>
+          <p>{selected.configs} circuits · {selected.jobs} jobs</p>
+          {#if evidence(selected) !== "Limited data"}
+            <p><strong>R² {fmt(selected.r2)}</strong> · 95% CI {interval(selected)}</p>
+            <p>{evidence(selected)} · Target R² ≥ 0.80 across the full interval</p>
+          {:else}
+            <p>Limited data · Too few circuits for a confidence interval.</p>
+          {/if}
+          <p>Mean absolute error <strong>{errorText(target, selected.mae)}</strong></p>
+          <p class="note">Each mark averages a configuration’s jobs. Above the line, predictions were too high. Below it, they were too low.</p>
+          <div class="legend">
+            <span><i class="dot blue"></i>Known circuits</span>
+            <span><i class="diamond orange"></i>New circuits</span>
+            <span><i class="tri"></i>Larger circuits</span>
+          </div>
         </div>
-      {/each}
-    </CardCarousel>
+        <EChart option={parityChart(scatterPoints,TARGET_LABELS[target])} replace
+          label="Current prediction against observed value per circuit" style="aspect-ratio:1;width:100%" />
+      </article>
+    {:else}<p role="status">No held-out result for this chip and input set. Choose another input set.</p>{/if}
 
     <article class="card">
-      <h3>Held-out runs on every chip and model</h3>
+      <h3>Model comparison across chips</h3>
       <p class="note">
         Blue dots show held-out R² with 95% intervals. Orange diamonds show training cross-validation.
-        Both scores come from the current model selection and fitting workflow.
+        Only models with a held-out confidence interval are plotted. The table includes all available models.
       </p>
       <EChart
         option={intervalChart(newRows)}
@@ -179,13 +156,13 @@
       <div class="legend" aria-hidden="true">
         <span><i class="dot blue"></i>Held-out R² and 95% CI</span>
         <span><i class="diamond"></i>Training-data validation (reference)</span>
-        <span><i class="rule"></i>H1 threshold</span>
+        <span><i class="rule"></i>R² target (0.80)</span>
       </div>
     </article>
 
     <article class="card">
       <h3>Known, new and larger circuits</h3>
-      <p class="note">Circuit groups are determined separately for each model using its training configurations. Empty cells mean that group has no reserved measurements.</p>
+      <p class="note">Circuit groups are determined separately for each model using its training configurations. A dash means that group has no reserved measurements.</p>
       <div class="table-scroll">
         <table aria-label="Known, new and larger circuits">
           <thead>
@@ -207,20 +184,19 @@
                   {#each groups as g}
                     {@const s = findScore(data.scores, { backend: c.backend, scope, target, regime, group: g })}
                     <td data-label={GROUP_LABELS[g]}>
-                      <span class="num">{fmt(s?.r2)}</span>
-                      <span class="sub">{s?.configs ?? 0} circuits · {s?.jobs ?? 0} jobs</span>
-                      <span class="sub">[{fmt(s?.r2CiLow)}, {fmt(s?.r2CiHigh)}] · MAE {fmt(s?.mae, 3)}</span>
-                      {#if g === "new" && s && regime === "circuit_only"}
-                        <span class="verdict {verdictClass(s.h1Verdict)}">{VERDICT_LABELS[s.h1Verdict]}</span>
-                      {/if}
+                      {#if s}
+                        <span class="num">{evidence(s) === "Limited data" ? "Limited data" : fmt(s.r2)}</span>
+                        <span class="sub">{s.configs} circuits · {s.jobs} jobs</span>
+                        <span class="sub">{interval(s)} · MAE {errorText(target,s.mae)}</span>
+                      {:else}—{/if}
                     </td>
                   {/each}
                   <td data-label="All held-out runs">
-                    <span class="num">{fmt(ref?.r2)}</span>
-                    <span class="sub">MAE {fmt(ref?.mae, 3)} · {ref?.configs ?? 0} circuits · {ref?.jobs ?? 0} jobs</span>
+                    <span class="num">{evidence(ref) === "Limited data" ? "Limited data" : fmt(ref?.r2)}</span>
+                    <span class="sub">MAE {errorText(target,ref?.mae)} · {ref?.configs ?? 0} circuits · {ref?.jobs ?? 0} jobs</span>
                     <span class="sub">{Math.round((ref?.inputCoverage ?? 0) * 100)}% measured model inputs</span>
                   </td>
-                  <td class="ref" data-label="Training-data validation"><span class="num">{fmt(ref?.trainingR2)}</span><span class="sub">MAE {fmt(ref?.trainingMae, 3)}</span></td>
+                  <td class="ref" data-label="Training-data validation"><span class="num">{fmt(ref?.trainingR2)}</span><span class="sub">MAE {errorText(target,ref?.trainingMae)}</span></td>
                 </tr>
               {/each}
             {/each}
@@ -230,42 +206,6 @@
       <dl class="groups">
         {#each groups as g}<div><dt>{GROUP_LABELS[g]}</dt><dd>{GROUP_HELP[g]}</dd></div>{/each}
       </dl>
-    </article>
-
-    <article class="card">
-      <div class="card-head">
-        <div>
-          <h3>Predicted vs observed, per circuit</h3>
-          {#if chip}
-            <p class="note">
-              {CHIP_LABELS[chip.backend]} · {transferLabel(chip, scatterScope ?? "")}. Each marker is one circuit (mean of its
-              repetitions). On the diagonal = perfect prediction.
-            </p>
-          {/if}
-        </div>
-        <div class="settings chip-select">
-          <Select
-            label="Chip"
-            value={chip?.backend ?? ""}
-            options={chips.map((c) => c.backend)}
-            format={(b) => `${CHIP_LABELS[b] ?? b}${chips.find((c) => c.backend === b)?.qpu === "unseen" ? " (unseen QPU)" : ""}`}
-            onchange={(b) => change({ chip: b })}
-          />
-        </div>
-      </div>
-      {#if chip}
-        <EChart
-          option={parityChart(scatterPoints, TARGET_LABELS[target] ?? target)}
-          replace
-          label="Current prediction against observed value per circuit"
-          style="height:380px;width:100%"
-        />
-        <div class="legend" aria-hidden="true">
-          <span><i class="dot blue"></i>Known circuits</span>
-          <span><i class="diamond orange"></i>New circuits</span>
-          <span><i class="tri"></i>Larger circuits</span>
-        </div>
-      {/if}
     </article>
 
     <details class="provenance">
@@ -278,6 +218,7 @@
             Collections {c.campaignId}.
           </li>
         {/each}
+        <li>These are current fitted models. Rigetti scores follow retraining. The original prospective study used predictions frozen before the hardware runs.</li>
         <li>Each score uses jobs excluded from fitting. Known configurations may have appeared on another training chip.</li>
         <li>Measured model inputs reports feature availability before imputation. Missing compiled-circuit features can affect transfer predictions.</li>
         <li>Intervals resample whole configurations. Scores based on very few configurations can vary widely.</li>
@@ -295,22 +236,10 @@
   .controls { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin: 0; }
   .controls :global(label) { flex: 1 1 200px; min-width: 0; }
   .controls :global(select) { width: 100%; min-width: 0; }
-  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .tile-chip { font-weight: 650; font-size: 0.94rem; display: flex; justify-content: space-between; gap: 4px 8px; align-items: center; flex-wrap: wrap; }
-  .tile-value { font-size: 1.85rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 6px; }
-  .tile-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
-  .tile-meta { font-size: 0.8rem; color: var(--ink); line-height: 1.5; margin: 6px 0 10px; }
-  .tile-foot { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: auto; }
-  .dim { color: var(--muted); }
-  .qpu { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: #e8efec; color: var(--ink); white-space: nowrap; }
-  .qpu.unseen { background: #fdeee6; }
-  .verdict { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
-  .verdict.ok { background: #dcfce7; color: #166534; }
-  .verdict.bad { background: #fae5dc; color: #9a3412; }
-  .verdict.mid { background: #eef1ee; color: #46524f; }
+  .selected > div { display:grid; gap:12px; align-content:center; font-size:.92rem; }
+  @media(min-width:760px) { .card.selected { grid-template-columns:1fr minmax(290px,40%); } }
   .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; background: #fff; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .card h3 { font-size: 1rem; }
-  .card-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
   .note { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.78rem; color: var(--muted); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -321,9 +250,6 @@
   .tri { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #1baf7a; }
   .rule { width: 2px; height: 12px; background: #9a5b12; }
   .table-scroll { overflow-x: auto; }
-  .chip-select { margin: 0; width: min(100%, 16rem); }
-  .chip-select :global(label) { width: 100%; }
-  .chip-select :global(select) { width: 100%; }
   @media (max-width: 640px) {
     thead { display: none; }
     table, tbody, tr, th, td { display: block; width: 100%; }

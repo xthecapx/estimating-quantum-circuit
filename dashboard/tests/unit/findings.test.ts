@@ -1,8 +1,10 @@
+import { errorText, evidence, interval } from "../../src/lib/domain/evidence";
 import { describe, expect, it } from "vitest";
 import {
+  accuracyVerdict,
+  gainVerdict,
   contrast,
   orderChips,
-  points,
   reading,
   recommendedValidationRow,
   row,
@@ -24,6 +26,18 @@ const data = {
 } as unknown as ComparisonSnapshot;
 
 describe("findings model", () => {
+  it("distinguishes a supported answer from missing and inconclusive tests", () => {
+    const pass = {r2:0.91,r2CiLow:0.8,r2CiHigh:0.96,mae:0.05};
+    expect(accuracyVerdict([pass,pass])).toBe("Supported");
+    expect(accuracyVerdict([pass,{...pass,r2CiLow:0.79}])).toBe("Inconclusive");
+    expect(accuracyVerdict([pass,{...pass,r2:0.6,r2CiLow:0.4,r2CiHigh:0.73}])).toBe("Not supported");
+    expect(accuracyVerdict([pass,undefined])).toBe("Limited data");
+    expect(accuracyVerdict([])).toBe("Limited data");
+    expect(gainVerdict({ciLow:0,ciHigh:0.6})).toBe("Inconclusive");
+    expect(gainVerdict({ciLow:0.1,ciHigh:0.6})).toBe("Supported");
+    expect(gainVerdict({ciLow:-0.4,ciHigh:-0.1})).toBe("Not supported");
+    expect(gainVerdict()).toBe("Limited data");
+  });
   it("finds the all-circuits row by default", () => {
     expect(row(data, "per_chip", "success", "a")?.r2).toBe(0.94);
     expect(row(data, "per_chip", "success", "a", "new")?.r2).toBe(0.9);
@@ -33,11 +47,20 @@ describe("findings model", () => {
     expect(reading(contrast(data, "success", "pooled"))).toBe("better");
     expect(reading(contrast(data, "success", "size"))).toBe("same");
     expect(reading(contrast(data, "success", "mixed"))).toBe("worse");
-    expect(reading(undefined)).toBe("same");
+    expect(reading(undefined)).toBe("unavailable");
   });
-  it("states an error as points on the 0-100 scale", () => {
-    expect(points(0.054)).toBe("5.4 points");
-    expect(points(null)).toBe("—");
+  it("uses percentage points only for success rate", () => {
+    expect(errorText("success", 0.054)).toBe("5.4 pp");
+    expect(errorText("tvd", 0.054)).toBe("0.054");
+    expect(errorText("success", null)).toBe("—");
+  });
+  it("uses unrounded interval endpoints and separates missing evidence", () => {
+    const score = {r2: 0.77, mae: 0.12, r2CiLow: 0.65, r2CiHigh: 0.7993};
+    expect(evidence(score)).toBe("Below target");
+    expect(interval(score)).toBe("[0.65, 0.7993]");
+    expect(evidence({...score, r2CiHigh: 0.8})).toBe("Inconclusive");
+    expect(evidence({...score, r2:0.9, r2CiLow:0.8, r2CiHigh:0.99})).toBe("Meets target");
+    expect(evidence({...score, r2CiHigh: null})).toBe("Limited data");
   });
   it("selects per-chip for trained chips with their own model, shared IBM for unseen IBM, and pooled+chip for tiny chips", () => {
     const scores = [

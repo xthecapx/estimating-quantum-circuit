@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errorText } from "../../lib/domain/evidence";
   import type { PlaygroundChoices } from "../../lib/state/dashboard";
   import { playgroundCostData, playgroundManifestData, playgroundModelData } from "../../lib/data/load";
   import InfoTip from "../../lib/ui/InfoTip.svelte";
@@ -409,9 +410,8 @@
     <p class="eyebrow">Interactive inference · runs locally in JavaScript</p>
     <h2>QAQS Model Playground</h2>
     <p class="intro-text">
-      Pass pre-runtime circuit footprint metrics directly into the fitted QAQS models to see live predictions in your
-      browser. Switch to <strong>Cost estimator</strong> to run IBM's runtime model or calculate exact AWS Braket
-      prices for Rigetti and IonQ.
+      Choose a circuit or adjust its footprint to see the model’s prediction. The cost estimator predicts
+      billed IBM time and estimates Braket charges using the displayed rates.
     </p>
   </div>
 
@@ -459,7 +459,7 @@
       />
       <Select
         icon="compare"
-        label="Quality metric"
+        label="Quality measure"
         value={targetKey}
         options={[...availableTargets]}
         format={(t) => TARGET_LABELS[t] ?? t}
@@ -490,6 +490,9 @@
     {:else if !model}
       <p role="status">Loading {scopeMeta?.label} model…</p>
     {:else}
+      <div class="mobile-prediction">Predicted {(TARGET_LABELS[targetKey] ?? targetKey).toLowerCase()}
+        <strong>{targetKey === "success" ? fmtPct(prediction) : fmtNum(prediction)}</strong>
+      </div>
       <div class="pg-grid">
         <article class="card">
           <div class="card-head">
@@ -565,12 +568,9 @@
         <aside class="card result-card" aria-label="Live quality prediction">
           <div class="result-top">
             <p class="eyebrow">{scopeMeta?.label}{#if pooledChip} · {CHIP_NAMES[pooledChip] ?? pooledChip}{/if}</p>
-            {#if model.cv.h1Verdict}
-              <span class="verdict {verdictClass(model.cv.h1Verdict)}">{VERDICT_LABELS[model.cv.h1Verdict]}</span>
-            {/if}
           </div>
-          <h3>{TARGET_LABELS[targetKey] ?? targetKey}</h3>
-          <p class="big-score">{fmtPct(prediction)}</p>
+          <h3>Predicted {(TARGET_LABELS[targetKey] ?? targetKey).toLowerCase()}</h3>
+          <p class="big-score" aria-live="polite">{targetKey === "success" ? fmtPct(prediction) : fmtNum(prediction)}</p>
           <p class="score-sub">
             Raw score <strong>{fmtNum(prediction, 4)}</strong>
             {#if targetKey === "tvd"} · lower is better (distance from ideal){:else} · higher is better{/if}
@@ -584,26 +584,26 @@
             ></div>
           </div>
 
-          {#if model.cv.mae != null}
-            <p class="band">
-              Typical error (CV MAE): <strong>± {(model.cv.mae * 100).toFixed(1)} points</strong>
-              ({fmtNum(Math.max(0, (prediction ?? 0) - model.cv.mae), 3)} – {fmtNum(Math.min(1, (prediction ?? 0) + model.cv.mae), 3)})
-            </p>
-          {/if}
-
           {#if presetObserved != null && activePreset}
             <div class="observed-box">
               <p class="obs-title">Observed on hardware ({activePreset.label})</p>
               <p class="obs-val">
-                <strong>{fmtPct(presetObserved)}</strong> ({fmtNum(presetObserved, 4)})
-                <span>· error {fmtNum(Math.abs((prediction ?? 0) - presetObserved) * 100, 1)} pts</span>
+                <strong>{targetKey === "success" ? fmtPct(presetObserved) : fmtNum(presetObserved)}</strong>
+                <span>· Absolute error {errorText(targetKey,Math.abs((prediction ?? 0) - presetObserved))}</span>
               </p>
             </div>
           {/if}
 
+          <div class="result-top">
+            <strong>Model accuracy on unseen circuits</strong>
+            {#if model.cv.h1Verdict}
+              <span class="verdict {verdictClass(model.cv.h1Verdict)}">{VERDICT_LABELS[model.cv.h1Verdict]}</span>
+            {/if}
+          </div>
+          <p class="band">Cross-validation MAE <strong>{errorText(targetKey,model.cv.mae)}</strong></p>
           <dl class="model-meta">
             <div><dt>Active model</dt><dd>{model.modelLabel || model.modelName}</dd></div>
-            <div><dt>Training CV R²</dt><dd>{fmtNum(model.cv.r2, 3)}{#if model.cv.r2CiLow != null && model.cv.r2CiHigh != null} [{fmtNum(model.cv.r2CiLow, 2)}, {fmtNum(model.cv.r2CiHigh, 2)}]{/if}</dd></div>
+            <div><dt>R² · 95% CI</dt><dd>{fmtNum(model.cv.r2, 3)}{#if model.cv.r2CiLow != null && model.cv.r2CiHigh != null} [{fmtNum(model.cv.r2CiLow, 2)}, {fmtNum(model.cv.r2CiHigh, 2)}]{/if}</dd></div>
             <div><dt>Training jobs</dt><dd>{model.trainRows.toLocaleString("en-US")}</dd></div>
             <div><dt>JS vs Python parity</dt><dd>max Δ {model.parityMaxDiff === 0 ? "< 1e-6" : model.parityMaxDiff}</dd></div>
           </dl>
@@ -786,7 +786,7 @@
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>AWS Braket · Rigetti &amp; IonQ exact price calculator</h3>
+            <h3>AWS Braket · Rigetti &amp; IonQ price estimates</h3>
             <p class="note">
               AWS Braket bills on-demand QPU tasks deterministically by <code>task fee + shots × shot fee</code>,
               independent of circuit depth or qubits — no ML model is needed.
@@ -1059,9 +1059,13 @@
     font-size: 0.78rem;
     color: var(--muted);
   }
+  .mobile-prediction { display:none; }
+  @media (max-width:850px) {
+    .mobile-prediction { display:flex; align-items:center; gap:8px; justify-content:space-between; position:sticky; top:var(--topbar-h); z-index:4; background:white; padding:12px; border-bottom:2px solid #2a78d6; }
+  }
   .result-card {
     position: sticky;
-    top: 16px;
+    top: calc(var(--topbar-h) + 16px);
   }
   .result-panel {
     border: 1px solid var(--line);

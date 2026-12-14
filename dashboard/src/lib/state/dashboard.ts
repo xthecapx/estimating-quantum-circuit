@@ -8,25 +8,25 @@ import { formatHash, parseHash, type UrlState } from "./url";
 
 export const sectionGroups: TabGroup[] = [
   {
-    label: "Summary", icon: "experiment",
+    label: "Understand the research", icon: "experiment",
     tabs: [
       { id: "findings", label: "Findings", icon: "experiment" },
       { id: "methodology", label: "Methodology", icon: "book" },
     ],
   },
   {
-    label: "Experiment plots", icon: "compare",
+    label: "Explore the evidence", icon: "compare",
     tabs: [
       { id: "range", label: "Operating range", icon: "compare" },
       { id: "decay", label: "Compare decay", icon: "decay" },
+      { id: "footprint", label: "Circuit footprint", icon: "qubits" },
+      { id: "estimation", label: "Training & cross-validation", icon: "sliders" },
+      { id: "validation", label: "Held-out results", icon: "validation" },
     ],
   },
   {
-    label: "Prediction models", icon: "qubits",
+    label: "Apply the research", icon: "qubits",
     tabs: [
-      { id: "footprint", label: "Footprint", icon: "qubits" },
-      { id: "validation", label: "Models in action", icon: "validation" },
-      { id: "estimation", label: "Model training & CV", icon: "sliders" },
       { id: "cost", label: "Execution cost model", icon: "cost" },
       { id: "playground", label: "Playground", icon: "play" },
     ],
@@ -49,7 +49,13 @@ function choicesFromUrl(url: UrlState) {
       scope: url.estScope || "pooled", target: url.estTarget || "success",
       split: url.estSplit === "cv" ? "cv" : "holdout", view: url.estView || "h1",
     },
+    findings: {
+      test: url.findingTest === "cv" ? "cv" : "held",
+      target: url.findingTarget || "success", chip: url.findingChip || "ibm_fez",
+      scope: url.findingScope || "ibm_fez",
+    },
     prospective: {
+      scope: url.valScope || "",
       target: url.valTarget || "success", chip: url.valChip || "",
       regime: url.valRegime || "circuit_only",
     },
@@ -67,6 +73,7 @@ function choicesFromUrl(url: UrlState) {
 }
 
 export type DashboardChoices = ReturnType<typeof choicesFromUrl>;
+export type FindingsChoices = DashboardChoices["findings"];
 export type DecayChoices = DashboardChoices["decay"];
 export type EstimationChoices = DashboardChoices["estimation"];
 export type ProspectiveChoices = DashboardChoices["prospective"];
@@ -80,8 +87,11 @@ interface DashboardState extends DashboardChoices {
 }
 
 function activeRoute(state: DashboardState, current: Explorer): UrlState {
-  const { section, decay, estimation, prospective, cost, playground } = state;
+  const { section, findings, decay, estimation, prospective, cost, playground } = state;
   switch (section) {
+    case "findings":
+      return { section, findingTest: findings.test, findingTarget: findings.target,
+        findingChip: findings.chip, findingScope: findings.scope };
     case "range":
       return { ...current.toUrl(), section };
     case "decay":
@@ -97,7 +107,7 @@ function activeRoute(state: DashboardState, current: Explorer): UrlState {
     case "footprint":
       return { section, estScope: estimation.scope, estTarget: estimation.target, estSplit: estimation.split, estView: estimation.view };
     case "validation":
-      return { section, valTarget: prospective.target, valRegime: prospective.regime, valChip: prospective.chip };
+      return { section, valTarget: prospective.target, valRegime: prospective.regime, valChip: prospective.chip, valScope: prospective.scope };
     case "cost":
       return { section, costSplit: cost.split, costCircuit: cost.circuit, costShots: cost.shots, costPrice: cost.price };
     case "playground":
@@ -148,13 +158,14 @@ export function createDashboard() {
     }
   }
 
-  function selectSection(next: string) {
+  function selectSection(next: string, params?: UrlState) {
     const current = state.getState();
-    if (next === current.section) return;
+    if (next === current.section && !params) return;
     saveRoute(current);
-    const hash = sectionUrls[next] ?? formatHash({ section: next, mode: next === "range" ? "overview" : undefined });
+    const hash = params ? formatHash({ ...params, section: next }) : sectionUrls[next] ?? formatHash({ section: next, mode: next === "range" ? "overview" : undefined });
     history.pushState({ ...history.state, dashboardSections: sectionUrls }, "", hash);
     restoreRoute();
+    window.scrollTo(0, 0);
   }
 
   return {

@@ -390,10 +390,10 @@ test("Marrakesh validation contributes to all-data and can be inspected via All 
 
 test("footprint tab traces metric selection, subset scores and model results @narrow", async ({ page }) => {
   const errors = await openApp(page, "#section=range");
-  await selectSection(page, "Footprint", true);
+  await selectSection(page, "Circuit footprint", true);
   const panel = page.getByRole("region", { name: "Footprint selection experiment" });
   await panel.getByLabel("Chip / Scope").selectOption({ label: "IBM-only pool (Fez and Kingston)" });
-  await panel.getByLabel("Target quality metric").selectOption({ label: "Success Rate" });
+  await panel.getByLabel("Quality measure").selectOption({ label: "Success Rate" });
   const selected = panel.getByRole("region", { name: "Selected footprint" });
   await expect(selected.getByRole("button")).toHaveCount(10);
   await expect(panel.getByRole("list", { name: "Footprint generation process" }).getByRole("listitem")).toHaveCount(3);
@@ -417,9 +417,9 @@ test("footprint tab traces metric selection, subset scores and model results @na
   await page.reload();
   await panel.getByText("Why each metric was kept or left out", { exact: true }).click();
   await expect(metrics.locator("tbody tr")).toHaveCount(15);
-  await expect(panel.getByLabel("Target quality metric").locator("option:checked")).toHaveText("Success Rate");
+  await expect(panel.getByLabel("Quality measure").locator("option:checked")).toHaveText("Success Rate");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await selectSection(page, "Model training & CV");
+  await selectSection(page, "Training & cross-validation");
   await expect(page.getByRole("tablist", { name: "Training analysis views" })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -462,7 +462,7 @@ test("average explorer selects measured settings and updates both axes @narrow",
   }
   await panel.getByLabel("Minimum success rate").fill("80");
   await panel.getByLabel("Algorithm").selectOption({ label: "Grover" });
-  await expect(panel.getByRole("heading")).toHaveText("At which qubit counts do at least 50% of shots return an accepted answer on average?");
+  await expect(panel.getByRole("heading")).toHaveText("At which qubit counts does average success reach 50%?");
   await expect(panel.getByLabel("Minimum success rate")).toHaveValue("50");
   await panel.getByLabel("Minimum success rate").fill("");
   await panel.getByLabel("Y-axis").selectOption("tvd");
@@ -590,21 +590,21 @@ test("pooled training compares the same metric across rounds @narrow", async ({ 
   await expect(row("Previous pooled training")).toContainText("0.7032");
   await expect(row("IBM-only rerun")).toContainText("0.7016");
   await expect(row("Expanded pool")).toContainText("0.6844");
-  await page.getByLabel("Target quality metric").selectOption({ label: "Hellinger Fidelity (HF) · R² 0.76" });
+  await page.getByLabel("Quality measure").selectOption({ label: "Hellinger Fidelity (HF) · R² 0.76" });
   await page.getByLabel("Chip / Scope").selectOption({ label: "IBM-only pool (Fez and Kingston)" });
-  await expect(page.getByLabel("Target quality metric").locator("option:checked")).toContainText("Hellinger");
+  await expect(page.getByLabel("Quality measure").locator("option:checked")).toContainText("Hellinger");
   await expect(row("Previous pooled training")).toContainText("0.7548");
   await expect(row("Expanded pool")).toContainText("0.7579");
 });
 
-test("Model training & CV shows Rigetti results and IonQ training coverage @narrow", async ({ page }) => {
+test("Training & cross-validation shows Rigetti results and IonQ training coverage @narrow", async ({ page }) => {
   const errors = await openApp(page, "#section=estimation");
   const scope = page.getByLabel("Chip / Scope");
   await scope.selectOption({ label: "IonQ Forte-1" });
   await expect(page.getByRole("status").filter({ hasText: "IonQ Forte-1" })).toContainText("7 jobs, need 20");
   await scope.selectOption({ label: "Rigetti Cepheus-1-108Q" });
   await expect(page.getByRole("heading", { name: /Model leaderboard/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Model training & CV" })).toContainText("148 jobs");
+  await expect(page.getByRole("region", { name: "Training & cross-validation" })).toContainText("148 jobs");
   await scope.selectOption({ label: "All QPUs Pooled (Cross-chip)" });
   await page.getByRole("tab", { name: "Hardware & cross-chip" }).click();
   await expect(page.getByRole("table", { name: "Leave-one-provider-out scores" })).toContainText("rigetti");
@@ -618,7 +618,7 @@ test("validation table uses current models for all providers even from old links
   await expect(table.getByRole("row", { name: /IonQ Forte-1.*pooled model/ })).toContainText("3 jobs");
   await expect(table.getByRole("row", { name: /IBM Fez trained on this chip/ })).toContainText("0.70");
   await expect(page.getByLabel("Evaluation", { exact: true })).toHaveCount(0);
-  await page.getByLabel("Chip", { exact: true }).selectOption({ label: "IonQ Forte-1" });
+  await page.getByLabel("Test chip", { exact: true }).selectOption({ label: "IonQ Forte-1" });
   await expect(page.getByRole("img", { name: "Current prediction against observed value per circuit" }).locator("svg")).toBeVisible();
   await page.reload();
   await expect(table.getByRole("row", { name: /Rigetti Cepheus-1-108Q.*pooled model/ })).toBeVisible();
@@ -633,14 +633,14 @@ test("report tabs share the pooled export and load other reports on demand", asy
   });
   const errors = await openApp(page, "#section=range");
   expect(requests).toEqual(["index.json"]);
-  await page.getByRole("tab", { name: "Footprint" }).click();
+  await page.getByRole("tab", { name: "Circuit footprint" }).click();
   await expect(page.getByRole("region", { name: "Selected footprint" })).toBeVisible();
-  await page.getByRole("tab", { name: "Model training & CV" }).click();
+  await page.getByRole("tab", { name: "Training & cross-validation" }).click();
   await expect(page.getByRole("heading", { name: /Model leaderboard/ })).toBeVisible();
   expect(requests.filter(name => name.startsWith("training-pooled"))).toHaveLength(1);
   await page.getByRole("tab", { name: "Execution cost" }).click();
-  await expect(page.getByRole("heading", { name: "What will a job cost before it runs?" })).toBeVisible();
-  await page.getByRole("tab", { name: "Models in action" }).click();
+  await expect(page.getByRole("heading", { name: "How much QPU time will IBM bill?" })).toBeVisible();
+  await page.getByRole("tab", { name: "Held-out results" }).click();
   await expect(page.getByRole("heading", { name: "How well do the models predict runs never used in training?" })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -755,14 +755,14 @@ test("navigation drawer collapses to icon rail on desktop and slides as overlay 
   await expect(navigation).toHaveAttribute("aria-orientation", "vertical");
   const tabs = navigation.getByRole("tab");
   await expect(tabs).toHaveText([
-    "Findings", "Methodology", "Operating range", "Compare decay", "Footprint",
-    "Models in action", "Model training & CV", "Execution cost model", "Playground",
+    "Findings", "Methodology", "Operating range", "Compare decay", "Circuit footprint",
+    "Training & cross-validation", "Held-out results", "Execution cost model", "Playground",
   ]);
   await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-  await expect(tabs.first()).toHaveAccessibleDescription("Summary");
-  await expect(tabs.nth(1)).toHaveAccessibleDescription("Summary");
-  await expect(tabs.nth(2)).toHaveAccessibleDescription("Experiment plots");
-  await expect(tabs.nth(4)).toHaveAccessibleDescription("Prediction models");
+  await expect(tabs.first()).toHaveAccessibleDescription("Understand the research");
+  await expect(tabs.nth(1)).toHaveAccessibleDescription("Understand the research");
+  await expect(tabs.nth(2)).toHaveAccessibleDescription("Explore the evidence");
+  await expect(tabs.nth(4)).toHaveAccessibleDescription("Explore the evidence");
 
   // All section links stack in a single vertical column.
   const boxes = await Promise.all(Array.from({ length: 9 }, (_, i) => tabs.nth(i).boundingBox()));
@@ -812,7 +812,7 @@ test("execution cost label stays on one line without moving on selection", async
   for (const width of [1280, 1024, 901, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(toggle).toHaveAttribute("aria-expanded", width >= 960 ? "true" : "false");
-    await selectSection(page, "Model training & CV");
+    await selectSection(page, "Training & cross-validation");
     const navigation = await openNavigation(page);
     const cost = navigation.getByRole("tab", { name: "Execution cost model" });
     const before = await cost.boundingBox();
@@ -843,32 +843,51 @@ test("execution cost label stays on one line without moving on selection", async
 test("findings is the landing page and explains the result in plain terms @narrow", async ({ page }) => {
   const errors = await openApp(page);
   const panel = page.getByRole("region", { name: "Findings" });
-  await expect(panel.getByRole("heading", { name: /before paying to run it/ })).toBeVisible();
-  const tiles = panel.getByRole("list", { name: "Prediction accuracy per chip" }).getByRole("listitem");
-  await expect(tiles).toHaveCount(5);
-  await expect(panel.getByRole("group", { name: "Slide pagination" }).getByRole("button")).toHaveCount(5);
-  await panel.getByRole("button", { name: "Previous card" }).click();
-  await expect(panel.getByRole("button", { name: "Show IonQ Forte-1" })).toHaveAttribute("aria-current", "true");
-  await panel.getByRole("button", { name: "Show IBM Fez" }).click();
-  await expect(panel.getByRole("button", { name: "Show IBM Fez" })).toHaveAttribute("aria-current", "true");
-  const rigetti = tiles.filter({ hasText: "Rigetti" });
-  await expect(rigetti).toContainText("148 train · 68 test");
-  await expect(rigetti).toContainText("11.9 points");
-  await expect(rigetti).toContainText("28 circuits · 68 held-out runs");
-  await expect(tiles.filter({ hasText: "IonQ" })).toContainText("3 circuits · 3 held-out runs");
-  await expect(panel.getByRole("row", { name: /One model per chip/ })).toContainText("Best on IBM");
-  await expect(panel.getByText("H3 · Cross-Provider Transferability")).toBeVisible();
-  await expect(panel.getByText(/A single predictive model trained using the circuit footprint generalizes across different quantum providers/)).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Validation rule for H1" })).toBeVisible();
-  await expect(panel.getByText("Partly supported")).toHaveCount(0);
-  await expect(panel.getByText("0 of 4 comparable pairs")).toBeVisible();
-  await panel.getByLabel("Chip", { exact: true }).selectOption({ label: "Rigetti Cepheus-1-108Q" });
-  await panel.getByLabel("Quality measure").selectOption({ label: "Hellinger fidelity" });
-  await expect(panel.getByRole("img", { name: /Hellinger fidelity for Rigetti/ }).locator("svg")).toBeVisible();
-  await expect(rigetti.locator(".tile-value")).not.toHaveText("± 11.9 points");
-  await panel.getByRole("button", { name: "Models in action" }).click();
+  await expect(panel.getByRole("heading", { name: /all three IBM chips/ })).toBeVisible();
+  const rows = panel.locator("button.line");
+  await expect(rows).toHaveCount(5);
+  await expect(panel).toContainText("317 of 323");
+  const verdicts = panel.locator(".questions .verdict");
+  const successVerdicts = ["Supported", "Supported", "Supported within IBM", "Supported"];
+  await expect(verdicts).toHaveText(successVerdicts);
+  const h3 = panel.getByRole("article", {name:/H3 Does/});
+  await expect(h3).toContainText("met the target on Marrakesh without retraining");
+  await expect(h3).toContainText("IBM Marrakesh · R² 0.90 · 95% CI [0.85, 0.94]");
+  await expect(h3).toContainText("Transfer across providers · Not supported");
+  await h3.getByRole("button", {name:/View Marrakesh results/}).click();
+  await expect(page.getByLabel("Training scope").locator("option:checked")).toHaveText("IBM-only pool");
+  await expect(page.getByLabel("Test chip").locator("option:checked")).toHaveText("IBM Marrakesh");
+  await page.goBack();
+  await expect(panel.getByRole("article", {name:/H1 Can/})).toContainText("held-out jobs across all three IBM chips");
+  await panel.getByLabel("Quality measure").selectOption({ label:"Differential success rate" });
+  await expect(verdicts).toHaveText(["Inconclusive", "Not supported", "Inconclusive", "Supported"]);
+  await expect(h3).toContainText("confidence interval on Marrakesh spans the accuracy target");
+  await panel.getByLabel("Quality measure").selectOption({label:"Success rate"});
+  await expect(verdicts).toHaveText(successVerdicts);
+  const rigetti = rows.filter({ hasText: "Rigetti" });
+  await expect(rigetti).toContainText("11.9 pp");
+  await expect(rigetti).toContainText("Inconclusive");
+  await expect(rows.filter({ hasText: "IonQ" })).toContainText("Limited data");
+  await panel.getByLabel("Quality measure").selectOption({ label: "Chance-corrected success" });
+  await expect(panel).toContainText("323 of 323");
+  await panel.getByLabel("Validation", {exact:true}).selectOption({label:"Unseen-circuit cross-validation"});
+  await panel.getByLabel("Quality measure").selectOption({label:"Hellinger fidelity"});
+  await expect(panel.getByRole("heading", {name:/Only IBM Kingston/})).toBeVisible();
+  await panel.getByLabel("Validation", {exact:true}).selectOption({label:"Held-out hardware jobs"});
+  await panel.getByLabel("Quality measure").selectOption({label:"Total variation distance"});
+  await rows.filter({hasText:"Marrakesh"}).click();
+  await page.reload();
+  await expect(rows.filter({hasText:"Marrakesh"})).toHaveAttribute("aria-pressed","true");
+  await expect(panel.getByRole("img", {name:/Total variation distance for IBM Marrakesh/})).toBeVisible();
+  await panel.getByRole("button", {name:"View held-out results",exact:false}).click();
+  await expect(page.getByLabel("Training scope").locator("option:checked")).toHaveText("IBM-only pool");
+  await expect(page.getByLabel("Test chip").locator("option:checked")).toHaveText("IBM Marrakesh");
+  await expect(page.getByLabel("Quality measure").locator("option:checked")).toHaveText("Total variation distance");
+  await page.goBack();
+  await expect(rows.filter({hasText:"Marrakesh"})).toHaveAttribute("aria-pressed","true");
+  await panel.getByRole("button", {name:"View held-out results",exact:false}).click();
   const navigation = await openNavigation(page);
-  await expect(navigation.getByRole("tab", { name: "Models in action", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(navigation.getByRole("tab", { name: "Held-out results", exact: true })).toHaveAttribute("aria-selected", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   expect(errors).toEqual([]);
 });
@@ -878,13 +897,15 @@ test("methodology tab explains training pipeline, selection rules and libraries 
   const panel = page.getByRole("region", { name: "Methodology" });
   await expect(panel.getByRole("heading", { name: /How we train, select, and test/ })).toBeVisible();
   await expect(panel.getByRole("list", { name: "QAQS training pipeline" }).getByRole("listitem")).toHaveCount(4);
+  await panel.locator("summary").filter({hasText:"Candidate models"}).click();
+  await panel.locator("summary").filter({hasText:"Library versions"}).click();
   await expect(panel.getByRole("table", { name: "Candidate models and tuning grids" }).locator("tbody tr")).toHaveCount(8);
   await expect(panel.getByRole("table", { name: "Validation protocols" }).locator("tbody tr")).toHaveCount(3);
   await expect(panel.getByRole("table", { name: "Libraries and software stack" })).toContainText("qiskit-qward");
   await expect(panel.getByRole("table", { name: "Libraries and software stack" })).toContainText("scikit-learn");
   await expect(panel.getByRole("table", { name: "Libraries and software stack" })).toContainText("shap");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-  await panel.getByRole("button", { name: "Open Model training & CV →" }).click();
+  await panel.getByRole("button", { name: "Open Training & cross-validation →" }).click();
   await expect(page).toHaveURL(/section=estimation/);
   expect(errors).toEqual([]);
 });

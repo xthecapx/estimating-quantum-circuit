@@ -471,10 +471,10 @@
 
           {#if !detailView && gapPlotOption}
             <div class="workspace-head">
-              <h3>Which circuit metrics align their decay best?</h3>
+              <h3>Which measures show similar declines for these two algorithms?</h3>
               <p class="note">
                 Each point measures how far apart the two algorithms' fitted {targets[outcome]?.toLowerCase() ?? outcome} drops were across a metric's shared range (bars = 95% bootstrap CI).
-                <strong>Closer to 0 is better</strong> — metrics inside the green ≤ {tolerance} {unit} band best correlate their decay. Sorted best to worst; click any metric or dot to inspect its windows.
+                <strong>Closer to 0 is better</strong>. The shaded band marks gaps up to {tolerance} {unit}. Select a metric to inspect its collection windows.
               </p>
             </div>
             <EChart

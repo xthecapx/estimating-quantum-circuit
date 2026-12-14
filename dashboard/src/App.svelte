@@ -108,10 +108,10 @@
       <strong>QWARD</strong></span
     >
     <span class="topbar-sep" aria-hidden="true">/</span>
-    <h1 class="app-title">QPU Benchmark</h1>
+    <h1 class="app-title">QAQS · Circuit quality</h1>
   </div>
   <a class="topbar-link" href="https://xthecapx.github.io/qiskit-qward/"
-    >Documentation ↗</a
+    >QWARD metric library ↗</a
   >
 </header>
 
@@ -139,25 +139,13 @@
           tabindex="0"
           class="section-panel"
         >
-          {#if section === "cost"}
-            <p class="intro">
-              Predict the billed QPU time, in IBM resource units, of a job
-              before submitting it. One model for every chip.
-            </p>
-
-          {:else if section === "footprint"}
-            <p class="intro">
-              Which circuit metrics earned a place in the footprint? Explore the
-              selection experiment for each chip and prediction target.
-            </p>
-          {/if}
-
           {#if section === "findings"}
             <FindingsView
               comparison={index?.comparisonReports ?? {}}
               validation={index?.prospectiveReports ?? {}}
               estimation={index?.estimationReports ?? {}}
-              decay={index?.decayReports ?? {}}
+              choices={$dashboard.findings}
+              onchange={(findings) => dashboard.setChoices({ findings })}
               onnavigate={dashboard.selectSection}
             />
           {:else if section === "methodology"}

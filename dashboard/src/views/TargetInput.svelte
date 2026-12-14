@@ -18,7 +18,7 @@
   {/if}
   <button class="mode" type="button" role="switch" aria-label="Show run details"
     aria-checked={explorer.mode === "details"} onclick={() => explorer.mode = explorer.mode === "details" ? "overview" : "details"}>
-    <span class="track" aria-hidden="true"></span>{explorer.mode === "details" ? "Run details" : "Overview"}
+    Overview <span class="track" aria-hidden="true"></span> Individual jobs
   </button>
 </div>
 

@@ -17,6 +17,11 @@ export interface UrlState {
   estTarget?: string;
   estSplit?: string;
   estView?: string;
+  findingTest?: string;
+  findingTarget?: string;
+  findingChip?: string;
+  findingScope?: string;
+  valScope?: string;
   valTarget?: string;
   valRegime?: string;
   valChip?: string;
@@ -52,7 +57,8 @@ export interface UrlState {
 const keys: Record<Exclude<keyof UrlState, "calScoped" | "calExpanded">, string> = {
   mode: "mode", readAt: "at", section: "section", pair: "pair", matrix: "matrix", resource: "resource", outcome: "outcome",
   estScope: "eb", estTarget: "et", estSplit: "es", estView: "ev",
-  valTarget: "vt", valRegime: "vr", valChip: "vc",
+  findingTest: "test", findingTarget: "measure", findingChip: "chip", findingScope: "scope",
+  valScope: "vs", valTarget: "vt", valRegime: "vr", valChip: "vc",
   costSplit: "ks", costCircuit: "kc", costShots: "kn", costPrice: "kp",
   pgTab: "pt", pgScope: "ps", pgTarget: "pq", pgChip: "pc",
   backend: "b",

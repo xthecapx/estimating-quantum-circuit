@@ -119,6 +119,8 @@ export class Explorer {
   targetInvalid = $derived(this.targetText.trim() !== "" && this.threshold == null);
   passingLevel = $derived(this.threshold === null ? undefined :
     this.levels.filter(p => passes(this.question, p.mean, this.threshold!)).at(-1));
+  gapsBelowTarget = $derived(this.threshold === null || !this.passingLevel ? [] :
+    this.levels.filter(p => p.x < this.passingLevel!.x && !passes(this.question, p.mean, this.threshold!)));
   overviewLevel = $derived(this.chosenLevel ?? this.passingLevel ?? this.levels[0]);
   summary = $derived(summarize(this.configs, this.jobs, this.question, this.threshold));
 

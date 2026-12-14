@@ -4,10 +4,8 @@
  * paired IBM model comparison, and decay snapshots); nothing is estimated here beyond
  * selecting rows for display.
  */
-import { palette, type EChartsCoreOption } from "../../lib/charts/echarts";
-import { algorithmName } from "../../lib/domain/catalog";
-import type { EstimationSnapshot } from "../estimation/model";
-import { CHIP_ORDER, orderChips, type ChipRun, type PointRow, type ScoreRow } from "../prospective/model";
+import { evidence, type Estimate } from "../../lib/domain/evidence";
+import { CHIP_ORDER, orderChips, type ScoreRow } from "../prospective/model";
 export { CHIP_ORDER, orderChips };
 
 export interface ComparisonRow {
@@ -60,16 +58,17 @@ export interface ComparisonSnapshot {
   points: ComparisonPoint[];
 }
 
-export const BAR = 0.8;
+
 
 /** Plain-language names. The professor reads these; keep them free of jargon. */
 export const TARGETS: Record<string, { name: string; plain: string }> = {
-  success: { name: "Success rate", plain: "share of runs that return a correct answer" },
+  success: { name: "Success rate", plain: "the share of shots that returned an accepted answer" },
   hellinger: { name: "Hellinger fidelity", plain: "how close the measured results are to the ideal ones (1 = identical)" },
   tvd: { name: "Total variation distance", plain: "how far the measured results are from the ideal ones (0 = identical)" },
+  success_adj: { name: "Chance-corrected success", plain: "how much of the gap between guessing and perfect success the circuit closes" },
   dsr: { name: "Differential success rate", plain: "how clearly the correct answer stands out from the strongest wrong one" },
 };
-export const TARGET_ORDER = ["success", "hellinger", "tvd", "dsr"] as const;
+export const TARGET_ORDER = ["success", "hellinger", "tvd", "dsr", "success_adj"] as const;
 
 export const CHIPS: Record<string, string> = {
   ibm_fez: "IBM Fez",
@@ -114,17 +113,17 @@ export function recommendedValidationRow(
 export const MODELS: Record<string, { name: string; role: string; plain: string }> = {
   per_chip: {
     name: "One model per chip",
-    role: "Best on IBM",
+    role: "Reference",
     plain: "Trained only on that chip's own runs. For an unseen IBM chip it falls back to the shared IBM model.",
   },
   pooled: {
     name: "One shared model",
-    role: "For a new chip",
+    role: "IBM pool",
     plain: "Trained on IBM chips together, without knowing which chip a circuit runs on.",
   },
   pooled_chip: {
     name: "Shared model + chip name",
-    role: "Best for small chips",
+    role: "Chip identity",
     plain: "Shares circuit structure across chips while letting each chip keep its own quality offset.",
   },
   size: {
@@ -134,201 +133,86 @@ export const MODELS: Record<string, { name: string; role: string; plain: string 
   },
   mixed: {
     name: "Per chip + calibration data",
-    role: "Tested, not kept",
+    role: "Calibration",
     plain: "The per-chip model plus the chip's published error rates on the day.",
   },
 };
 export const MODEL_ORDER = ["per_chip", "pooled", "pooled_chip", "size", "mixed"] as const;
 
-/** Reference categorical slots, validated on the white card surface (see dataviz validator). */
-export const SERIES = { blue: "#2a78d6", orange: "#eb6834", aqua: "#1baf7a" };
-export const GROUPS = {
-  anchor: { name: "Circuits seen in training", color: SERIES.blue, symbol: "circle" },
-  new: { name: "New circuits", color: SERIES.orange, symbol: "diamond" },
-  extrapolation: { name: "Larger than any trained circuit", color: SERIES.aqua, symbol: "triangle" },
-} as const;
-
 export const fmt = (v: number | null | undefined, digits = 2) =>
   v == null || !Number.isFinite(v) ? "—" : v.toFixed(digits);
-/** A 0–1 quality error as "N points" on the 0–100 scale. */
-export const points = (mae: number | null | undefined) =>
-  mae == null ? "—" : `${(mae * 100).toFixed(1)} points`;
-export const pct = (ratio: number | null | undefined) =>
-  ratio == null || !Number.isFinite(ratio) ? "—" : `${Math.round(ratio * 100)}%`;
-
 export function row(data: ComparisonSnapshot, model: string, target: string, chip: string, group = "all") {
   return data.rows.find((r) => r.model === model && r.target === target && r.chip === chip && r.group === group);
 }
 export function contrast(data: ComparisonSnapshot, target: string, against: string) {
   return data.contrasts.find((c) => c.target === target && c.against === against);
 }
-export type Reading = "better" | "worse" | "same";
+export type Reading = "unavailable" | "better" | "worse" | "same";
 /** Reads a paired difference "best minus alternative": does the best model really win? */
 export function reading(c: Contrast | undefined): Reading {
-  if (!c) return "same";
+  if (!c) return "unavailable";
   return c.ciLow > 0 ? "better" : c.ciHigh < 0 ? "worse" : "same";
 }
 
-export type Verdict = "pass" | "fail";
-export const VERDICT_LABEL: Record<Verdict, string> = {
-  pass: "Supported",
-  fail: "Not supported",
-};
+export type Verdict = "Supported" | "Not supported" | "Inconclusive" | "Limited data";
 
-/** Exact thesis proposal hypothesis statements (report/thesis/main.tex) and pass/fail criteria. */
+/** A claim about every required test needs evidence from each of them. */
+export function accuracyVerdict(tests: (Estimate | undefined)[]): Verdict {
+  const states = tests.map(evidence);
+  if (!states.length || states.includes("Limited data")) return "Limited data";
+  if (states.includes("Below target")) return "Not supported";
+  return states.includes("Inconclusive") ? "Inconclusive" : "Supported";
+}
+
+export function gainVerdict(pair?: { ciLow: number; ciHigh: number }): Verdict {
+  if (pair?.ciLow == null || pair.ciHigh == null) return "Limited data";
+  if (pair.ciLow > 0) return "Supported";
+  return pair.ciHigh <= 0 ? "Not supported" : "Inconclusive";
+}
+
 export const HYPOTHESES = {
   h1: {
     id: "H1",
-    title: "Primary Hypothesis",
+    question: "Can the footprint predict quality?",
+    answers: {
+      Supported: "Yes, on held-out jobs across all three IBM chips.",
+      "Not supported": "No. At least one IBM chip fell below the accuracy target on held-out jobs.",
+      Inconclusive: "The held-out jobs leave the result uncertain on at least one IBM chip.",
+    },
     text: 'A compact "footprint," constructed from a quantum circuit\'s pre-runtime metrics, contains sufficient information to estimate the execution quality of a quantum algorithm on a quantum device, when validated against ground-truth data from hardware execution.',
-    criterion:
-      "Validation rule: Supported when the target is not DSR and every held-out IBM chip's 95% R² CI lower bound clears 0.80. Rigetti (148 train → 68 held-out runs) is reported alongside; Rigetti pooled + chip name clears the 0.80 CI lower bound on TVD (0.92).",
+    criterion: "For this summary, Fez, Kingston and Marrakesh must each reach R² ≥ 0.80 across the full 95% confidence interval on held-out jobs. Unseen-circuit validation is a separate test.",
   },
   h2: {
     id: "H2",
-    title: "Scalability Generalization",
+    question: "Does the model generalize to new circuits?",
+    answers: {
+      Supported: "Yes, within the sizes tested during training on Fez and Kingston.",
+      "Not supported": "No. Predictions fell below target on at least one chip even within the training range.",
+      Inconclusive: "The results for new configurations within the training range are inconclusive.",
+    },
     text: "Models trained on instances of the selected algorithms (QFT, PE, GO, BV, vTP, GHZ) generalize to unobserved circuit configurations, given that the new jobs use circuits within the same QC paradigm.",
-    criterion:
-      "Validation rule: Supported when both trained IBM chips (Fez and Kingston) clear R² ≥ 0.80 on their 95% CI lower bound for unseen configurations (new: unseen secrets, input states, seeds). Rigetti's 20 unseen configurations (52 runs) and out-of-range scaling limits are reported alongside.",
+    criterion: "Both Fez and Kingston must reach R² ≥ 0.80 across the full 95% confidence interval on new configurations within the training range. Larger circuits test a separate limit.",
   },
   h3: {
     id: "H3",
-    title: "Cross-Provider Transferability",
+    question: "Does the model transfer to a new chip?",
+    answers: {
+      Supported: "Yes. The model trained on Fez and Kingston met the target on Marrakesh without retraining.",
+      "Not supported": "The model trained on Fez and Kingston fell below the target on Marrakesh.",
+      Inconclusive: "The confidence interval on Marrakesh spans the accuracy target.",
+    },
     text: "A single predictive model trained using the circuit footprint generalizes across different quantum providers.",
-    criterion:
-      "Validation rule: Tested separately at R² ≥ 0.80 on (1) zero-shot transfer across chips of the same provider (IBM shared model → unseen IBM Marrakesh) and (2) zero-shot leave-one-provider-out across IBM, Rigetti, and IonQ.",
+    criterion: "We trained the footprint model on IBM Fez and Kingston and tested it on IBM Marrakesh, a chip excluded from training. The full 95% confidence interval for R² must be at or above 0.80.",
   },
   h4: {
     id: "H4",
-    title: "Complementary Benchmarking Signal",
+    question: "Do algorithm benchmarks improve predictions?",
+    answers: {
+      Supported: "Yes. Adding algorithm circuits improved predictions over random circuits alone.",
+      "Not supported": "No. Adding algorithm circuits did not improve predictions over random circuits alone.",
+      Inconclusive: "The data do not establish a gain from adding algorithm circuits.",
+    },
     text: "Paradigm-specific circuit executions provide complementary information about algorithm execution quality that is not fully captured by random-circuit benchmarks alone.",
-    criterion:
-      "Validation rule: Supported when adding paradigm-specific circuits on top of Random Volumetric alone (combined vs random_only) yields a paired bootstrap R² gain whose 95% CI is strictly above 0. Reported for both IBM/pooled and Rigetti alone (including equal-size controls).",
+    criterion: "Use the all-provider pool. Compare combined training against random circuits alone on the same test jobs. The entire paired 95% confidence interval for the change in R² must be above zero. Equal training sizes provide a separate control.",
   },
 } as const;
-
-type ParityPoint = Pick<PointRow, "algorithm" | "config" | "group" | "observed" | "predicted" | "jobs" | "twoQubitGates" | "qubits">;
-
-/** Predicted vs measured, one dot per circuit; the diagonal is a perfect prediction. */
-export function parityChart(pts: (ComparisonPoint | ParityPoint)[], targetName: string): EChartsCoreOption {
-  const axis = (name: string, gap: number) => ({
-    type: "value", min: 0, max: 1, name, nameLocation: "middle", nameGap: gap,
-    nameTextStyle: { color: palette.ink },
-    axisLabel: { color: palette.ink, formatter: (v: number) => `${Math.round(v * 100)}%` },
-    splitLine: { lineStyle: { color: palette.edge, width: 1 } },
-  });
-  return {
-    grid: { top: 12, left: 58, right: 14, bottom: 46 },
-    tooltip: {
-      trigger: "item", confine: true,
-      formatter: (params: unknown) => {
-        const pt = (params as { data?: { pt?: ComparisonPoint | ParityPoint } }).data?.pt;
-        if (!pt) return "";
-        const err = (pt.predicted - pt.observed) * 100;
-        const sizeNote = pt.twoQubitGates != null
-          ? ` · ${Math.round(pt.twoQubitGates)} two-qubit gates`
-          : pt.qubits != null
-            ? ` · ${Math.round(pt.qubits)} qubits`
-            : "";
-        return `<b>${algorithmName(pt.algorithm)} · ${pt.config}</b><br/>${GROUPS[pt.group].name}<br/>` +
-          `Measured ${(pt.observed * 100).toFixed(1)}% · Predicted ${(pt.predicted * 100).toFixed(1)}%<br/>` +
-          `Off by ${err >= 0 ? "+" : ""}${err.toFixed(1)} points${sizeNote}`;
-      },
-    },
-    xAxis: axis(`Measured on the chip (${targetName.toLowerCase()})`, 30),
-    yAxis: axis("Predicted before running", 42),
-    series: [
-      {
-        type: "line", name: "Perfect prediction", data: [[0, 0], [1, 1]], showSymbol: false, silent: true,
-        lineStyle: { color: palette.muted, width: 1 },
-      },
-      ...(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => ({
-        type: "scatter", name: GROUPS[g].name, symbol: GROUPS[g].symbol, symbolSize: g === "anchor" ? 9 : 11,
-        itemStyle: { color: GROUPS[g].color, opacity: 0.9, borderColor: "#fff", borderWidth: 1.5 },
-        data: pts.filter((p) => p.group === g).map((p) => ({ value: [+p.observed.toFixed(4), +p.predicted.toFixed(4)], pt: p })),
-      })),
-    ],
-  };
-}
-
-export interface ScoreBar { label: string; r2: number | null; low: number | null; high: number | null; note?: string; highlight?: boolean }
-
-/** Score with its 95% interval per row, and the 0.80 bar. One series: the title names it. */
-export function scoreChart(rows: ScoreBar[], opts: { bar?: number; ceiling?: (number | null)[] } = {}): EChartsCoreOption {
-  const vals = rows.flatMap((r) => [r.r2, r.low]).filter((v): v is number => v != null);
-  const min = Math.min(0, Math.floor((Math.min(...vals, 0.4) - 0.05) * 10) / 10);
-  const clamp = (v: number | null) => (v == null ? null : Math.max(v, min));
-  return {
-    grid: { top: 8, left: 4, right: 18, bottom: 40, containLabel: true },
-    tooltip: {
-      trigger: "item", confine: true,
-      formatter: (params: unknown) => {
-        const r = rows[(params as { dataIndex: number }).dataIndex];
-        if (!r) return "";
-        return `<b>${r.label.replace("\n", " · ")}</b><br/>Score ${fmt(r.r2)} (likely range ${fmt(r.low)} to ${fmt(r.high)})` +
-          (r.note ? `<br/>${r.note}` : "");
-      },
-    },
-    xAxis: {
-      type: "value", min, max: 1, name: "Prediction score (R²) · 1 = perfect", nameLocation: "middle", nameGap: 26,
-      nameTextStyle: { color: palette.ink }, axisLabel: { color: palette.ink },
-      splitLine: { lineStyle: { color: palette.edge, width: 1 } },
-    },
-    yAxis: {
-      type: "category", data: rows.map((r) => r.label), inverse: true, axisTick: { show: false },
-      axisLine: { lineStyle: { color: palette.edge } },
-      axisLabel: { color: palette.ink, fontSize: 12, lineHeight: 15 },
-    },
-    series: [
-      { type: "bar", stack: "ci", silent: true, itemStyle: { color: "transparent" }, barWidth: 8, data: rows.map((r) => clamp(r.low)) },
-      {
-        type: "bar", stack: "ci", name: "Likely range", barWidth: 8,
-        itemStyle: { color: "rgba(42,120,214,.26)", borderRadius: 4 },
-        data: rows.map((r) => (r.low == null || r.high == null ? null : r.high - Math.max(r.low, min))),
-      },
-      ...(opts.ceiling
-        ? [{
-            type: "scatter", name: "Best any model could reach", symbol: "rect", symbolSize: [3, 18], z: 3,
-            itemStyle: { color: palette.ink }, data: opts.ceiling,
-          }]
-        : []),
-      {
-        type: "scatter", name: "Score", symbolSize: 13, z: 4,
-        itemStyle: { color: SERIES.blue, borderColor: "#fff", borderWidth: 2 },
-        data: rows.map((r) => clamp(r.r2)),
-        markLine: {
-          silent: true, symbol: "none", label: { show: false },
-          lineStyle: { color: palette.threshold, width: 1.5, type: "dashed" },
-          data: [{ xAxis: opts.bar ?? BAR }],
-        },
-      },
-    ],
-  };
-}
-
-/** Everything the page needs from the training-side snapshots, per scope. */
-export function trainingRow(snap: EstimationSnapshot | undefined, target: string) {
-  const t = snap?.targets?.[target] as Record<string, any> | undefined;
-  if (!t) return undefined;
-  const cv = t.leaderboard?.[0]?.cv ?? {};
-  const d = t.diagnostics ?? {};
-  return {
-    r2: cv.r2 as number | null, low: cv.r2CiLow as number | null, high: cv.r2CiHigh as number | null,
-    verdict: cv.h1Verdict as string | undefined,
-    ceiling: d.noiseCeiling?.looReplicateR2 as number | null | undefined,
-    configMean: d.configMean?.r2 as number | null | undefined,
-    size: d.sizeBaseline?.r2 as number | null | undefined,
-    withAnchor: d.subsets?.allJobs?.r2 as number | null | undefined,
-    perAlgorithm: (d.perAlgorithm ?? []) as { algorithm: string; r2: number | null; configs: number; observedMean: number }[],
-    h2: (t.h2 ?? []) as Record<string, any>[],
-    h3: (t.h3?.regimes ?? []) as Record<string, any>[],
-    temporal: (t.h3?.temporal?.regimes ?? []) as Record<string, any>[],
-    h4Contrasts: (t.h4Contrasts ?? []) as Record<string, any>[],
-    stable: (t.stableFootprintFeatures ?? []) as { feature: string; selectionFrequency: number }[],
-    footprint: (t.selectedFootprintFeatures ?? []) as string[],
-    providerTransfer: t.h3?.providerTransfer as {
-      status?: string;
-      rows?: { regime: string; heldOutProvider: string; trainProviders: string[]; nTrain: number; nTest: number; r2: number | null; r2CiLow: number | null; r2CiHigh: number | null; mae: number | null }[];
-    } | undefined,
-  };
-}

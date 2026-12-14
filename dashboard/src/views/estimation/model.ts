@@ -55,6 +55,7 @@ export interface FootprintItem {
 }
 
 export interface H2Row extends SplitMetrics {
+  variant?: string;
   protocol: string;
   task: string;
   family: string;
@@ -147,6 +148,8 @@ export interface TargetReport {
   baselines: ModelScore[];
   points: PredictionPoint[];
   footprint: FootprintItem[];
+  diagnostics?: { subsets?: { allJobs?: SplitMetrics } };
+  stableFootprintFeatures?: {feature: string; selectionFrequency: number}[];
   h2: H2Row[];
   h3: {
     regimes: H3Regime[];
@@ -164,6 +167,7 @@ export interface TargetReport {
     };
   };
   h4: H4Regime[];
+  h4Contrasts?: { a: string; b: string; diff: number; ciLow: number; ciHigh: number; nConfigs: number }[];
 }
 
 export interface EstimationSnapshot {

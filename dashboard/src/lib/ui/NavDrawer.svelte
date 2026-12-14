@@ -118,7 +118,7 @@
   </div>
 
   <div class="drawer-footer">
-    <a href="https://xthecapx.github.io/qiskit-qward/">Documentation ↗</a>
+    <a href="https://xthecapx.github.io/qiskit-qward/">QWARD metric library ↗</a>
   </div>
 </aside>
 
@@ -277,14 +277,14 @@
     transition: background 150ms ease, color 150ms ease, transform 120ms ease;
   }
   .drawer-group-items button:hover {
-    background: #edf4ef;
+    background: #f1f5f9;
   }
   .drawer-group-items button:active {
     transform: scale(0.985);
   }
   .drawer-group-items button[aria-selected="true"] {
-    background: var(--ink);
-    color: #fff;
+    background: #eaf2fc;
+    color: #194e87;
   }
   .tab-icon {
     display: grid;
@@ -292,14 +292,14 @@
     width: 40px;
     height: 40px;
     flex: none;
-    color: var(--teal);
+    color: #387b9a;
     transition: color 150ms ease, transform 160ms ease;
   }
   .drawer-group-items button:hover .tab-icon {
     transform: scale(1.06);
   }
   .drawer-group-items button[aria-selected="true"] .tab-icon {
-    color: #c5df86;
+    color: #2365a8;
   }
   .tab-label {
     padding-right: 12px;

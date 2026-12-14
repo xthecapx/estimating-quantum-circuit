@@ -1,3 +1,4 @@
+import { errorText, evidence, interval } from "../../lib/domain/evidence";
 import { algorithmName } from "../../lib/domain/catalog";
 import { palette, type EChartsCoreOption } from "../../lib/charts/echarts";
 
@@ -146,7 +147,7 @@ export const GROUP_COLOR: Record<Group, string> = {
 export function modelsFor(chip: ChipRun, scores: ScoreRow[]): string[] {
   const scopes = [...new Set(scores.filter((s) => s.backend === chip.backend).map((s) => s.scope))];
   const order = (scope: string) =>
-    scope === chip.backend ? 0 : scope === "pooled" ? 1 : 2 + scopes.indexOf(scope);
+    scope === chip.backend ? 0 : scope === "provider_ibm" && chip.backend.startsWith("ibm_") ? 1 : scope === "pooled" ? 2 : 3 + scopes.indexOf(scope);
   return scopes.sort((a, b) => order(a) - order(b));
 }
 
@@ -163,6 +164,7 @@ export function findScore(
 export function transferLabel(chip: ChipRun, scope: string): string {
   if (scope === chip.backend) return "trained on this chip";
   if (scope === "pooled") return chip.qpu === "unseen" ? "zero-shot, pooled model" : "pooled model";
+  if (scope === "provider_ibm") return chip.qpu === "seen" ? "IBM-only pool" : "IBM-only pool · unseen chip";
   return `zero-shot from ${CHIP_LABELS[scope] ?? scope}`;
 }
 
@@ -197,9 +199,9 @@ export function intervalChart(
         if (!s) return "";
         return (
           `<b>${rows[p.dataIndex].label}</b><br/>` +
-          `Held-out R² ${fmt(s.r2, 3)} [${fmt(s.r2CiLow)}, ${fmt(s.r2CiHigh)}] · MAE ${fmt(s.mae, 3)}<br/>` +
+          `Held-out R² ${fmt(s.r2, 3)} ${interval(s)} · MAE ${errorText(s.target, s.mae)}<br/>` +
           `Training-data validation R² ${fmt(s.trainingR2, 3)}<br/>` +
-          `${s.configs} circuits / ${s.jobs} jobs · ${VERDICT_LABELS[s.h1Verdict]}`
+          `${s.configs} circuits / ${s.jobs} jobs · ${evidence(s)}`
         );
       },
     },
@@ -226,7 +228,7 @@ export function intervalChart(
       {
         type: "bar",
         name: "ci-base",
-        stack: "ci",
+        stack: "ci", stackStrategy: "all",
         silent: true,
         itemStyle: { color: "transparent" },
         data: lows.map((v) => (v == null ? null : Math.max(v, min))),
@@ -235,7 +237,7 @@ export function intervalChart(
       {
         type: "bar",
         name: "95% CI",
-        stack: "ci",
+        stack: "ci", stackStrategy: "all",
         itemStyle: { color: "rgba(42,120,214,.28)", borderRadius: 3 },
         data: highs.map((h, i) => (h == null || lows[i] == null ? null : h - Math.max(lows[i]!, min))),
         barWidth: 6,
@@ -272,7 +274,7 @@ export function intervalChart(
 export function parityChart(points: PointRow[], targetLabel: string): EChartsCoreOption {
   const groups: Group[] = ["anchor", "new", "extrapolation"];
   return {
-    grid: { top: 16, left: 56, right: 16, bottom: 48 },
+    grid: { top: 18, left: 50, right: 18, bottom: 50 },
     tooltip: {
       trigger: "item",
       confine: true,
@@ -281,7 +283,7 @@ export function parityChart(points: PointRow[], targetLabel: string): EChartsCor
         const pt = p.data?.pt;
         if (!pt) return "";
         return (
-          `<b>${algorithmName(pt.algorithm)} · ${pt.config}</b><br/>${p.seriesName}` +
+          `<b>${targetLabel}</b><br/><b>${algorithmName(pt.algorithm)} · ${pt.config}</b><br/>${p.seriesName}` +
           `${pt.twoQubitGates != null ? ` · ${Math.round(pt.twoQubitGates)} 2Q gates` : ""}<br/>` +
           `Observed ${pt.observed.toFixed(3)} (mean of ${pt.jobs}) · Predicted ${pt.predicted.toFixed(3)}<br/>` +
           `Error ${(pt.predicted - pt.observed >= 0 ? "+" : "") + (pt.predicted - pt.observed).toFixed(3)}`
@@ -292,7 +294,7 @@ export function parityChart(points: PointRow[], targetLabel: string): EChartsCor
       type: "value",
       min: 0,
       max: 1,
-      name: `Observed ${targetLabel.toLowerCase()}`,
+      name: "Observed",
       nameLocation: "middle",
       nameGap: 28,
       splitLine: { lineStyle: { color: palette.edge, width: 1 } },
@@ -301,7 +303,7 @@ export function parityChart(points: PointRow[], targetLabel: string): EChartsCor
       type: "value",
       min: 0,
       max: 1,
-      name: "Predicted quality",
+      name: "Predicted",
       nameLocation: "middle",
       nameGap: 38,
       splitLine: { lineStyle: { color: palette.edge, width: 1 } },

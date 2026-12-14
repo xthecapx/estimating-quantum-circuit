@@ -17,11 +17,13 @@
 
 <header class="summary">
   <div><p class="eyebrow">{scope} · {report.label}</p>
-    <h2>How was this footprint selected?</h2>
-    <p class="note">Start with pre-execution metrics from the logical and compiled circuits. For each training scope and target, repeat selection inside each training fold. The final fit uses all training configurations in that scope.</p>
+    <h2>Which measurements predict {report.label.toLowerCase()}?</h2>
+    <p class="note">The final model uses {report.footprintCount} circuit measurements available before execution. During cross-validation, each training fold selects its own footprint.</p>
   </div>
   <div class="stat"><strong>{report.footprintCount} of {report.footprint.length}</strong><span>screened metrics retained</span></div>
 </header>
+
+<SelectedFootprint {report}/>
 
 <ol class="stages" aria-label="Footprint generation process">
   <li><h3><Icon name="filter" size={18}/> Screen for redundancy</h3><p>Order candidates by absolute Spearman correlation with the target. Add them in order, screening for missing values, near-duplicates (|r| ≥ 0.985) and collinearity (maximum allowed VIF of 10). Up to 16 metrics advance.</p></li>
@@ -29,7 +31,6 @@
   <li><h3><Icon name="group" size={18}/> Choose the footprint size</h3><p>Train LightGBM on successively longer prefixes of the ranking. Keep the smallest eligible size within 0.0015 R² of the best eligible score in grouped cross-validation.</p></li>
 </ol>
 
-<SelectedFootprint {report}/>
 
 <div class="evidence">
 <details><summary>Why each metric was kept or left out</summary>
@@ -48,11 +49,11 @@
     <th>Rank</th><th>Metric</th><th>Decision</th><th>Spearman ρ</th><th>VIF</th><th>Permutation ΔR²</th><th>Mean |SHAP|</th><th>Folds selected</th>
   </tr></thead><tbody>
     {#each report.footprint as f, i (f.feature)}
-      <tr><td>{f.rank ?? i + 1}</td><th scope="row">{f.label}<small>{f.feature}</small></th>
-        <td>{f.selected === false ? "Outside cutoff" : "Retained"}</td>
-        <td>{fmt(f.spearmanRho, 3)}</td><td>{fmt(f.vif, 2)}</td>
-        <td>{fmt(f.permutationImportance, 4)}</td><td>{fmt(f.shapMeanAbs, 4)}</td>
-        <td>{f.selectionFrequency == null ? "—" : (100 * f.selectionFrequency).toFixed(0) + "%"}</td></tr>
+      <tr><td data-label="Rank">{f.rank ?? i + 1}</td><th scope="row">{f.label}<small>{f.feature}</small></th>
+        <td data-label="Decision">{f.selected === false ? "Outside cutoff" : "Retained"}</td>
+        <td data-label="Spearman ρ">{fmt(f.spearmanRho, 3)}</td><td data-label="VIF">{fmt(f.vif, 2)}</td>
+        <td data-label="Permutation ΔR²">{fmt(f.permutationImportance, 4)}</td><td data-label="Mean |SHAP|">{fmt(f.shapMeanAbs, 4)}</td>
+        <td data-label="Folds selected">{f.selectionFrequency == null ? "—" : (100 * f.selectionFrequency).toFixed(0) + "%"}</td></tr>
     {/each}
   </tbody></table></div>
 </details>
@@ -111,4 +112,12 @@
   th { text-align:left; } table { width:100%; font-variant-numeric:tabular-nums; }
   td,th { vertical-align:top; } small { display:block; overflow-wrap:anywhere; font-weight:400; color:var(--muted); }
   .chosen { background:#e6f2ed; } summary { cursor:pointer; font-weight:600; }
+  @media (max-width:760px) {
+    table[aria-label="Metric selection evidence"] { min-width:0; display:block; }
+    .scroll thead { display:none; }
+    .scroll tbody,.scroll th,.scroll td { display:block; min-width:0; text-align:left; overflow-wrap:anywhere; }
+    .scroll tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:8px 0; border-bottom:1px solid var(--line); }
+    .scroll th { grid-column:1/-1; grid-row:1; }
+    .scroll td::before { content:attr(data-label); display:block; color:var(--muted); font-size:.78rem; }
+  }
 </style>

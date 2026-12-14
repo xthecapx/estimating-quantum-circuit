@@ -27,6 +27,14 @@
 <div id="plot-view">
   <div class="plot-caption">
     <h2 id="plot-title" tabindex="-1">{averageQuestion(explorer.axis, key, explorer.threshold)}</h2>
+      {#if explorer.levels.length && explorer.threshold !== null}
+        <p class="target-answer">{explorer.passingLevel ? `The largest tested setting meeting the target on average is ${explorer.passingLevel.x} ${resourceUnit(explorer.axis, explorer.provider)}.` : "No tested setting meets the target on average."}
+          {#if explorer.gapsBelowTarget.length}
+            <span class="note">Some smaller settings missed the target, including {explorer.gapsBelowTarget.slice(0,3).map(p => p.x).join(", ")} {resourceUnit(explorer.axis, explorer.provider)}.</span>
+          {/if}
+        </p>
+      {/if}
+
   </div>
   <div class:analysis={details}>
     <section class="range-plot" aria-label="Operating range plot">
@@ -60,9 +68,6 @@
         {@render xPicker()}
       {:else}
         <RegressionView {explorer} {xPicker} />
-      {/if}
-      {#if explorer.levels.length && explorer.threshold !== null}
-        <p class="target-answer">{explorer.passingLevel ? `The largest tested setting meeting the target on average is ${explorer.passingLevel.x} ${resourceUnit(explorer.axis, explorer.provider)}.` : "No tested setting meets the target on average."}</p>
       {/if}
     </section>
     {#if details}<Findings {explorer} />{/if}

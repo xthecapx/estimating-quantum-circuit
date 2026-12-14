@@ -42,24 +42,24 @@
   const validationTests = [
     {
       name: "Unseen-circuit validation",
-      where: "Model training & CV",
+      where: "Training & cross-validation",
       section: "estimation",
       protocol: "5-fold × 3 repeats grouped by circuit configuration (meta.config_id), stratified by algorithm and 2-qubit gate count (seed 11).",
       question: "Does QAQS predict circuit configurations it never trained on?",
     },
     {
       name: "Calibration-cycle validation",
-      where: "Model training & CV · Hardware tab",
+      where: "Training & cross-validation · Hardware tab",
       section: "estimation",
       protocol: "Forward temporal split per chip: train on earlier calibration windows, test on the latest window.",
       question: "Does chip calibration drift degrade predictions over time?",
     },
     {
-      name: "Prospective / held-out validation",
-      where: "Models in action",
+      name: "Held-out hardware jobs",
+      where: "Held-out results",
       section: "validation",
-      protocol: "Frozen models evaluated on reserved IBM (Fez, Kingston, unseen Marrakesh) and AWS Braket (Rigetti, IonQ) runs split into Known, New, and Larger circuits.",
-      question: "How well do the models perform in action on runs excluded from training?",
+      protocol: "Current fitted models evaluated on reserved IBM (Fez, Kingston, unseen Marrakesh) and AWS Braket (Rigetti, IonQ) runs split into Known, New, and Larger circuits.",
+      question: "How accurately do the fitted models predict reserved jobs?",
     },
   ];
 
@@ -73,7 +73,7 @@
     { category: "ML training & selection", name: "shap (0.51.0)", role: "TreeSHAP mean(|φ|) attribution used to score each candidate circuit metric's impact on predictions." },
     { category: "Statistics & data", name: "statsmodels (0.15.0) · scipy (1.17.1)", role: "Variance Inflation Factor (VIF) collinearity checks and Spearman rank correlation screening." },
     { category: "Statistics & data", name: "pandas (3.1.1) · numpy (2.4.6) · joblib (1.6.0)", role: "Dataset joins, cluster-bootstrap confidence intervals, parallel fold execution, and model serialization." },
-    { category: "Dashboard & verification", name: "Svelte 5 · ECharts · Embla Carousel · Playwright", role: "Interactive thesis dashboard, statistical plots, card carousels, and end-to-end UI regression testing." },
+    { category: "Dashboard & verification", name: "Svelte 5 · ECharts · Playwright", role: "Interactive thesis dashboard, statistical plots, and end-to-end UI regression testing." },
   ];
 </script>
 
@@ -83,14 +83,46 @@
     <h2>How we train, select, and test the prediction models</h2>
     <p class="intro-text">
       QAQS (Quality-Aware Quantum Software) predicts a quantum circuit's execution quality and billed QPU time
-      <strong>before running it on hardware</strong>. This page documents what goes into training, how the best
-      features and models are chosen without data leakage, what every evaluation checks, and which libraries power the pipeline.
+      <strong>before running it on hardware</strong>. QWARD measures each circuit. QAQS uses those measurements to make predictions.
     </p>
   </div>
 
   <article class="card">
     <div>
-      <h3>1. End-to-end training pipeline</h3>
+      <h3>What did each test hold out?</h3>
+      <p class="note">A new job can repeat a familiar circuit. An unseen configuration has no repetitions in its training fold.</p>
+    </div>
+    <div class="scroll">
+      <table aria-label="Validation protocols">
+        <thead>
+          <tr>
+            <th scope="col">Validation test</th>
+            <th scope="col">How it splits data</th>
+            <th scope="col">Question answered</th>
+            <th scope="col">Where to inspect</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each validationTests as v}
+            <tr>
+              <th scope="row">{v.name}</th>
+              <td>{v.protocol}</td>
+              <td>{v.question}</td>
+              <td>
+                <button type="button" class="link-btn" onclick={() => onnavigate(v.section)}>{v.where}</button>
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note"><strong>Prospective validation</strong> uses predictions frozen before the hardware jobs ran. The original IBM test evaluated H1 on new configurations with circuit-only models. The held-out view shows the current fitted models and includes results after Rigetti retraining.</p>
+  </article>
+
+  <article class="card">
+    <div>
+      <h3>How we train the models</h3>
       <p class="note">Every modeling choice learned from data happens strictly inside training folds so held-out scores remain honest.</p>
     </div>
     <ol class="steps" aria-label="QAQS training pipeline">
@@ -107,7 +139,7 @@
   <div class="two-col">
     <article class="card">
       <div>
-        <h3>2. What we train</h3>
+        <h3>What we train</h3>
         <p class="note">Quality models predict how well a circuit will execute; the cost model predicts billed IBM QPU time.</p>
       </div>
       <dl class="facts">
@@ -156,7 +188,7 @@
 
     <article class="card">
       <div>
-        <h3>3. How we define the "best feature" (circuit footprint)</h3>
+        <h3>How we choose the circuit footprint</h3>
         <p class="note">We want the smallest pre-runtime feature set that preserves predictive accuracy without collinearity.</p>
       </div>
       <ol class="rule-list">
@@ -191,16 +223,16 @@
   <article class="card">
     <div class="card-head">
       <div>
-        <h3>4. How we define the "best model"</h3>
+        <h3>How we select a model</h3>
         <p class="note">
           Inside every outer fold, all 8 candidate pipelines run inner 3-fold grouped CV over a compact hyperparameter
           grid. The highest inner-CV R² wins that fold. Scoring this entire nested selection loop gives an unbiased H1
           estimate; individual models and analytical baselines (M2 prior and plain circuit size) are shown alongside it.
         </p>
       </div>
-      <button type="button" class="link-btn" onclick={() => onnavigate("estimation")}>Open Model training &amp; CV →</button>
+      <button type="button" class="link-btn" onclick={() => onnavigate("estimation")}>Open Training &amp; cross-validation →</button>
     </div>
-    <div class="scroll">
+    <details><summary>Candidate models and tuning grids</summary><div class="scroll">
       <table aria-label="Candidate models and tuning grids">
         <thead>
           <tr>
@@ -221,39 +253,10 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </div></details>
   </article>
 
   <article class="card">
-    <div>
-      <h3>5. What we test &amp; key methodological decisions</h3>
-      <p class="note">Three distinct validation protocols separate unseen circuits, calibration drift, and reserved hardware runs.</p>
-    </div>
-    <div class="scroll">
-      <table aria-label="Validation protocols">
-        <thead>
-          <tr>
-            <th scope="col">Validation test</th>
-            <th scope="col">How it splits data</th>
-            <th scope="col">Question answered</th>
-            <th scope="col">Where to inspect</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each validationTests as v}
-            <tr>
-              <th scope="row">{v.name}</th>
-              <td>{v.protocol}</td>
-              <td>{v.question}</td>
-              <td>
-                <button type="button" class="link-btn" onclick={() => onnavigate(v.section)}>{v.where}</button>
-              </td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
-
     <div class="decisions">
       <h4>Key design decisions</h4>
       <ul>
@@ -289,10 +292,10 @@
 
   <article class="card">
     <div>
-      <h3>6. Libraries &amp; software stack</h3>
+      <h3>Libraries &amp; software stack</h3>
       <p class="note">Exact libraries used across circuit measurement, feature selection, model training, statistics, and this dashboard.</p>
     </div>
-    <div class="scroll">
+    <details><summary>Library versions and roles</summary><div class="scroll">
       <table aria-label="Libraries and software stack">
         <thead>
           <tr>
@@ -311,19 +314,26 @@
           {/each}
         </tbody>
       </table>
-    </div>
+    </div></details>
     <p class="links">
       Explore results:
       <button type="button" onclick={() => onnavigate("findings")}>Findings</button>
       <button type="button" onclick={() => onnavigate("footprint")}>Footprint</button>
-      <button type="button" onclick={() => onnavigate("estimation")}>Model training &amp; CV</button>
-      <button type="button" onclick={() => onnavigate("validation")}>Models in action</button>
+      <button type="button" onclick={() => onnavigate("estimation")}>Training &amp; cross-validation</button>
+      <button type="button" onclick={() => onnavigate("validation")}>Held-out results</button>
       <button type="button" onclick={() => onnavigate("cost")}>Execution cost model</button>
     </p>
   </article>
 </section>
 
 <style>
+  summary { cursor:pointer; font-weight:600; }
+  @media(max-width:640px) {
+    .scroll table, .scroll tbody, .scroll tr, .scroll td, .scroll th { display:block; width:100%; min-width:0; overflow-wrap:anywhere; }
+    .scroll thead { display:none; }
+    .scroll tr { padding:12px 0; border-bottom:1px solid var(--line); }
+    .scroll td, .scroll th { padding:4px 0; border:0; }
+  }
   .methodology {
     padding: 4px 0 18px;
     display: grid;
