@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { SECURITY_MODULES, PUBLISHED_STUDIES, FTQC_ESTIMATES } from "../../src/lib/data/curated";
 import type { PaperData } from "../../src/lib/data/types";
-import { chanceCorrectedSuccess, shorNormalizedSignalPct, shorSeriesByBase } from "../../src/lib/domain/shor";
+import { chanceCorrectedSuccess, shorNormalizedSignalPct, shorSeriesByBase, shorCycle } from "../../src/lib/domain/shor";
 import { buildMigrationMarkdownBrief, evaluateMosca, runHorizonSweep } from "../../src/lib/domain/mosca";
 import { cohortMetricPct, ibmFiveQubitGrover } from "../../src/lib/domain/benchmarks";
 import { buildCitation } from "../../src/lib/domain/citation";
@@ -38,6 +38,18 @@ describe("Paper data invariants", () => {
 });
 
 describe("Shor and chance-corrected metric math", () => {
+  it("finds the first return to 1 and the halfway value for each base", () => {
+    expect(shorCycle(4)).toEqual({ residues: [1, 4, 1], order: 2 });
+    expect(shorCycle(2)).toEqual({ residues: [1, 2, 4, 8, 1], order: 4 });
+    expect(shorCycle(7)).toEqual({ residues: [1, 7, 4, 13, 1], order: 4 });
+    for (const row of paperData.shorDetail) {
+      const { order, residues } = shorCycle(row.baseA);
+      expect(residues[order / 2]).toBe(4);
+      expect(2 ** row.countingM % order).toBe(0);
+      expect(row.totalQubits).toBe(row.countingM + 4);
+    }
+  });
+
   it("reproduces 3-qubit Phase Estimation chance correction above 75% guessing floor", () => {
     const adj = chanceCorrectedSuccess(0.96, 0.75);
     expect(adj).toBeCloseTo(0.84, 3);

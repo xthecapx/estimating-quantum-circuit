@@ -72,3 +72,17 @@ export function shorSeriesByBase(rows: ShorDetailRow[], baseA: 2 | 4 | 7) {
       maxPct: Number(Math.max(...vals).toFixed(2)),
     }));
 }
+
+export const shorBases = [4, 2, 7] as const;
+export type ShorBase = (typeof shorBases)[number];
+
+/** Powers modulo 15, including the first return to 1. All three bases are coprime to 15. */
+export function shorCycle(base: ShorBase) {
+  const residues = [1];
+  let remainder = 1;
+  do {
+    remainder = (remainder * base) % 15;
+    residues.push(remainder);
+  } while (remainder !== 1);
+  return { residues, order: residues.length - 1 };
+}

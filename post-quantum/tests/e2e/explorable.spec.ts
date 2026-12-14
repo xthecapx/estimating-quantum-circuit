@@ -295,3 +295,63 @@ test("map follows each station and language reflows at phone width @narrow", asy
   await page.setViewportSize({width:320,height:640});
   await expect.poll(overflow).toBe(0);
 });
+
+test("Shor example, guide and chart share one selection @narrow", async ({ page }) => {
+  await page.goto("./#ch3");
+  const lab = page.locator("#ch3");
+  const pick = (name: string) => lab.getByRole("button", { name, exact: true });
+  await pick("M = 2").click();
+  await lab.getByRole("button", { name: /a = 7/ }).click();
+  await expect(lab.locator(".precision")).toContainText("3 counting + 4 work = 7 qubits");
+  await expect(lab.locator(".cycle button")).toHaveText(["1", "7", "4", "13", "1"]);
+  await pick("Step 2 · 4").click();
+  await expect(lab.locator(".worked")).toContainText("7 × 7 mod 15 = 4");
+  await pick("M = 6").click();
+  await lab.getByRole("button", { name: /How Shor works/ }).click();
+  const guide = page.getByRole("dialog");
+  await expect(guide).toContainText("16/64 = 1/4");
+  await expect(guide).toContainText("3 × 5 = 15");
+  await expect(guide.locator("li")).toHaveCount(4);
+  await page.keyboard.press("Escape");
+  await expect(guide).toBeHidden();
+  await pick("Mean · Fig. 3a").click();
+  // Select the second green marker (base 4, M = 3) directly in the SVG plot.
+  const markers = lab.locator('.plot-grid svg path[transform][fill="#009E73" i]');
+  await expect(markers).toHaveCount(5);
+  await markers.nth(1).click();
+  await expect(lab.locator(".cycle button")).toHaveText(["1", "4", "1"]);
+  await expect(pick("M = 3")).toHaveAttribute("aria-pressed", "true");
+  await expect(lab.locator(".finding")).toContainText("Mean across 3 chips");
+  await expect(lab.locator(".signal")).toHaveText("+33.6%");
+  await page.locator(".rail-icon-btn.lang").click();
+  await lab.getByRole("button", { name: /Cómo funciona Shor/ }).click();
+  await expect(guide).toContainText("4/8 = 1/2");
+  await expect(guide).toContainText("Cuántico");
+  await guide.getByRole("button", { name: "Cerrar" }).click();
+  expect(await lab.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("Kingston settings compare all four recorded means and disclose job ranges @narrow", async ({ page }) => {
+  await page.goto("./#ch3");
+  const panel = page.locator("#ch3 .settings");
+  const toggles = panel.locator(".toggle-switch");
+  const values = ["-1.2%", "+43.8%", "+69.3%", "+72.1%"];
+  await expect(panel.locator("table")).toBeHidden();
+  for (const [index, mean] of values.entries()) {
+    const column = panel.locator(".column").nth(index);
+    await column.focus();
+    await page.keyboard.press("Enter");
+    await expect(column).toHaveAttribute("aria-pressed", "true");
+    await expect(panel.locator(".readout-val")).toHaveText(mean);
+    await expect(toggles.first()).toHaveAttribute("aria-pressed", String(index < 2));
+    await expect(toggles.last()).toHaveAttribute("aria-pressed", String(index % 2 === 0));
+  }
+  await panel.locator("summary").click();
+  await expect(panel.locator("tbody tr")).toHaveCount(4);
+  await expect(panel.locator("tbody tr").first()).toContainText("-4.3% – 2.0%");
+  await expect(panel.locator("tbody tr.current")).toContainText("66.0% – 78.1%");
+  await page.locator(".rail-icon-btn.lang").click();
+  await expect(panel.locator(".readout-val")).toContainText("72,1");
+  await expect(panel.locator("summary")).toContainText("cómo leer los rangos");
+  expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});

@@ -1,9 +1,11 @@
 <script lang="ts">
+  import ShorSettings from "../components/ShorSettings.svelte";
+  import ShorPrimer from "../components/ShorPrimer.svelte";
   import EChart from "../lib/charts/EChart.svelte";
   import { palette, type EChartsCoreOption, type EChartsType } from "../lib/charts/echarts";
   import { PUBLICATION } from "../lib/data/publication";
   import type { Lang, PaperData, ShorDetailRow } from "../lib/data/types";
-  import { availableCountingWidths, findShorRow, shorSeriesByBase } from "../lib/domain/shor";
+  import { availableCountingWidths, findShorRow, shorSeriesByBase, shorBases, shorCycle, type ShorBase } from "../lib/domain/shor";
   import { dict } from "../lib/i18n";
 
   interface Props {
@@ -15,18 +17,12 @@
   let { data, lang, onInspect }: Props = $props();
   const t = $derived(dict(lang));
 
-  // Part A: Blindfold test controls
-  let selectedBase = $state<2 | 4 | 7>(4);
+  // Historical runs, Fig. 3a
+  let selectedBase = $state<ShorBase>(4);
   let selectedBackend = $state<"ibm_fez" | "ibm_kingston">("ibm_fez");
   let selectedM = $state(3);
 
   const validM = $derived(availableCountingWidths(data.shorDetail, selectedBackend, selectedBase));
-
-  $effect(() => {
-    if (validM.length && !validM.includes(selectedM)) {
-      selectedM = validM.includes(3) ? 3 : validM[0];
-    }
-  });
 
   const activeRow = $derived(findShorRow(data.shorDetail, selectedBackend, selectedBase, selectedM));
 
@@ -40,205 +36,90 @@
     : below ? es ? "El circuito quedó por debajo del azar." : "The circuit scored below guessing."
     : es ? "No hay una ventaja clara frente al azar." : "No clear advantage over guessing.");
 
-  // Part B: Kingston protocol control switches (Fig. 3b)
-  let twirlingOn = $state(true);
-  let ddOn = $state(true);
+  const backends = ["ibm_fez", "ibm_kingston"] as const;
+  const colors = { 4: palette.green, 2: palette.blue, 7: palette.vermilion };
+  const shapes = { 4: "circle", 2: "rect", 7: "diamond" };
+  const lines = $derived(shorBases.map(base => ({
+    base,
+    order: shorCycle(base).order,
+    points: shorSeriesByBase(pooled ? data.shorDetail : data.shorDetail.filter(row => row.backend === selectedBackend), base),
+    gates: findShorRow(data.shorDetail, selectedBackend, base, Math.max(selectedM, base === 4 ? 2 : 3))?.twoQGates,
+  })));
+  const contributors = $derived(data.shorDetail.filter(row => row.baseA === selectedBase && row.countingM === selectedM));
+  const selectedPoint = $derived(lines.find(line => line.base === selectedBase)?.points.find(point => point.m === selectedM));
 
-  const activeArmKey = $derived<"twdd" | "tw" | "dd" | "none">(
-    twirlingOn && ddOn ? "twdd" : twirlingOn ? "tw" : ddOn ? "dd" : "none",
-  );
-  const activeArm = $derived(data.summary.shor_control_comparison.arms[activeArmKey]);
+  function chooseBase(base: ShorBase) {
+    selectedBase = base;
+    if (!validM.includes(selectedM)) selectedM = validM[0];
+  }
 
-  function bindControlChartClick(chart: EChartsType) {
-    chart.on("click", (params: { dataIndex?: number }) => {
-      const idx = params.dataIndex;
-      if (idx === 0) {
-        twirlingOn = true;
-        ddOn = true;
-      } else if (idx === 1) {
-        twirlingOn = true;
-        ddOn = false;
-      } else if (idx === 2) {
-        twirlingOn = false;
-        ddOn = true;
-      } else if (idx === 3) {
-        twirlingOn = false;
-        ddOn = false;
-      }
+  function bindLineClick(chart: EChartsType) {
+    chart.on("click", (params: { seriesName?: string; value?: unknown }) => {
+      const base = shorBases.find(a => params.seriesName === `a = ${a}`);
+      if (!base || !Array.isArray(params.value)) return;
+      chooseBase(base);
+      selectedM = params.value[0];
     });
   }
 
-  // Fig. 3a ECharts option
-  const fig3aOption = $derived.by<EChartsCoreOption>(() => {
-    const rows = pooled ? data.shorDetail : data.shorDetail.filter(r => r.backend === selectedBackend);
-    const a4 = shorSeriesByBase(rows, 4);
-    const a2 = shorSeriesByBase(rows, 2);
-    const a7 = shorSeriesByBase(rows, 7);
+  const formatPct = (pct: number) => `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
 
-    return {
-      tooltip: { trigger: "axis", valueFormatter: (v: unknown) => `${v}%` },
-      legend: { type:"scroll", bottom: 2, textStyle: { fontSize: 12 } },
-      grid: { top: 26, left: 42, right: 16, bottom: 78 },
-      xAxis: {
-        type: "value",
-        min: 2,
-        max: 6,
-        interval: 1,
-        name: lang === "es" ? "Registro contador (M cúbits)" : "Counting register (M qubits)",
-        nameLocation: "middle",
-        nameGap: 25,
+  const fig3aOption = $derived.by<EChartsCoreOption>(() => ({
+    tooltip: {
+      trigger: "axis",
+      confine: true,
+      formatter: (params: unknown) => {
+        const points = params as Array<{ marker: string; seriesName: string; value: number[] }>;
+        return [`<b>M = ${points[0]?.value[0]}</b>`, ...points.map(p =>
+          `${p.marker} ${p.seriesName} &nbsp; <strong>${formatPct(p.value[1])}</strong>`
+        )].join("<br/>");
       },
-      yAxis: {
-        type: "value",
-        min: -10,
-        max: 50,
-        name: lang === "es" ? "Señal normalizada (%)" : "Normalized signal (%)",
-      },
-      series: [
-        {
-          name: "a = 4",
-          emphasis: { focus: "series" },
-          symbolSize: selectedBase === 4 ? 11 : 6,
-          itemStyle: { opacity: selectedBase === 4 ? 1 : 0.6, color: palette.green },
-          type: "line",
-          data: a4.map((p) => [p.m, p.meanPct]),
-          lineStyle: { width: 2.8, color: palette.green },
-          markLine: {
-            silent: true,
-            symbol: "none",
-            lineStyle: { type: "dotted", color: "#555", width: 1.5 },
-            data: [{ yAxis: 0 }, { xAxis: selectedM, label: { show: false } }],
-            label: {
-              position: "insideEndTop",
-              distance: 4,
-              color: "#445c56",
-              fontSize: 11,
-              formatter: lang === "es" ? "Azar uniforme (0%)" : "Random baseline (0%)",
-            },
-          },
-        },
-        {
-          name: "a = 2",
-          emphasis: { focus: "series" },
-          symbolSize: selectedBase === 2 ? 11 : 6,
-          itemStyle: { opacity: selectedBase === 2 ? 1 : 0.6, color: palette.blue },
-          type: "line",
-          data: a2.map((p) => [p.m, p.meanPct]),
-          lineStyle: { width: 2.6, color: palette.blue },
-        },
-        {
-          name: "a = 7",
-          emphasis: { focus: "series" },
-          symbolSize: selectedBase === 7 ? 11 : 6,
-          itemStyle: { opacity: selectedBase === 7 ? 1 : 0.6, color: palette.vermilion },
-          type: "line",
-          data: a7.map((p) => [p.m, p.meanPct]),
-          lineStyle: { width: 2.6, color: palette.vermilion },
-        },
-      ],
-    };
-  });
+    },
+    grid: { top: 16, left: 45, right: 18, bottom: 56 },
+    xAxis: {
+      type: "value", min: 2, max: 6, interval: 1,
+      axisLine: { onZero: false },
+      name: t.ch3.registerLabel, nameLocation: "middle", nameGap: 30,
+    },
+    yAxis: {
+      type: "value", min: -10, max: 50, interval: 10,
+      axisLabel: { formatter: "{value}%" },
+    },
+    series: [
+      ...lines.map(({ base, points }) => ({
+        type: "line", name: `a = ${base}`, symbol: shapes[base],
+        z: base === selectedBase ? 5 : 3,
+        itemStyle: { color: colors[base] },
+        lineStyle: { width: base === selectedBase ? 3.5 : 2, color: colors[base] },
+        data: points.map(p => {
+          const active = base === selectedBase && selectedM === p.m;
+          return {
+            value: [p.m, p.meanPct],
+            symbolSize: active ? 16 : 9,
+            itemStyle: active ? { borderColor: palette.ink, borderWidth: 2 } : {},
+          };
+        }),
+        markLine: base === 4 ? {
+          silent: true, symbol: "none", label: { show: false },
+          lineStyle: { type: "dashed", color: palette.muted, width: 1.4 },
+          data: [{ yAxis: 0 }, { xAxis: selectedM, lineStyle: { type: "dotted", color: palette.gray } }],
+        } : undefined,
+      })),
+      ...(pooled ? lines.map(({ base, points }) => ({
+        type: "custom", silent: true, z: 1, tooltip: { show: false },
+        data: [0],
+        renderItem: (_: unknown, api: { coord: (p: number[]) => number[] }) => ({
+          type: "polygon",
+          shape: { points: [
+            ...points.map(p => api.coord([p.m, p.maxPct])),
+            ...[...points].reverse().map(p => api.coord([p.m, p.minPct])),
+          ] },
+          style: { fill: colors[base], opacity: 0.14 },
+        }),
+      })) : []),
+    ],
+  }));
 
-  // Fig. 3b ECharts option (Kingston control arms with exact min-max range + mean)
-  const fig3bOption = $derived.by<EChartsCoreOption>(() => {
-    const arms = data.summary.shor_control_comparison.arms;
-    const keys: Array<"twdd" | "tw" | "dd" | "none"> = ["twdd", "tw", "dd", "none"];
-    const labels =
-      lang === "es"
-        ? ["Twirl + DD\n(n=2)", "Solo Twirl\n(n=2)", "Solo DD\n(n=2)", "Ambos OFF\n(n=4)"]
-        : ["Twirl + DD\n(n=2)", "Twirl only\n(n=2)", "DD only\n(n=2)", "Both OFF\n(n=4)"];
-    const colors = [palette.vermilion, palette.amber, palette.green, palette.blue];
-
-    return {
-      tooltip: {
-        trigger: "axis",
-        formatter: (params: unknown) => {
-          const arr = params as Array<{ dataIndex: number }>;
-          const idx = arr[0]?.dataIndex ?? 0;
-          const k = keys[idx];
-          const arm = arms[k];
-          return `<strong>${labels[idx].replace("\n", " ")}</strong><br/>Mean: ${(arm.mean_signal * 100).toFixed(1)}%<br/>Range: [${(arm.min_signal * 100).toFixed(1)}%, ${(arm.max_signal * 100).toFixed(1)}%]`;
-        },
-      },
-      grid: { top: 28, left: 38, right: 8, bottom: 68 },
-      xAxis: { type: "category", data: labels, axisLabel: {interval: 0, fontSize: 11, rotate: 24} },
-      yAxis: {
-        type: "value",
-        min: -12,
-        max: 90,
-        name: lang === "es" ? "Señal normalizada (%)" : "Normalized signal (%)",
-      },
-      series: [
-        {
-          type: "bar",
-          barMaxWidth: 44,
-          data: keys.map((k, idx) => ({
-            value: Number((arms[k].mean_signal * 100).toFixed(1)),
-            itemStyle: {
-              color: colors[idx],
-              opacity: activeArmKey === k ? 1 : 0.42,
-              borderColor: activeArmKey === k ? "#102a26" : "transparent",
-              borderWidth: activeArmKey === k ? 2.5 : 0,
-              borderRadius: [6, 6, 0, 0],
-            },
-          })),
-          markLine: {
-            silent: true,
-            symbol: "none",
-            lineStyle: { type: "dotted", color: "#555", width: 1.5 },
-            label: { show: false },
-            data: [{ yAxis: 0 }],
-          },
-        },
-        {
-          // Observed min-max whisker overlay per arm
-          type: "custom",
-          silent: true,
-          z: 6,
-          renderItem: (
-            _params: unknown,
-            api: { value: (i: number) => number; coord: (pt: number[]) => number[] },
-          ) => {
-            const idx = api.value(0);
-            const lo = api.coord([idx, api.value(1)]);
-            const hi = api.coord([idx, api.value(2)]);
-            const cap = 9;
-            return {
-              type: "group",
-              children: [
-                {
-                  type: "line",
-                  shape: { x1: lo[0], y1: lo[1], x2: hi[0], y2: hi[1] },
-                  style: { stroke: "#102a26", lineWidth: 2 },
-                },
-                {
-                  type: "line",
-                  shape: { x1: lo[0] - cap, y1: lo[1], x2: lo[0] + cap, y2: lo[1] },
-                  style: { stroke: "#102a26", lineWidth: 2 },
-                },
-                {
-                  type: "line",
-                  shape: { x1: hi[0] - cap, y1: hi[1], x2: hi[0] + cap, y2: hi[1] },
-                  style: { stroke: "#102a26", lineWidth: 2 },
-                },
-              ],
-            };
-          },
-          data: keys.map((k, idx) => [
-            idx,
-            Number((arms[k].min_signal * 100).toFixed(1)),
-            Number((arms[k].max_signal * 100).toFixed(1)),
-          ]),
-        },
-      ],
-    };
-  });
-
-  // Deterministic shot dot visualization (60 dots representing 1,024-shot hit rate visually)
-  function dotArray(prob: number): boolean[] {
-    const hits = Math.round(Math.max(0, Math.min(1, prob)) * 60);
-    return Array.from({ length: 60 }, (_, i) => i < hits);
-  }
 </script>
 
 <section id="ch3" class="chapter">
@@ -258,522 +139,189 @@
   <h2 class="chapter-title">{t.ch3.title}</h2>
   <p class="chapter-lead">{t.ch3.lead}</p>
 
-  <!-- Part A: Blindfold Firing Range + Circuit Controls -->
   <div class="panel">
-    <h3 class="panel-heading">{t.ch3.rangeTitle}</h3>
-    <p class="panel-sub">{es
-      ? "Cambia la base de 4 a 7. Observa cómo varían el número de compuertas y la probabilidad de acertar por azar."
-      : "Switch from base 4 to base 7. Watch how the gate count and the chance of guessing correctly both change."}</p>
+    <ShorPrimer {lang} base={selectedBase} width={selectedM} />
 
-    <div class="shor-controls">
-      <div>
-        <span class="ctrl-label">{t.ch3.baseLabel}</span>
-        <div class="base-grid">
-          {#each t.ch3.baseOptions as opt}
-            <button
-              type="button"
-              class="base-card"
-              aria-pressed={selectedBase === opt.a}              class:active={selectedBase === opt.a}
-              onclick={() => (selectedBase = opt.a as 2 | 4 | 7)}
-            >
-              <strong>{opt.title}</strong>
-              <span>{opt.note}</span>
-            </button>
-          {/each}
-        </div>
+    <div class="compare">
+      <h3 class="panel-heading">{t.ch3.rangeTitle}</h3>
+      <p class="panel-sub">{es
+        ? "Una base puede dar un orden que no sirva para factorizar. Aquí las tres funcionan, pero requieren circuitos distintos. Compara 2 y 7. Tienen el mismo orden y usan cantidades muy distintas de compuertas."
+        : "Some bases give an order that cannot split the number. All three work here, but each needs a different circuit. Compare 2 and 7. They have the same order yet use very different numbers of gates."}</p>
+      <div class="base-grid" role="group" aria-label={t.ch3.baseLabel}>
+        {#each lines as line}
+          <button type="button" class="base-card" class:active={selectedBase === line.base}
+            aria-pressed={selectedBase === line.base} onclick={() => chooseBase(line.base)}>
+            <strong>
+              <i class="swatch" class:square={line.base === 2} class:diamond={line.base === 7}
+                style:background={colors[line.base]}></i>
+              a = {line.base}
+            </strong>
+            <span>r = {line.order}</span>
+            <small>
+              {line.gates} {es ? "compuertas de dos cúbits" : "two-qubit gates"}
+              {#if selectedM === 2 && line.base !== 4} (M = 3){/if}
+            </small>
+          </button>
+        {/each}
       </div>
-
       <div class="sub-controls">
         <div>
           <span class="ctrl-label">{t.ch3.registerLabel}</span>
-          <div class="btn-row">
+          <div class="btn-row" role="group" aria-label={t.ch3.registerLabel}>
             {#each validM as m}
-              <button
-                type="button"
-                class="btn btn-chip"
-                aria-pressed={selectedM === m}                class:active={selectedM === m}
-                onclick={() => (selectedM = m)}
-              >
-                M = {m} ({m + 4}q)
-              </button>
+              <button type="button" class="btn btn-chip" aria-pressed={selectedM === m}
+                class:active={selectedM === m} onclick={() => selectedM = m}>M = {m}</button>
             {/each}
           </div>
         </div>
-
         <div>
           <span class="ctrl-label">{t.ch3.backendLabel}</span>
-          <div class="btn-row">
-            <button
-              type="button"
-              class="btn btn-chip"
-              aria-pressed={selectedBackend === "ibm_fez"}              class:active={selectedBackend === "ibm_fez"}
-              onclick={() => (selectedBackend = "ibm_fez")}
-            >
-              IBM Fez
-            </button>
-            <button
-              type="button"
-              class="btn btn-chip"
-              aria-pressed={selectedBackend === "ibm_kingston"}              class:active={selectedBackend === "ibm_kingston"}
-              onclick={() => (selectedBackend = "ibm_kingston")}
-            >
-              IBM Kingston
+          <div class="btn-row" role="group" aria-label={t.ch3.backendLabel}>
+            {#each backends as backend}
+              <button type="button" class="btn btn-chip" aria-pressed={!pooled && selectedBackend === backend}
+                class:active={!pooled && selectedBackend === backend}
+                onclick={() => { pooled = false; selectedBackend = backend; }}>
+                {backend === "ibm_fez" ? "IBM Fez" : "IBM Kingston"}
+              </button>
+            {/each}
+            <button type="button" class="btn btn-chip" aria-pressed={pooled} class:active={pooled} onclick={() => pooled = true}>
+              {es ? "Media · Fig. 3a" : "Mean · Fig. 3a"}
             </button>
           </div>
         </div>
       </div>
+      <p class="precision">
+        <strong>{selectedM} {es ? "de conteo + 4 de trabajo" : "counting + 4 work"} = {selectedM + 4} {es ? "cúbits" : "qubits"}</strong>
+        {es
+          ? `Con M = ${selectedM} hay ${2 ** selectedM} resultados posibles. Al subir M aumenta la precisión de la medida. N sigue siendo 15.`
+          : `With M = ${selectedM} there are ${2 ** selectedM} possible readings. Increasing M gives finer precision while N stays 15.`}
+      </p>
     </div>
 
-    {#if activeRow}
-      <div class="finding" class:above class:below role="status">
-        <strong>{conclusion}</strong>
-        <span>{chip} · {(activeRow.rawSuccessMean * 100).toFixed(2)}% {es ? "medido frente a" : "measured vs."}
-          {(activeRow.uniformBaseline * 100).toFixed(2)}% {es ? "por azar" : "by chance"} · {activeRow.jobs} {es ? "ejecuciones" : "jobs"}</span>
+    <h3 class="panel-heading">{t.ch3.signalCard} · {pooled ? (es ? "Media de procesadores" : "Mean across chips") : chip}</h3>
+    <p class="chart-guide">{es
+      ? "Cada línea sigue una base. El 0% marca el azar y el 100% sería el circuito ideal. Selecciona un punto o usa los controles para ver el resultado."
+      : "Each line follows one base. The dashed 0% line marks guessing. An ideal circuit would reach 100%. Select a point or use the controls to inspect a result."}</p>
+    <div class="line-key" aria-label={t.ch3.baseLabel} role="group">
+      {#each lines as line}
+        <button type="button" aria-pressed={selectedBase === line.base} onclick={() => chooseBase(line.base)}>
+          <i class="swatch" class:square={line.base === 2} class:diamond={line.base === 7}
+            style:background={colors[line.base]}></i>Base {line.base}
+        </button>
+      {/each}
+    </div>
+    <div class="plot-grid">
+      <div>
+        <EChart option={fig3aOption} class="chart-box-sm" onready={bindLineClick}
+          label={`${t.ch3.signalCard} · ${pooled ? "IBM" : chip} · a = ${selectedBase}, M = ${selectedM}, ${selectedPoint?.meanPct}%`} />
+        <p class="chart-hint">{pooled
+          ? es ? "Las bandas cubren las medias mínima y máxima de los chips disponibles." : "Bands span the lowest and highest available chip means."
+          : es ? "Las bases 2 y 7 empiezan en M = 3. Solo se probó M = 2 con la base 4." : "Bases 2 and 7 start at M = 3. Only base 4 was tested at M = 2."}</p>
       </div>
-
-      <!-- Visual Circuit Gate-Count Bar -->
-      <div class="depth-strip">
-        <span class="mono">
-          <strong>{activeRow.configId}</strong> · {activeRow.totalQubits}q · {activeRow.twoQGates} {es ? "compuertas 2Q" : "two-qubit gates"} · {es ? "profundidad" : "depth"} {activeRow.depth}
-        </span>
-        <div class="depth-bar-track" aria-hidden="true">
-          <div
-            class="depth-bar-fill"
-            style="width: {Math.min(100, Math.max(5, (activeRow.twoQGates / 1167) * 100))}%; background: {selectedBase === 4 ? palette.green : selectedBase === 2 ? palette.blue : palette.vermilion};"
-          ></div>
-        </div>
-      </div>
-
-      <!-- Side-by-side Blindfold vs Real QPU Shot Ranges -->
-      <div class="grid-3 firing-grid">
-        <div class="range-card">
-          <span class="range-lbl">{t.ch3.blindfoldCard}</span>
-          <div class="range-val mono">{(activeRow.uniformBaseline * 100).toFixed(2)}%</div>
-          <div class="shot-grid" aria-hidden="true">
-            {#each dotArray(activeRow.uniformBaseline) as hit}
-              <span class="shot-dot" class:hit-gray={hit}></span>
+      {#if activeRow && selectedPoint}
+        <div class="finding" class:above={!pooled && above} class:below={!pooled && below} role="status">
+          <span class="mono">a = {selectedBase} · r = {shorCycle(selectedBase).order} · M = {selectedM}</span>
+          <div class="signal mono">{formatPct(selectedPoint.meanPct)}</div>
+          {#if pooled}
+            <strong>{es ? "Media de" : "Mean across"} {contributors.length} chips</strong>
+            {#each contributors as row}
+              <div class="metric"><span>IBM {row.backend.slice(4,5).toUpperCase() + row.backend.slice(5)}</span>
+                <b>{formatPct(row.normSignalMean * 100)}</b></div>
             {/each}
-          </div>
-        </div>
-
-        <div class="range-card">
-          <span class="range-lbl">{t.ch3.hardwareCard}</span>
-          <div class="range-val mono">{(activeRow.rawSuccessMean * 100).toFixed(2)}%</div>
-          <div class="shot-grid" aria-hidden="true">
-            {#each dotArray(activeRow.rawSuccessMean) as hit}
-              <span class="shot-dot" class:hit-qpu={hit}></span>
-            {/each}
-          </div>
-        </div>
-
-        <div class="range-card highlight" class:positive={above} class:flat={below}>
-          <span class="range-lbl">{t.ch3.signalCard}</span>
-          <div class="range-val big mono">
-            {activeRow.normSignalMean >= 0 ? "+" : ""}{(activeRow.normSignalMean * 100).toFixed(1)}%
-          </div>
-          {#if activeRow.normSignalCiLo !== null && activeRow.normSignalCiHi !== null}
-            <div class="ci-line mono">
-              {es ? "IC 95%" : "95% CI"} [{(activeRow.normSignalCiLo * 100).toFixed(1)}%, {(activeRow.normSignalCiHi * 100).toFixed(1)}%]
-            </div>
+            <small>{es ? "Cada chip tiene el mismo peso. Marrakesh solo aporta datos para a = 4 y M = 3." : "Each chip counts equally. Marrakesh contributes only at a = 4 and M = 3."}</small>
+          {:else}
+            <strong>{conclusion}</strong>
+            {#if activeRow.normSignalCiLo !== null && activeRow.normSignalCiHi !== null}
+              <small>{es ? "IC del 95%" : "95% CI"} [{(activeRow.normSignalCiLo * 100).toFixed(1)}%, {(activeRow.normSignalCiHi * 100).toFixed(1)}%] · {activeRow.jobs} {es ? "ejecuciones" : "jobs"}</small>
+            {/if}
+            <div class="metric"><span>{t.ch3.blindfoldCard}</span><b>{(activeRow.uniformBaseline * 100).toFixed(2)}%</b></div>
+            <div class="metric"><span>{t.ch3.hardwareCard}</span><b>{(activeRow.rawSuccessMean * 100).toFixed(2)}%</b></div>
+            <small>{es ? "Aciertos posibles al azar" : "Random strings that recover the order"} · {Math.round(activeRow.uniformBaseline * 2 ** selectedM)}/{2 ** selectedM}</small>
+            <small>{es ? "Profundidad" : "Circuit depth"} {activeRow.depth} · {activeRow.totalQubits} {es ? "cúbits" : "qubits"}</small>
           {/if}
-          <p class="signal-help">{t.ch3.signalHelp}</p>
         </div>
-      </div>
-
+      {/if}
+    </div>
+    {#if activeRow}
       <details class="lab-details">
         <summary>{es ? "Cómo interpretar la señal" : "How to read the signal"}</summary>
         <p>{es
-          ? "Comparamos la tasa medida con el azar y con el 50% del circuito ideal. Si el intervalo de la señal incluye cero, estas pruebas no demuestran una ventaja."
-          : "We compare measured success with guessing and the ideal circuit’s 50% success rate. If the signal interval includes zero, these runs leave the advantage uncertain."}</p>
-        {#if activeRow.normSignalMean < 0}
-          <p><strong>{t.ch3.t1MagnetTitle}</strong> {t.ch3.t1MagnetDesc}</p>
-        {:else if selectedBase === 4}
-          <p>{t.ch3.smolinNote}</p>
+          ? "Un acierto al azar ocurre cuando una cadena de M bits elegida uniformemente permite recuperar r. La tasa cambia con M y con la base. La señal mide qué fracción de la distancia entre el azar y el 50% ideal cubre el procesador."
+          : "A random hit occurs when a uniformly chosen M-bit string recovers r. That rate varies by width and base. Signal measures how much of the gap from guessing to the ideal 50% success rate the chip closes."}</p>
+        <p>{es
+          ? "¿Por qué el 50%? Incluso sin ruido, solo la mitad de los resultados ideales permite recuperar el orden completo en una medición."
+          : "Why 50%? Even without noise, only half the ideal outcomes give the full order in one measurement."}
+          {#if selectedBase === 4}
+            {es ? "De 0 y 1/2, solo 1/2 revela el orden 2." : "Of the phases 0 and 1/2, only 1/2 reveals order 2."}
+          {:else}
+            {es ? "De 0, 1/4, 1/2 y 3/4, solo 1/4 y 3/4 revelan el orden 4." : "Of the phases 0, 1/4, 1/2 and 3/4, only 1/4 and 3/4 reveal order 4."}
+          {/if}
+        </p>
+        <p class="mono">{es ? "Señal = (éxito medido − azar) / (50% − azar) × 100%" : "Signal = (measured success − guessing) / (50% − guessing) × 100%"}</p>
+        {#if pooled}
+          <p>{es ? "Elige un procesador para ver sus tasas y comprobar el cálculo." : "Choose a chip to see its success rates and check the calculation."}</p>
+        {:else}
+          <p>{es ? "Si el intervalo de confianza del 95% incluye el cero, la ventaja es incierta." : "If the 95% confidence interval includes zero, the advantage is uncertain."}</p>
+          {#if activeRow.normSignalMean < 0}
+            <p><strong>{t.ch3.t1MagnetTitle}</strong> {t.ch3.t1MagnetDesc}</p>
+          {:else if selectedBase === 4}
+            <p>{t.ch3.smolinNote}</p>
+          {/if}
+          <button type="button" class="btn btn-chip" onclick={() => activeRow && onInspect(activeRow)}>
+            {es ? "Ver el cálculo en el capítulo 6" : "See this calculation in Chapter 6"} ↓
+          </button>
         {/if}
-        <button type="button" class="btn btn-chip" onclick={() => activeRow && onInspect(activeRow)}>
-          {es ? "Ver el cálculo en el capítulo 6" : "See this calculation in Chapter 6"} ↓
-        </button>
       </details>
     {/if}
-
-    <div style="margin-top: 18px;">
-      <div class="btn-row">
-        <button type="button" class="btn btn-chip" aria-pressed={!pooled} class:active={!pooled} onclick={() => pooled = false}>{chip}</button>
-        <button type="button" class="btn btn-chip" aria-pressed={pooled} class:active={pooled} onclick={() => pooled = true}>
-          {es ? "Media de los chips disponibles" : "Mean across available chips"}
-        </button>
-      </div>
-      <EChart option={fig3aOption} class="chart-box-sm" label={(es ? "Señal normalizada · " : "Normalized signal · ") + (pooled ? "IBM" : chip)} />
-    </div>
   </div>
 
-  <!-- Part B: Kingston Protocol Control Switchboard (Fig. 3b) -->
-  <div class="panel">
-    <h3 class="panel-heading">{t.ch3.controlTitle}</h3>
-    <p class="panel-sub">{t.ch3.controlLead}</p>
-
-    <div class="control-deck">
-      <div class="switches-col">
-        <div class="switch-row">
-          <span class="switch-name">{t.ch3.switchTwirling}</span>
-          <button
-            type="button"
-            class="toggle-switch"
-            class:on={twirlingOn}
-            aria-label={t.ch3.switchTwirling} aria-pressed={twirlingOn}
-            onclick={() => (twirlingOn = !twirlingOn)}
-          >
-            <span class="knob"></span>
-            <span class="toggle-text mono">{twirlingOn ? t.ch3.on : t.ch3.off}</span>
-          </button>
-        </div>
-
-        <div class="switch-row">
-          <span class="switch-name">{t.ch3.switchDd}</span>
-          <button
-            type="button"
-            class="toggle-switch"
-            class:on={ddOn}
-            aria-label={t.ch3.switchDd} aria-pressed={ddOn}
-            onclick={() => (ddOn = !ddOn)}
-          >
-            <span class="knob"></span>
-            <span class="toggle-text mono">{ddOn ? t.ch3.on : t.ch3.off}</span>
-          </button>
-        </div>
-
-        <div class="readout-box" role="status">
-          <span>{t.ch3.signalCard}</span>
-          <div class="readout-val mono">
-            {activeArm.mean_signal >= 0 ? "+" : ""}{(activeArm.mean_signal * 100).toFixed(1)}%
-          </div>
-          <div class="readout-meta mono">
-            n = {activeArm.jobs} · {es ? "rango" : "range"} [{(activeArm.min_signal * 100).toFixed(1)}%, {(activeArm.max_signal * 100).toFixed(1)}%]
-          </div>
-        </div>
-
-        <div class="lamp" class:lit={twirlingOn}>
-          <span class="lamp-dot"></span>
-          <span>{twirlingOn ? t.ch3.samplerLampOn : t.ch3.samplerLampOff}</span>
-        </div>
-      </div>
-
-      <div>
-        <EChart
-          option={fig3bOption}
-          class="chart-box-sm"
-          label="IBM Kingston SHOR-N15-A2-M3 execution protocol control"
-          onready={bindControlChartClick}
-        />
-        <p class="chart-hint">
-          {lang === "es"
-            ? "Tip: también puedes hacer clic en cualquier barra para conmutar los interruptores. Los bigotes muestran el rango mín–máx observado."
-            : "Tip: click any bar to flip the matching switches. Vertical whiskers show the exact observed min–max job range."}
-        </p>
-      </div>
-    </div>
-
-    <div class="callout warn">{t.ch3.controlCaveat}</div>
-  </div>
+  <ShorSettings {lang} arms={data.summary.shor_control_comparison.arms} />
   </div>
 </section>
 
 <style>
-  .finding { display:grid; gap:3px; padding:14px 16px; background:var(--teal-soft); border-left:4px solid var(--teal); border-radius:6px; margin-bottom:12px; }
+  .chapter-title { max-width:36ch; text-wrap:balance; }
+  .line-key { display:flex; justify-content:center; padding-top:8px; gap:4px; }
+  .line-key button { display:flex; gap:7px; align-items:center; font-size:.8rem; color:var(--muted); border:0; background:transparent; cursor:pointer; padding:8px; border-radius:6px; }
+  .line-key button[aria-pressed=true] { background:var(--surface-tint); color:var(--ink); font-weight:700; }
+  .line-key button:hover { text-decoration:underline; }
+  .compare { border-block:1px solid var(--line); padding:20px 0; margin:22px 0; }
+  .panel-sub { max-width:88ch; }
+  .base-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .base-card { background:white; border:1px solid var(--line-strong); border-radius:9px; color:var(--ink); display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; padding:12px 14px; text-align:left; cursor:pointer; }
+  .base-card:hover { border-color:var(--teal); }
+  .base-card.active { background:var(--teal-soft); border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); }
+  .base-card strong { display:flex; align-items:center; gap:8px; }
+  .swatch { width:11px; height:11px; border-radius:50%; }
+  .square, .diamond { border-radius:1px; }
+  .diamond { transform:rotate(45deg); }
+  .base-card small { width:100%; color:var(--muted); font-size:.81rem; }
+  .sub-controls { display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; margin:16px 0 10px; }
+  .ctrl-label { display:block; font-size:.78rem; font-weight:700; margin-bottom:6px; color:var(--muted); }
+  .precision, .chart-guide { color:var(--muted); margin:0; font-size:.87rem; line-height:1.5; }
+  .precision strong { display:inline-block; color:var(--ink); margin-right:8px; }
+  .plot-grid { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(255px,1fr); gap:18px; align-items:center; margin-top:12px; }
+  .plot-grid > * { min-width:0; }
+  .finding { display:grid; gap:8px; padding:18px; background:var(--teal-soft); border-left:4px solid var(--teal); border-radius:8px; }
   .finding.above { background:var(--review-soft); border-color:var(--review); }
   .finding.below { background:var(--capture-soft); border-color:var(--capture); }
-  .finding strong { font:700 1.22rem Georgia,serif; }
-  .finding span { font-size:.87rem; color:var(--muted); }
-  .control-deck > * { min-width:0; }
-  .shor-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 16px;
+  .finding strong { font:700 1.2rem/1.15 Georgia,serif; }
+  .finding span, .finding small { font-size:.83rem; color:var(--muted); }
+  .signal { font-size:2rem; line-height:1.1; font-weight:750; }
+  .metric { display:flex; align-items:baseline; justify-content:space-between; gap:5px; font-size:.93rem; border-top:1px solid #0f172a24; padding-top:5px; }
+  @media(max-width:800px) {
+    .plot-grid { grid-template-columns:1fr; }
+    .base-card { padding:9px 6px; flex-direction:column; align-items:flex-start; font-size:.9rem; }
+    .base-card small { font-size:.73rem; }
+    .base-grid { gap:6px; }
+    .sub-controls .btn-row { gap:5px; }
+    .sub-controls .btn { padding:6px 8px; font-size:.8rem; }
+    .finding { padding:13px; }
   }
-
-  .ctrl-label {
-    display: block;
-    font-size: 0.78rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-
-  .base-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  @media (max-width: 760px) {
-    .base-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .base-card {
-    text-align: left;
-    border: 1.5px solid var(--line-strong);
-    background: var(--paper);
-    border-radius: var(--radius-sm);
-    padding: 11px 13px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    color: var(--ink);
-    transition: all 140ms ease;
-  }
-
-  .base-card span {
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-
-  .base-card.active {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: #fff;
-  }
-
-  .base-card.active span {
-    color: #cfe0da;
-  }
-
-  .sub-controls {
-    display: flex;
-    justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-
-  .depth-strip {
-    background: var(--surface-tint);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 10px 13px;
-    margin-bottom: 14px;
-    font-size: 0.82rem;
-  }
-
-  .depth-bar-track {
-    height: 8px;
-    background: #d7e1da;
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 7px;
-  }
-
-  .depth-bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 320ms ease;
-  }
-
-  .firing-grid {
-    margin-bottom: 12px;
-  }
-
-  .range-card {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .range-card.highlight.positive {
-    background: #e9f6f2;
-    border-color: var(--teal);
-  }
-
-  .range-card.highlight.flat {
-    background: #fdf2ec;
-    border-color: var(--capture);
-  }
-
-  .range-lbl {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .range-val {
-    font-size: 1.55rem;
-    font-weight: 800;
-    color: var(--ink-strong);
-  }
-
-  .range-val.big {
-    font-size: 2.15rem;
-    line-height: 1.05;
-  }
-
-  .ci-line {
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-
-  .signal-help {
-    margin: 0;
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-
-  .shot-grid {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 4px;
-  }
-
-  .shot-dot {
-    aspect-ratio: 1;
-    border-radius: 3px;
-    background: #dfe7e1;
-  }
-
-  .shot-dot.hit-gray {
-    background: #6c807a;
-  }
-
-  .shot-dot.hit-qpu {
-    background: var(--teal);
-  }
-
-  .control-deck {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) minmax(0,1.25fr);
-    gap: 20px;
-    align-items: center;
-  }
-
-  @media (max-width: 820px) {
-    .control-deck {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .switches-col {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .switch-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 10px 14px;
-  }
-
-  .switch-name {
-    font-weight: 700;
-    font-size: 0.92rem;
-  }
-
-  .toggle-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: 1.5px solid var(--line-strong);
-    background: #e6ede8;
-    border-radius: 999px;
-    padding: 4px 10px 4px 5px;
-    cursor: pointer;
-    color: var(--ink);
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .toggle-switch.on {
-    background: var(--teal);
-    border-color: var(--teal);
-    color: #fff;
-  }
-
-  .toggle-switch .knob {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  }
-
-  .readout-box {
-    background: #0f172a;
-    color: #f8fafc;
-    border-radius: var(--radius-sm);
-    padding: 14px 16px;
-  }
-
-  .readout-val {
-    font-size: 2rem;
-    font-weight: 800;
-    color: #38bdf8;
-    line-height: 1.1;
-  }
-
-  .readout-meta {
-    font-size: 0.8rem;
-    color: #cbd5e1;
-    margin-top: 4px;
-  }
-
-  .lamp {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    font-size: 0.82rem;
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--surface-tint);
-    border: 1px solid var(--line);
-    color: var(--muted);
-  }
-
-  .lamp.lit {
-    background: var(--trust-soft);
-    border-color: #ebd09d;
-    color: #6f4503;
-  }
-
-  .lamp-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #98aea7;
-    margin-top: 5px;
-    flex: none;
-  }
-
-  .lamp.lit .lamp-dot {
-    background: #e69f00;
-    box-shadow: 0 0 8px rgba(230, 159, 0, 0.8);
-  }
-
   .chart-hint {
     margin: 6px 0 0;
     font-size: 0.78rem;
     color: var(--muted);
     text-align: center;
-  }
-  @media(max-width:760px){
-    .base-card { padding:8px 10px; gap:1px; font-size:.87rem; }
-    .base-card span { font-size:.75rem; }
-    .switch-row { gap:7px; padding:10px; }
-    .toggle-switch { flex-shrink:0; }
-    .firing-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .range-card { padding:9px; min-width:0; }
-    .range-card.highlight { grid-column:1/-1; }
-    .range-val { font-size:1.15rem; }
-    .shot-grid { grid-template-columns:repeat(10,minmax(0,1fr)); gap:2px; }
   }
 </style>
