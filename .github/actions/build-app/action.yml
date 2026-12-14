@@ -1,0 +1,32 @@
+name: Validate and build a research app
+description: Generate data, type-check, test, and build the selected app for Pages.
+inputs:
+  project:
+    description: App directory (dashboard or post-quantum)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.11'
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: ${{ inputs.project }}/package-lock.json
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: npm ci
+    - name: Generate and validate site data
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: python3 build.py
+    - name: Type-check, test, and build
+      shell: bash
+      working-directory: ${{ inputs.project }}
+      run: |
+        npm run check
+        npm test
+        npm run build

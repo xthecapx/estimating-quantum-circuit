@@ -11,7 +11,7 @@
 An accessible, bilingual (`EN` / `ES`) **interactive light version** of this manuscript is published at **[https://xthecapx.github.io/estimating-quantum-circuit/post-quantum/](https://xthecapx.github.io/estimating-quantum-circuit/post-quantum/)** (source in [`post-quantum/`](../../post-quantum/)).
 
 - All empirical numbers, scaling curves, Shor $N=15$ protocols, runtime cohorts, and SHA-256 provenance records in `post-quantum/` come directly from `papers/quantum-security-ground-truth/artifacts/` (with title parity from `main.tex` and bundled PDF download from `main.pdf`).
-- Deployed automatically via `.github/workflows/post-quantum.yml` when `post-quantum/` or the manuscript deliverables change. Do not upload `post-quantum/` to Overleaf or Snapp.
+- The [Pages workflow](../../.github/workflows/_deploy-pages.yml) publishes changes to `post-quantum/` or the manuscript deliverables when they reach `main`. Do not upload `post-quantum/` to Overleaf or Snapp.
 
 ## Editing & Submission Workflow (Overleaf and Snapp)
 

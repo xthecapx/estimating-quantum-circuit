@@ -1,96 +1,123 @@
-name: Reusable GitHub Pages publisher
+name: Publish research site
 
 on:
-  workflow_call:
+  # A merged PR already pushes to main. A second PR-close trigger would publish twice.
+  push:
+    branches: [main]
+    paths:
+      - 'dashboard/**'
+      - 'experiments/dataset_out/**'
+      - 'post-quantum/**'
+      - 'papers/quantum-security-ground-truth/artifacts/**'
+      - 'papers/quantum-security-ground-truth/main.tex'
+      - 'papers/quantum-security-ground-truth/main.pdf'
+      - 'site/**'
+      - '.github/actions/build-app/**'
+      - '.github/workflows/_deploy-pages.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Never interrupt an active Pages deployment; serialize dashboard & post-quantum publishes.
 concurrency:
   group: github-pages-deploy
   cancel-in-progress: false
 
 jobs:
-  build-dashboard:
+  assemble:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      artifact: ${{ steps.bundle.outputs.name }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      # Hash tracked paths and contents at this commit, even after skipped or failed runs.
+      - name: Fingerprint each app and its data
+        id: inputs
+        shell: bash
+        run: |
+          fingerprint() {
+            git ls-tree HEAD -- .github/actions/build-app "$@" | git hash-object --stdin
+          }
+          echo "dashboard=$(fingerprint dashboard experiments/dataset_out)" >> "$GITHUB_OUTPUT"
+          paper=papers/quantum-security-ground-truth
+          echo "paper=$(fingerprint post-quantum "$paper/artifacts" "$paper/main.tex" "$paper/main.pdf")" >> "$GITHUB_OUTPUT"
+      - name: Restore dashboard
+        id: dashboard
+        uses: actions/cache@v5
         with:
-          python-version: '3.11'
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: dashboard/package-lock.json
-      - run: npm ci --prefix dashboard
-      - run: python dashboard/build.py
-      - run: npm run build --prefix dashboard
-      - uses: actions/upload-artifact@v7
-        with:
-          name: dashboard-dist
           path: dashboard/dist
-          retention-days: 1
-
-  build-post-quantum:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
+          key: pages-dashboard-${{ steps.inputs.outputs.dashboard }}
+      - name: Build dashboard
+        if: github.event_name == 'workflow_dispatch' || steps.dashboard.outputs.cache-hit != 'true'
+        uses: ./.github/actions/build-app
         with:
-          persist-credentials: false
-      - uses: actions/setup-python@v7
+          project: dashboard
+      - name: Restore post-quantum
+        id: paper
+        uses: actions/cache@v5
         with:
-          python-version: '3.11'
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: post-quantum/package-lock.json
-      - run: npm ci --prefix post-quantum
-      - run: python post-quantum/build.py
-      - run: npm run build --prefix post-quantum
-      - uses: actions/upload-artifact@v7
-        with:
-          name: post-quantum-dist
           path: post-quantum/dist
-          retention-days: 1
+          key: pages-post-quantum-${{ steps.inputs.outputs.paper }}
+      - name: Build post-quantum
+        if: github.event_name == 'workflow_dispatch' || steps.paper.outputs.cache-hit != 'true'
+        uses: ./.github/actions/build-app
+        with:
+          project: post-quantum
+      - name: Assemble root site
+        run: |
+          mkdir _site
+          cp -R site/. _site/
+          cp -R dashboard/dist _site/dashboard
+          cp -R post-quantum/dist _site/post-quantum
+          touch _site/.nojekyll
+          test -s _site/index.html
+          test -s _site/dashboard/index.html
+          test -s _site/post-quantum/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: ${{ env.PAGES_ARTIFACT }}
+          path: _site
+      - id: bundle
+        run: echo "name=$PAGES_ARTIFACT" >> "$GITHUB_OUTPUT"
 
+  # Retrying only this job must use the successful assembly's artifact.
   deploy:
-    needs: [build-dashboard, build-post-quantum]
+    needs: assemble
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v7
-        with:
-          name: dashboard-dist
-          path: _site/dashboard
-      - uses: actions/download-artifact@v7
-        with:
-          name: post-quantum-dist
-          path: _site/post-quantum
-      - name: Assemble root site
+      - uses: actions/configure-pages@v6
+      - name: Wait for the Pages artifact to appear in the run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.assemble.outputs.artifact }}
         run: |
-          cp -R site/. _site/
-          touch _site/.nojekyll
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts"
+          for delay in 0 2 4 8 16; do
+            sleep "$delay"
+            if count=$(gh api "$endpoint?name=$ARTIFACT" --jq '.total_count'); then
+              if [[ "$count" == 1 ]]; then exit 0; fi
+              if [[ "$count" != 0 ]]; then break; fi
+            fi
+          done
+          echo "::error::Expected one visible $ARTIFACT artifact. Found ${count:-unknown}."
+          exit 1
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.assemble.outputs.artifact }}

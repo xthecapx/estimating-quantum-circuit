@@ -4,14 +4,10 @@ A static explorer for experiment results and historical QPU calibration, built w
 
 ## Automatic publication
 
-`.github/workflows/dashboard.yml` checks dashboard/export changes on pull requests
-and publishes successful builds from `main` to GitHub Pages. Manual runs on `main`
-also publish. Enable **Settings → Pages → Source: GitHub Actions**, then commit and
-push the workflow and data. The site is deployed at
-https://xthecapx.github.io/estimating-quantum-circuit/dashboard/ . See the repository README's
-publication section for triggers and the distinction between raw records and the
-committed export consumed by Pages. Publication builds only static dashboard files;
-it requires no QPU credentials or QWARD installation.
+[Dashboard checks](../.github/workflows/dashboard.yml) validate pull requests that touch this app or its exported data.
+The [Pages workflow](../.github/workflows/_deploy-pages.yml) publishes the [dashboard](https://xthecapx.github.io/estimating-quantum-circuit/dashboard/) when those changes reach `main`.
+See the [publication guide](../README.md#publish-the-website-on-github-pages) for triggers and manual rebuilds.
+The static build requires no QPU credentials or QWARD installation.
 
 ## Quick start
 
@@ -160,22 +156,17 @@ python3 -m http.server 8790 --bind 127.0.0.1 --directory /tmp/pages
 
 ## GitHub Pages deployment
 
-[`.github/workflows/dashboard.yml`](../.github/workflows/dashboard.yml) validates
-exported tables, checks types, runs unit tests, builds this app, and assembles:
+The [shared build action](../.github/actions/build-app/action.yml) validates the exported tables, checks types, runs unit tests, and builds this app. The publisher combines both apps with the landing page in one deployment.
 
 ```text
 _site/
   index.html           copied from site/index.html
-  slides/              copied from site/slides/ (additional pages follow the same rule)
+  slides/              copied from site/slides/
   dashboard/           copied from dashboard/dist/, including generated data
+  post-quantum/        copied from post-quantum/dist/
 ```
 
-The workflow uploads `_site/` and deploys it with GitHub's Pages actions. Relevant
-pushes to `main` and manual runs on `main` publish; pull requests and manual runs
-on other branches only build/check. Static `site/**` changes also trigger the
-workflow. There is one deployment for the whole site. Vite's relative base keeps
-assets and data loading correctly at `/estimating-quantum-circuit/dashboard/`.
-See the repository README for Pages enablement and adding presentations/pages.
+Vite's relative base keeps assets and data loading correctly at `/estimating-quantum-circuit/dashboard/`.
 Commit source files, the npm lockfile, static pages, and complete exported tables;
 `_site/`, `dashboard/dist/`, and `dashboard/public/data/` remain generated outputs.
 

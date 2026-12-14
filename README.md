@@ -41,12 +41,18 @@ To run the dashboard locally from the committed tables, follow the [dashboard qu
 
 ## Publish the website on GitHub Pages
 
-Two path-filtered workflows publish the [research site](https://xthecapx.github.io/estimating-quantum-circuit/) via a shared Pages publisher ([`_deploy-pages.yml`](.github/workflows/_deploy-pages.yml)):
+The [Pages workflow](.github/workflows/_deploy-pages.yml) publishes the [research site](https://xthecapx.github.io/estimating-quantum-circuit/) on relevant pushes to `main`, including merged pull requests. Unrelated pushes and pull requests closed without merging leave the site unchanged.
 
-- [Dashboard workflow](.github/workflows/dashboard.yml) builds and validates `dashboard/` (the full thesis QAQS explorer).
-- [Post-quantum workflow](.github/workflows/post-quantum.yml) triggers only on changes to `post-quantum/` (and the manuscript deliverables) to build and ship the **interactive light version** at [https://xthecapx.github.io/estimating-quantum-circuit/post-quantum/](https://xthecapx.github.io/estimating-quantum-circuit/post-quantum/). All data in `post-quantum/` comes directly from the frozen artifacts in [`papers/quantum-security-ground-truth/artifacts/`](papers/quantum-security-ground-truth/artifacts/) (zero QAQS/ML models).
+| Changed paths | What CI rebuilds |
+| --- | --- |
+| `dashboard/**` or `experiments/dataset_out/**` | Dashboard |
+| `post-quantum/**` or the paper’s `artifacts/**`, `main.tex`, or `main.pdf` under `papers/quantum-security-ground-truth/` | Post-quantum |
+| `.github/actions/build-app/**` | Both apps |
+| `site/**` or `.github/workflows/_deploy-pages.yml` | Reassemble the site using the cached apps |
 
-To publish updates, commit the changes and push to `main` with **GitHub Actions** selected as the Pages source. Pull requests run the path-relevant build checks.
+Each app reuses a successful build when its tracked files, data, and shared build action match exactly. The first run and any cache misses rebuild the required apps. CI packages both apps and `site/` in one Pages artifact. Retrying deployment reuses that artifact. Rerunning assembly gives the new artifact a unique name.
+
+Pull requests run the relevant app checks without publishing. For a full rebuild, select **GitHub Actions** as the Pages source and run **Publish research site** on `main`.
 
 ## Agent skills
 
