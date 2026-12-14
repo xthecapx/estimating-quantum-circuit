@@ -114,20 +114,19 @@ export function evaluateMosca(c: MoscaControls): MoscaEvaluation {
     ? Math.max(effectiveMigrationYears, Math.round(c.secrecyYears * 0.4 + effectiveMigrationYears))
     : c.secrecyYears + effectiveMigrationYears;
 
-  const effectiveTotal =
-    c.hybridTlsM1 && c.rewrapArchivesM2M5
-      ? Math.max(effectiveMigrationYears, Math.round(effectiveMigrationYears + c.secrecyYears * 0.35))
-      : Math.max(transportExposureEnd, archiveExposureEnd);
+  // All modeled exposures must end within Z. Use the same endpoints as
+  // the timeline, including when both transport and archives are selected.
+  const effectiveTotal = Math.max(transportExposureEnd, archiveExposureEnd, effectiveMigrationYears);
 
   const overlapYears = Math.max(0, Number((effectiveTotal - c.horizonYears).toFixed(1)));
   const atRisk = effectiveTotal > c.horizonYears;
 
   const moduleStates: Record<ModuleId, ModuleDefenseState> = {
-    M1: c.hybridTlsM1 ? "mitigated" : baselineTotal > c.horizonYears ? "exposed" : "review",
-    M2: c.rewrapArchivesM2M5 ? "mitigated" : baselineTotal > c.horizonYears ? "exposed" : "review",
+    M1: c.hybridTlsM1 ? "mitigated" : transportExposureEnd > c.horizonYears ? "exposed" : "review",
+    M2: c.rewrapArchivesM2M5 ? "mitigated" : archiveExposureEnd > c.horizonYears ? "exposed" : "review",
     M3: c.stagePkiSigningM3M4 ? "mitigated" : c.migrationYears >= 4 ? "bottleneck" : "review",
     M4: c.stagePkiSigningM3M4 ? "mitigated" : c.migrationYears >= 4 ? "bottleneck" : "review",
-    M5: c.rewrapArchivesM2M5 ? "mitigated" : baselineTotal > c.horizonYears ? "exposed" : "bottleneck",
+    M5: c.rewrapArchivesM2M5 ? "mitigated" : archiveExposureEnd > c.horizonYears ? "exposed" : "bottleneck",
     M6: c.auditSymmetricM6M8 && c.rewrapArchivesM2M5 ? "mitigated" : "review",
     M7: c.auditSymmetricM6M8 ? "mitigated" : "review",
     M8: c.auditSymmetricM6M8 && c.hybridTlsM1 ? "mitigated" : "review",
@@ -171,6 +170,9 @@ export function buildMigrationMarkdownBrief(c: MoscaControls, lang: Lang): strin
       `- **Horizonte hipotético evaluado (Z, solo prueba de sensibilidad):** ${c.horizonYears} años`,
       `- **Ventana de exposición efectiva:** ${ev.effectiveTotal} años (${ev.atRisk ? `solapamiento de ${ev.overlapYears} años` : "sin solapamiento bajo este Z"})`,
       "",
+      `- **Escenario base:** ${ev.baselineTotal} años. Transporte: ${ev.transportExposureEnd}. Archivos: ${ev.archiveExposureEnd}. Se usa el mayor plazo.`,
+      "_Supuestos ilustrativos al activar cada medida: transporte de un año, archivos con el 40% de X más el tiempo de migración (redondeado al año), despliegue en el 65% de Y (mínimo un año). La auditoría solo cambia el estado. Las copias ya capturadas quedan fuera del modelo._",
+      "",
       "## Controles seleccionados",
       `- [${c.hybridTlsM1 ? "x" : " "}] **M1 (Transporte):** Desplegar TLS 1.3 híbrido con ML-KEM (RFC 10024 / NIST FIPS 203)`,
       `- [${c.rewrapArchivesM2M5 ? "x" : " "}] **M2 / M5 (Archivos y KMS/HSM):** Inventariar y reenvolver claves protegidas por RSA/ECC`,
@@ -180,7 +182,7 @@ export function buildMigrationMarkdownBrief(c: MoscaControls, lang: Lang): strin
       "## Barrido de sensibilidad sobre horizontes inciertos (Z)",
       ...sweep.map(
         (s) =>
-          `- Z = ${s.z} años: base ${s.baselineAtRisk ? "en riesgo" : "cubierto"} -> con defensas ${s.effectiveAtRisk ? `solapamiento ${s.overlapYears} a` : "cubierto"}`,
+          `- Z = ${s.z} años: base ${s.baselineAtRisk ? "en riesgo" : "sin solapamiento"} -> con defensas ${s.effectiveAtRisk ? `solapamiento ${s.overlapYears} a` : "sin solapamiento"}`,
       ),
       "",
       "_Generado desde la versión interactiva ligera de \"Measuring the scalability of cryptanalytic algorithm components for risk assessment\" (no pronostica una fecha de ataque)._",
@@ -195,6 +197,9 @@ export function buildMigrationMarkdownBrief(c: MoscaControls, lang: Lang): strin
     `- **Hypothetical stress-test horizon (Z, sensitivity check only):** ${c.horizonYears} years`,
     `- **Effective exposure horizon:** ${ev.effectiveTotal} years (${ev.atRisk ? `${ev.overlapYears} yr overlap` : "no overlap under tested Z"})`,
     "",
+    `- **Baseline:** ${ev.baselineTotal} years. Transport: ${ev.transportExposureEnd}. Archives: ${ev.archiveExposureEnd}. The latest endpoint determines overlap.`,
+    "_Illustrative assumptions when selected: one year for transport, 40% of X plus rollout for archives (rounded to years), 65% of Y for staged rollout (one year minimum). Auditing changes status only. Previously captured copies are outside this model._",
+    "",
     "## Selected Engineering Defenses",
     `- [${c.hybridTlsM1 ? "x" : " "}] **M1 (Transport):** Deploy hybrid TLS 1.3 with ML-KEM (IETF RFC 10024 / NIST FIPS 203)`,
     `- [${c.rewrapArchivesM2M5 ? "x" : " "}] **M2 / M5 (Archives & KMS/HSM):** Inventory and rewrap RSA/ECC-wrapped data encryption keys`,
@@ -204,7 +209,7 @@ export function buildMigrationMarkdownBrief(c: MoscaControls, lang: Lang): strin
     "## Sensitivity Sweep Across Uncertain Horizons (Z)",
     ...sweep.map(
       (s) =>
-        `- Z = ${s.z} yr: baseline ${s.baselineAtRisk ? "exposed" : "covered"} -> with defenses ${s.effectiveAtRisk ? `${s.overlapYears} yr overlap` : "covered"}`,
+        `- Z = ${s.z} yr: baseline ${s.baselineAtRisk ? "exposed" : "no overlap"} -> with defenses ${s.effectiveAtRisk ? `${s.overlapYears} yr overlap` : "no overlap"}`,
     ),
     "",
     '_Generated from the interactive light companion to "Measuring the scalability of cryptanalytic algorithm components for risk assessment" (not an attack timeline forecast)._',

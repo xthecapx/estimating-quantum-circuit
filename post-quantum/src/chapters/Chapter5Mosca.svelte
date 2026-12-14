@@ -1,6 +1,4 @@
 <script lang="ts">
-  import EChart from "../lib/charts/EChart.svelte";
-  import { palette, type EChartsCoreOption } from "../lib/charts/echarts";
   import { SECURITY_MODULES } from "../lib/data/curated";
   import { PUBLICATION } from "../lib/data/publication";
   import type { Lang } from "../lib/data/types";
@@ -66,93 +64,16 @@
     else onUpdateControls({ auditSymmetricM6M8: !controls.auditSymmetricM6M8 });
   }
 
-  const timelineOption = $derived.by<EChartsCoreOption>(() => {
-    const maxAxis = Math.max(32, evaluation.baselineTotal + 2, controls.horizonYears + 4);
-    const categories =
-      lang === "es"
-        ? ["Base sin defensas (X+Y)", "Transporte activo (M1)", "Archivos y bóvedas (M2/M5)", "Migración PKI/firma (Y)"]
-        : ["Baseline (no defenses, X+Y)", "Live Transport (M1)", "Archives & Vaults (M2/M5)", "PKI / Signing Rollout (Y)"];
-
-    return {
-      tooltip: {
-        trigger: "axis",
-        axisPointer: { type: "shadow" },
-        valueFormatter: (v: unknown) => `${v} ${t.ch5.yearsUnit}`,
-      },
-      grid: { top: 38, left: 196, right: 26, bottom: 42 },
-      xAxis: {
-        type: "value",
-        min: 0,
-        max: maxAxis,
-        name: lang === "es" ? "Años desde hoy" : "Years from today",
-        nameLocation: "middle",
-        nameGap: 26,
-      },
-      yAxis: {
-        type: "category",
-        inverse: true,
-        data: categories,
-        axisLabel: { width: 184, overflow: "truncate", fontSize: 11.5 },
-      },
-      series: [
-        {
-          type: "bar",
-          barWidth: 22,
-          data: [
-            {
-              value: evaluation.baselineTotal,
-              itemStyle: { color: "#9eb2aa", borderRadius: [0, 6, 6, 0] },
-            },
-            {
-              value: evaluation.transportExposureEnd,
-              itemStyle: {
-                color: controls.hybridTlsM1 ? palette.teal : palette.vermilion,
-                borderRadius: [0, 6, 6, 0],
-              },
-            },
-            {
-              value: evaluation.archiveExposureEnd,
-              itemStyle: {
-                color: controls.rewrapArchivesM2M5 ? palette.teal : palette.vermilion,
-                borderRadius: [0, 6, 6, 0],
-              },
-            },
-            {
-              value: evaluation.effectiveMigrationYears,
-              itemStyle: {
-                color: controls.stagePkiSigningM3M4 ? palette.teal : palette.amber,
-                borderRadius: [0, 6, 6, 0],
-              },
-            },
-          ],
-          markLine: {
-            silent: true,
-            symbol: "none",
-            lineStyle: { color: "#b42318", type: "dashed", width: 2.2 },
-            data: [{ xAxis: controls.horizonYears }],
-            label: {
-              position: "start",
-              distance: 6,
-              formatter: `Z = ${controls.horizonYears} ${t.ch5.yearsUnit}`,
-              color: "#b42318",
-              fontWeight: 700,
-              backgroundColor: "#ffffff",
-              padding: [2, 5],
-              borderRadius: 4,
-            },
-          },
-          markArea: {
-            silent: true,
-            itemStyle: { color: "rgba(196, 77, 22, 0.11)" },
-            data:
-              evaluation.atRisk
-                ? [[{ xAxis: controls.horizonYears }, { xAxis: evaluation.effectiveTotal }]]
-                : [],
-          },
-        },
-      ],
-    };
-  });
+  const es = $derived(lang === "es");
+  const axisMax = $derived(Math.max(controls.horizonYears, evaluation.baselineTotal) + 2);
+  const timeline = $derived([
+    { name: es ? "Base sin medidas" : "Baseline", end: evaluation.baselineTotal },
+    { name: es ? "Transporte · M1" : "Transport · M1", end: evaluation.transportExposureEnd },
+    { name: es ? "Archivos · M2 / M5" : "Archives · M2 / M5", end: evaluation.archiveExposureEnd },
+    { name: es ? "Despliegue · M3 / M4" : "Rollout · M3 / M4", end: evaluation.effectiveMigrationYears },
+  ]);
+  const defenseGroup = { M1: "M1", M2: "M2 / M5", M5: "M2 / M5", M3: "M3 / M4", M4: "M3 / M4",
+    M6: "M6–M8", M7: "M6–M8", M8: "M6–M8" };
 </script>
 
 <section id="ch5" class="chapter">
@@ -180,7 +101,7 @@
         <button
           type="button"
           class="preset-card"
-          class:active={preset === p.id}
+          class:active={preset === p.id} aria-pressed={preset === p.id}
           onclick={() => onApplyPreset(p.id as "healthcare" | "fintech" | "iot" | "saas")}
         >
           <strong>{pick(p.label, lang)}</strong>
@@ -189,8 +110,22 @@
       {/each}
     </div>
 
-    <!-- Sliders + Live Verdict -->
+    <p class="preset-help">{es ? "Al cambiar de escenario se conservan las medidas seleccionadas." : "Changing scenarios keeps your selected measures."}</p>
     <div class="sandbox-grid">
+      <div class="verdict-banner" class:at-risk={evaluation.atRisk} class:safe={!evaluation.atRisk} role="status">
+        <div class="verdict-title">
+          {#if evaluation.atRisk}
+            {evaluation.overlapYears} {t.ch5.yearsUnit} {t.ch5.verdictAtRisk}
+          {:else}
+            {t.ch5.verdictSafe}
+          {/if}
+        </div>
+        <div class="verdict-nums">
+          {es ? "Base" : "Baseline"} <strong>{evaluation.baselineTotal}</strong> →
+          Plan <strong>{evaluation.effectiveTotal}</strong> ·
+          {es ? "Horizonte" : "Horizon"} <strong>{controls.horizonYears} {t.ch5.yearsUnit}</strong>
+        </div>
+      </div>
       <div class="sliders-col">
         <label class="slider-row">
           <div class="slider-head">
@@ -258,28 +193,33 @@
       </div>
 
       <div class="results-col">
-        <!-- Verdict Banner -->
-        <div class="verdict-banner" class:at-risk={evaluation.atRisk} class:safe={!evaluation.atRisk}>
-          <div class="verdict-title">
-            {evaluation.atRisk ? `⚠ ${t.ch5.verdictAtRisk}` : `✓ ${t.ch5.verdictSafe}`}
+        <div class="timeline" style:--horizon={controls.horizonYears / axisMax * 100 + "%"}>
+          <div class="axis"><span>{es ? "Hoy" : "Today"}</span>
+            <strong>Z = {controls.horizonYears} {t.ch5.yearsUnit}</strong>
+            <span>{axisMax} {t.ch5.yearsUnit}</span>
           </div>
-          <div class="verdict-nums mono">
-            {#if evaluation.atRisk}
-              <strong>+{evaluation.overlapYears} {t.ch5.yearsUnit}</strong> — {t.ch5.overlapDesc}
-            {:else}
-              X + Y<sub>eff</sub> = <strong>{evaluation.effectiveTotal} {t.ch5.yearsUnit}</strong> ≤ Z ({controls.horizonYears} {t.ch5.yearsUnit})
-            {/if}
-          </div>
+          {#each timeline as row, i}
+            <div class="axis"><span>{row.name}</span><b>{row.end} {t.ch5.yearsUnit}</b></div>
+            <div class="track" aria-hidden="true">
+              <div class="bar" class:baseline={i === 0} style:width={row.end / axisMax * 100 + "%"} style:--axis-width={axisMax / row.end * 100 + "%"}></div>
+            </div>
+          {/each}
         </div>
-
-        <!-- Swimlane ECharts Timeline -->
-        <EChart option={timelineOption} class="chart-box-sm" label="Mosca X + Y vs hypothetical Z sensitivity timeline" />
+        <details class="lab-details">
+          <summary>{es ? "¿Cómo se calcula?" : "How is overlap calculated?"}</summary>
+          <p>{es
+            ? "La base suma los años de confidencialidad y migración. Comparamos el mayor de los tres plazos del plan con la línea de puntos (Z). El tramo naranja indica el exceso."
+            : "The baseline adds secrecy and migration time. We compare the latest of the three plan endpoints with the dashed horizon (Z). Orange marks the excess."}</p>
+          <p>{es
+            ? "Son supuestos ilustrativos. Redondeamos el plazo de archivos al año y el despliegue a una décima, con un mínimo de un año. Las copias ya capturadas quedan fuera de este modelo."
+            : "These are illustrative assumptions. Archive estimates round to whole years and staged rollout to tenths, with a one-year minimum. Previously captured copies are outside this model."}</p>
+        </details>
 
         <!-- Live Mini M1-M8 Defense Board (interactive: click any chip to toggle its matching defense) -->
         <div class="mini-board">
           <span class="ctrl-lbl">
             {t.ch5.boardTitle}
-            <span class="board-hint">({lang === "es" ? "clic para activar defensa" : "click any chip to toggle defense"})</span>
+            <span class="board-hint">({lang === "es" ? "cada botón cambia su grupo" : "each button toggles its group"})</span>
           </span>
           <div class="mini-m-grid">
             {#each SECURITY_MODULES as m}
@@ -287,11 +227,13 @@
               <button
                 type="button"
                 class="mini-m-chip state-{state}"
+                aria-label={m.id + " · " + pick(m.formalName, lang) + " · " + t.ch5.boardStates[state] + (es ? " · Cambiar " : " · Toggle ") + defenseGroup[m.id]}
                 onclick={() => toggleDefenseForModule(m.id)}
               >
                 <strong class="mono">{m.id}</strong>
                 <span class="mini-m-name">{pick(m.formalName, lang)}</span>
                 <span class="mini-m-state">{t.ch5.boardStates[state]}</span>
+                <span class="group-code">↔ {defenseGroup[m.id]}</span>
               </button>
             {/each}
           </div>
@@ -410,17 +352,41 @@
 
   .sandbox-grid {
     display: grid;
-    grid-template-columns: 1fr 1.25fr;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.25fr);
+    grid-template-rows: auto 1fr;
     gap: 20px;
     align-items: start;
   }
 
   @media (max-width: 900px) {
     .sandbox-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0,1fr);
+      grid-template-rows: auto;
     }
   }
 
+  .preset-help { color:var(--muted); margin:-6px 0 14px; font-size:.83rem; }
+  .sandbox-grid > * { min-width:0; }
+  .timeline { font-size:.84rem; font-variant-numeric:tabular-nums; }
+  .axis { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:10px 0 4px; }
+  .axis:first-child { margin-top:0; color:var(--muted); }
+  .axis strong { color:var(--capture); }
+  .axis strong::before { content:""; border-left:2px dashed; margin-right:6px; }
+  .track { position:relative; background:var(--surface-tint); border-radius:4px; height:13px; }
+  .track::after { content:""; position:absolute; left:var(--horizon); top:-3px; bottom:-3px; border-left:2px dashed var(--ink-strong); }
+  .bar { height:100%; border-radius:4px; background:linear-gradient(to right,var(--teal) var(--horizon),var(--capture) var(--horizon)); background-size:var(--axis-width) 100%; }
+  .bar.baseline { background:var(--line-strong); }
+  .group-code { color:var(--muted); font-size:.7rem; margin-top:auto; }
+  .slider-head strong { white-space:nowrap; }
+  .mini-m-chip { overflow-wrap:anywhere; }
+  @media(min-width:901px) {
+    .sliders-col { grid-column:1; grid-row:1/3; }
+    .verdict-banner, .results-col { grid-column:2; }
+  }
+  @media(max-width:900px) {
+    .verdict-banner { position:sticky; top:49px; z-index:2; box-shadow:var(--shadow); }
+    .sandbox-grid { gap:12px; }
+  }
   .sliders-col {
     display: flex;
     flex-direction: column;
@@ -508,7 +474,6 @@
   .verdict-banner {
     border-radius: var(--radius-sm);
     padding: 13px 16px;
-    margin-bottom: 12px;
     border: 1.5px solid;
   }
 
@@ -683,6 +648,14 @@
     color: var(--muted);
   }
 
+  @media(max-width:580px) {
+    .sweep-grid { grid-template-columns: minmax(0,1fr); }
+    .preset-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .preset-card span { display:none; }
+    .preset-card { padding:9px; overflow-wrap:anywhere; }
+    .verdict-banner { padding:9px 11px; }
+    .verdict-nums { font-size:.78rem; }
+  }
   .sweep-row strong {
     color: var(--ink-strong);
   }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
+  import { motion } from "../lib/ui/motion.svelte";
   import { SECURITY_MODULES } from "../lib/data/curated";
   import { PUBLICATION } from "../lib/data/publication";
   import type { Lang, ModuleId, SecurityModule } from "../lib/data/types";
@@ -62,6 +63,7 @@
   let singleStepAnimating = false;
 
   function syncDossierForStep(s: number) {
+    inspecting = false;
     const map: ModuleId[] = ["M1", "M8", "M6", "M2", "M1", "M1", "M3", "M6", "M1"];
     onSelectModule(map[s] ?? "M1");
   }
@@ -126,6 +128,11 @@
   }
 
   function triggerSingleTransit() {
+    if (motion.reduced) {
+      singleStepAnimating = false;
+      progress = 0.82;
+      return;
+    }
     progress = 0;
     singleStepAnimating = true;
     ensureClockRunning();
@@ -174,6 +181,7 @@
       singleStepAnimating = false;
       return;
     }
+    if (inspecting) syncDossierForStep(step);
     if (step >= TOTAL_STEPS - 1) {
       step = 0;
       syncDossierForStep(0);
@@ -276,44 +284,44 @@
   const currentNarrative = $derived.by(() => {
     if (step <= 3) {
       return {
-        tag: `${lang === "es" ? "Paso" : "Step"} ${step + 1} / ${TOTAL_STEPS} · ${t.ch1.stageButtons.stage1}`,
+        tag: `${lang === "es" ? "Paso" : "Step"} ${step + 1} / ${TOTAL_STEPS}`,
         title: t.ch1.beats[step].title,
         desc: t.ch1.beats[step].desc,
       };
     }
     if (step === 4) {
       return {
-        tag: `${lang === "es" ? "Paso" : "Step"} 5 / ${TOTAL_STEPS} · ${t.ch1.stageButtons.stage2}`,
-        title: lang === "es" ? "Arquitectura del artículo revelada (M1–M8)" : "The Paper's M1–M8 Map Revealed",
+        tag: `${lang === "es" ? "Paso" : "Step"} 5 / ${TOTAL_STEPS}`,
+        title: lang === "es" ? "Ocho componentes, un sistema" : "Eight components, one system",
         desc:
           lang === "es"
-            ? "Los mismos componentes que viste en acción corresponden a los ocho módulos M1–M8 agrupados por captura, confianza y revisión."
-            : "The exact components you just watched in motion map to the paper's eight modules (M1–M8): Capture, Trust, and Review.",
+            ? "Selecciona un módulo de M1 a M8 para ver cómo protege la solicitud."
+            : "Select M1–M8 to see how each component protects the request.",
       };
     }
     if (step === 5) {
       return {
-        tag: `${lang === "es" ? "Paso" : "Step"} 6 / ${TOTAL_STEPS} · ${t.ch1.stageButtons.stage3}`,
+        tag: `${lang === "es" ? "Paso" : "Step"} 6 / ${TOTAL_STEPS}`,
         title: `👁️ ${t.ch1.threatModes.hndl.label}`,
         desc: t.ch1.threatModes.hndl.desc,
       };
     }
     if (step === 6) {
       return {
-        tag: `${lang === "es" ? "Paso" : "Step"} 7 / ${TOTAL_STEPS} · ${t.ch1.stageButtons.stage3}`,
+        tag: `${lang === "es" ? "Paso" : "Step"} 7 / ${TOTAL_STEPS}`,
         title: `⚡ ${t.ch1.threatModes.shor.label}`,
         desc: t.ch1.threatModes.shor.desc,
       };
     }
     if (step === 7) {
       return {
-        tag: `${lang === "es" ? "Paso" : "Step"} 8 / ${TOTAL_STEPS} · ${t.ch1.stageButtons.stage3}`,
+        tag: `${lang === "es" ? "Paso" : "Step"} 8 / ${TOTAL_STEPS}`,
         title: `🔦 ${t.ch1.threatModes.grover.label}`,
         desc: t.ch1.threatModes.grover.desc,
       };
     }
     return {
-      tag: `${lang === "es" ? "Paso" : "Step"} 9 / ${TOTAL_STEPS} · ${t.ch1.stageButtons.stage4}`,
+      tag: `${lang === "es" ? "Paso" : "Step"} 9 / ${TOTAL_STEPS}`,
       title: lang === "es" ? "🛡️ Escudos post-cuánticos activos" : "🛡️ Post-Quantum Shields Active",
       desc: t.ch1.pqcActiveNote,
     };
@@ -336,6 +344,30 @@
     { id: "M5", x: 628, y: 338, w: 194, h: 86, icon: "🗝️" },
     { id: "M4", x: 858, y: 338, w: 198, h: 86, icon: "🔏" },
   ];
+
+  let viewport: HTMLDivElement;
+  let mapWidth = $state(0);
+  let inspecting = $state(false);
+
+  function inspect(id: ModuleId) {
+    autoPlay = false;
+    singleStepAnimating = false;
+    inspecting = true;
+    onSelectModule(id);
+  }
+
+  // Pan only the diagram. Readers can still drag freely between steps.
+  $effect(() => {
+    const station = stations.find(s => s.id === selectedModule);
+    if (!viewport || !station || !mapWidth) return;
+    const svg = viewport.querySelector("svg");
+    if (!svg) return;
+    const center = (station.x + station.w / 2) * svg.clientWidth / 1080;
+    viewport.scrollTo({
+      left: step === 0 && !inspecting ? 0 : center - mapWidth / 2 + 8,
+      behavior: motion.reduced ? "instant" : "smooth",
+    });
+  });
 
   const eased = $derived(easedTransit(progress));
   const pktAlpha = $derived(packetOpacity(progress));
@@ -396,7 +428,7 @@
 
   <div class="panel sim-panel">
     <!-- Single Unified Phase Jump Bar (fixed height) -->
-    <div class="phase-bar" role="tablist" aria-label="Simulation phases">
+    <div class="phase-bar" role="tablist" aria-label={lang === "es" ? "Fases de la simulación" : "Simulation phases"}>
       <button type="button" role="tab" aria-selected={phase === 1} class="phase-btn" class:active={phase === 1} onclick={() => goToStep(0)}>
         {t.ch1.stageButtons.stage1}
       </button>
@@ -415,21 +447,22 @@
     <div class="narrative-bar">
       <div class="narrative-top">
         <span class="badge" class:capture={phase === 3} class:review={phase !== 3}>{currentNarrative.tag}</span>
-        <div class="step-dots" role="group" aria-label="Step indicator">
+        <div class="step-dots" role="group" aria-label={lang === "es" ? "Pasos" : "Steps"}>
           {#each Array.from({ length: TOTAL_STEPS }) as _, idx}
             <button
               type="button"
               class="step-dot"
               class:done={idx < step}
               class:current={idx === step}
-              aria-label="Step {idx + 1}"
+              aria-label={ (lang === "es" ? "Paso " : "Step ") + (idx + 1) }
+              aria-current={idx === step ? "step" : undefined}
               onclick={() => goToStep(idx)}
             ></button>
           {/each}
         </div>
       </div>
 
-      <div class="narrative-body">
+      <div class="narrative-body" aria-live="polite">
         <strong>{currentNarrative.title}</strong>
         <p>{currentNarrative.desc}</p>
       </div>
@@ -444,11 +477,11 @@
 
     <!-- Live Canvas Container with Bottom-Right Floating Action Bar (FAB) -->
     <div class="canvas-stage">
-      <div class="svg-wrap">
+      <div class="svg-wrap" bind:this={viewport} bind:clientWidth={mapWidth}>
         <svg
           viewBox="0 0 1080 490"
           class="comm-svg"
-          role="img"
+          role="group"
           aria-label={lang === "es"
             ? "Simulación interactiva de comunicación en software en producción y amenazas cuánticas M1 a M8"
             : "Interactive production software communication and quantum threat simulation M1 through M8"}
@@ -660,16 +693,17 @@
             <g
               class="station-node tone-{tone}"
               class:selected={isSelected}
-              class:dimmed={step <= 3 && !beatLit}
+              class:dimmed={step <= 3 && !beatLit && !isSelected}
+              aria-pressed={isSelected}
               transform="translate({st.x}, {st.y})"
               role="button"
               tabindex="0"
               aria-label="{modulesRevealed ? `${mod.id}: ${pick(mod.formalName, lang)}` : pick(mod.everydayName, lang)}"
-              onclick={() => onSelectModule(st.id)}
+              onclick={() => inspect(st.id)}
               onkeydown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  onSelectModule(st.id);
+                  inspect(st.id);
                 }
               }}
             >
@@ -711,7 +745,10 @@
         </svg>
       </div>
 
-      <!-- Floating Bottom-Right Unified Simulation FAB -->
+      <div class="station-caption" aria-live="polite">
+        <strong>{modulesRevealed ? selectedModule + " · " : ""}{pick(activeModule.everydayName, lang)}</strong>
+        <span>{inspecting ? pick(activeModule.everydayRole, lang) : currentNarrative.title}</span>
+      </div>
       <div class="sim-fab" role="group" aria-label={lang === "es" ? "Controles de la simulación" : "Simulation controls"}>
         {#if step > 0}
           <button
@@ -748,7 +785,7 @@
 
     <!-- Stable-Height Legend Strip (fades badges smoothly without layout jump) -->
     <div class="legend-row">
-      <div class="legend-badges" class:visible={modulesRevealed}>
+      <div class="legend-badges" class:visible={modulesRevealed} aria-hidden={!modulesRevealed}>
         <span class="badge capture">{t.ch1.legend.capture}</span>
         <span class="badge trust">{t.ch1.legend.trust}</span>
         <span class="badge review">{t.ch1.legend.review}</span>
@@ -789,7 +826,7 @@
         </span>
         <h3>
           {modulesRevealed
-            ? `${activeModule.id} · ${pick(activeModule.formalName, lang)}`
+            ? pick(activeModule.formalName, lang)
             : pick(activeModule.everydayName, lang)}
         </h3>
       </div>
@@ -798,10 +835,10 @@
           <button
             type="button"
             class="btn btn-chip {m.category}"
-            class:active={selectedModule === m.id}
-            onclick={() => onSelectModule(m.id)}
+            class:active={selectedModule === m.id} aria-pressed={selectedModule === m.id}
+            onclick={() => inspect(m.id)}
           >
-            {modulesRevealed ? m.id : pick(m.shortEverydayName, lang)}
+            {pick(m.shortEverydayName, lang)}{modulesRevealed ? " · " + m.id : ""}
           </button>
         {/each}
       </div>
@@ -813,10 +850,6 @@
         <p>{pick(activeModule.everydayRole, lang)}</p>
       </div>
       <div class="dossier-cell">
-        <span class="cell-lbl">{t.ch1.dossier.primitivesLabel}</span>
-        <p class="mono">{activeModule.primitives}</p>
-      </div>
-      <div class="dossier-cell">
         <span class="cell-lbl">{t.ch1.dossier.threatLabel}</span>
         <p>{pick(activeModule.quantumThreat, lang)}</p>
       </div>
@@ -824,15 +857,24 @@
         <span class="cell-lbl">{t.ch1.dossier.retroLabel}</span>
         <p>{pick(activeModule.retroactiveCapture, lang)}</p>
       </div>
-      <div class="dossier-cell">
-        <span class="cell-lbl">{t.ch1.dossier.priorityLabel} &amp; {t.ch1.dossier.standardLabel}</span>
-        <p><strong>{pick(activeModule.migrationPriority, lang)}</strong> — {pick(activeModule.pqcTarget, lang)}</p>
-      </div>
-      <div class="dossier-cell">
-        <span class="cell-lbl">{t.ch1.dossier.bottleneckLabel}</span>
-        <p>{pick(activeModule.bottleneckNote, lang)}</p>
-      </div>
     </div>
+    <details class="lab-details">
+      <summary>{lang === "es" ? "Algoritmos, estándares y migración" : "Algorithms, standards and migration"}</summary>
+      <div class="dossier-grid">
+        <div class="dossier-cell">
+          <span class="cell-lbl">{t.ch1.dossier.primitivesLabel}</span>
+          <p class="mono">{activeModule.primitives}</p>
+        </div>
+        <div class="dossier-cell">
+          <span class="cell-lbl">{t.ch1.dossier.priorityLabel} &amp; {t.ch1.dossier.standardLabel}</span>
+          <p><strong>{pick(activeModule.migrationPriority, lang)}</strong> — {pick(activeModule.pqcTarget, lang)}</p>
+        </div>
+        <div class="dossier-cell">
+          <span class="cell-lbl">{t.ch1.dossier.bottleneckLabel}</span>
+          <p>{pick(activeModule.bottleneckNote, lang)}</p>
+        </div>
+      </div>
+    </details>
   </div>
   </div>
 </section>
@@ -888,7 +930,7 @@
     border-radius: var(--radius-sm);
     padding: 13px 15px 11px;
     margin-bottom: 14px;
-    min-height: 170px;
+    min-height: 146px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -973,7 +1015,7 @@
 
   .svg-wrap {
     overflow-x: auto;
-    padding: 8px 8px 68px;
+    padding: 8px;
   }
 
   .comm-svg {
@@ -993,6 +1035,19 @@
     opacity: 1;
   }
 
+  .station-caption {
+    padding:12px 15px;
+    padding-right:300px;
+    border-top:1px solid var(--line);
+    background:var(--surface);
+    border-radius:0 0 8px 8px;
+    min-height:78px;
+    display:grid;
+    align-content:center;
+    font-size:.85rem;
+    color:var(--muted);
+  }
+  .station-caption strong { color:var(--teal); }
   .sim-fab {
     position: absolute;
     right: 14px;
@@ -1118,6 +1173,7 @@
     transition: opacity 320ms ease;
   }
 
+  .station-node:focus-visible .station-box { stroke:var(--teal); stroke-width:4; }
   .station-node.dimmed {
     opacity: 0.56;
   }
@@ -1356,5 +1412,27 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--muted);
+  }
+  .station-node.selected .station-box { stroke:var(--teal); stroke-width:3; }
+  @media(max-width:820px) {
+    .station-caption { padding:10px 12px; min-height:0; }
+    .sim-fab { position:static; display:flex; margin:5px 6px 9px; justify-content:center; gap:4px; border-radius:16px; box-shadow:none; }
+    .sim-fab button { min-height:40px; padding:6px 9px; white-space:normal; font-size:.8rem; }
+    .fab-icon { flex-shrink:0; }
+    .legend-badges:not(.visible) { display:none; }
+    .phase-btn { padding:7px 4px; font-size:.81rem; }
+    .narrative-bar { padding:10px; }
+    .step-dots { gap:4px; }
+    .step-dot { width:9px; height:9px; }
+    .step-dot.current { width:15px; }
+  }
+  @media(max-width:460px) {
+    .sim-fab button { padding:5px 6px; font-size:.76rem; }
+    .sim-fab { flex-wrap:wrap; }
+    .fab-primary { flex:1; }
+  }
+  @media(prefers-reduced-motion:reduce){
+    .anim-pulse { animation:none; }
+    .sim-progress-fill, .fade-layer, .step-dot { transition:none; }
   }
 </style>

@@ -33,7 +33,7 @@
       successPct: 81.8,
       gateDots: 6,
       color: palette.green,
-      label: { en: "GHZ state (ibm_fez)", es: "Estado GHZ (ibm_fez)" },
+      label: { en: "GHZ state", es: "Estado GHZ" },
     },
     {
       id: "bv" as const,
@@ -43,7 +43,7 @@
       successPct: 76.4,
       gateDots: 10,
       color: palette.blue,
-      label: { en: "Bernstein–Vazirani (ibm_fez)", es: "Bernstein–Vazirani (ibm_fez)" },
+      label: { en: "Bernstein–Vazirani", es: "Bernstein–Vazirani" },
     },
     {
       id: "grover" as const,
@@ -53,9 +53,9 @@
       successPct: 9.6,
       gateDots: 42,
       color: palette.vermilion,
-      label: { en: "5-qubit Grover (ibm_fez)", es: "Grover 5 cúbits (ibm_fez)" },
+      label: { en: "5-qubit Grover", es: "Grover 5 cúbits" },
     },
-  ];
+  ] as const;
 
   // Interactive 2: 100-dot Guessing Floor visualizer (3-qubit Phase Estimation: raw 96.0%, p_U 75%, adj 83.9%)
   let peelChance = $state(false);
@@ -79,7 +79,7 @@
   const stackOption = $derived.by<EChartsCoreOption>(() => {
     const pe = data.ibmOrderFindingCurves.phaseEstimation.map((p) => [
       p.qubits,
-      Number(((metricMode === "raw" ? p.rawMean : p.chanceCorrMean) * 100).toFixed(1)),
+      Number(((metricMode === "raw" ? p.rawMean : p.chanceCorrMean) * 100).toFixed(2)),
     ]);
     const qft = data.ibmOrderFindingCurves.qftSr.map((p) => {
       const pU = 1 / Math.pow(2, p.qubits);
@@ -95,36 +95,7 @@
       Number((p.rawMean * 100).toFixed(1)),
     ]);
 
-    return {
-      tooltip: {
-        trigger: "axis",
-        valueFormatter: (v: unknown) => `${v}%`,
-      },
-      legend: { bottom: 2, textStyle: { fontSize: 12 } },
-      grid: { top: 28, left: 56, right: 24, bottom: 82 },
-      xAxis: {
-        type: "value",
-        min: 2,
-        max: 11,
-        interval: 1,
-        name: lang === "es" ? "Ancho del circuito (cúbits)" : "Circuit width (qubits)",
-        nameLocation: "middle",
-        nameGap: 25,
-      },
-      yAxis: {
-        type: "value",
-        min: 0,
-        max: 100,
-        name:
-          metricMode === "raw"
-            ? lang === "es"
-              ? "Éxito (%)"
-              : "Success (%)"
-            : lang === "es"
-              ? "Éxito corregido (%)"
-              : "Chance-corrected (%)",
-      },
-      series: [
+    const series = [
         {
           name: lang === "es" ? "Estimación de fase" : "Phase estimation",
           type: "line",
@@ -157,7 +128,37 @@
           lineStyle: { width: 2.6, color: palette.vermilion },
           itemStyle: { color: palette.vermilion },
         },
-      ],
+    ];
+    return {
+      tooltip: {
+        trigger: "axis",
+        valueFormatter: (v: unknown) => `${v}%`,
+      },
+      legend: { type: "scroll", bottom: 2, textStyle: { fontSize: 12 } },
+      grid: { top: 28, left: 46, right: 18, bottom: 82 },
+      xAxis: {
+        type: "value",
+        min: 2,
+        max: 11,
+        interval: 1,
+        name: lang === "es" ? "Ancho del circuito (cúbits)" : "Circuit width (qubits)",
+        nameLocation: "middle",
+        nameGap: 25,
+      },
+      yAxis: {
+        type: "value",
+        min: 0,
+        max: 100,
+        name:
+          metricMode === "raw"
+            ? lang === "es"
+              ? "Éxito (%)"
+              : "Success (%)"
+            : lang === "es"
+              ? "Éxito corregido (%)"
+              : "Chance-corrected (%)",
+      },
+      series: metricMode === "raw" ? series : series.slice(0, 2),
     };
   });
 
@@ -233,17 +234,18 @@
         valueFormatter: (v: unknown) => (typeof v === "number" ? `${v}%` : String(v)),
       },
       legend: {
+        type: "scroll",
         bottom: 2,
         data: ["IonQ Forte-1 (n=1, 100 shots)", "IBM Heron r2", "Rigetti Cepheus-1-108Q"],
         textStyle: { fontSize: 12 },
       },
-      grid: { top: 28, left: 56, right: 24, bottom: 82 },
+      grid: { top: 28, left: 46, right: 18, bottom: 82 },
       xAxis: {
         type: "value",
         min: 2,
         max: 10,
         interval: 1,
-        name: lang === "es" ? "Ancho del circuito QFT SR (cúbits)" : "Round-trip QFT (SR) width (qubits)",
+        name: lang === "es" ? "Ancho QFT (cúbits)" : "QFT width (qubits)",
         nameLocation: "middle",
         nameGap: 25,
       },
@@ -280,80 +282,57 @@
     <h3 class="panel-heading">{t.ch2.raceTitle}</h3>
     <p class="panel-sub">{t.ch2.racePrompt}</p>
 
-    <div class="btn-row" style="margin-bottom: 14px;">
-      {#each t.ch2.raceChoices as choice}
-        <button
-          type="button"
-          class="btn btn-chip"
-          class:active={racePick === choice.id}
-          onclick={() => (racePick = choice.id as "ghz" | "bv" | "grover")}
-        >
-          {choice.label}
-        </button>
-      {/each}
-      <button
-        type="button"
-        class="btn btn-primary"
-        onclick={() => {
-          if (!racePick) racePick = "grover";
-          raceRevealed = true;
-        }}
-      >
-        ▶ {t.ch2.raceReveal}
-      </button>
-      {#if raceRevealed}
-        <button
-          type="button"
-          class="btn btn-chip"
-          onclick={() => {
-            raceRevealed = false;
-            racePick = null;
-          }}
-        >
-          ↺ {lang === "es" ? "Reiniciar" : "Reset"}
-        </button>
-      {/if}
-    </div>
-
     <div class="race-lanes">
       {#each raceLanes as lane}
-        <div class="lane-card" class:winner={raceRevealed && lane.id === "ghz"} class:shredded={raceRevealed && lane.id === "grover"}>
-          <div class="lane-head">
+        <button type="button" aria-pressed={racePick === lane.id} disabled={raceRevealed}
+          onclick={() => racePick = racePick === lane.id ? null : lane.id}
+          class="lane-card" class:winner={raceRevealed && lane.id === "ghz"} class:shredded={raceRevealed && lane.id === "grover"}>
+          <span class="lane-head">
             <strong>{pick(lane.label, lang)}</strong>
+            {#if racePick === lane.id}<span class="badge review">{lang === "es" ? "Tu elección" : "Your pick"}</span>{/if}
             <span class="mono lane-specs">
               {lane.qubits} {t.ch2.raceLaneMeta.qubits} · {lane.gates} {t.ch2.raceLaneMeta.gates} · {t.ch2.raceLaneMeta.depth} {lane.depth}
             </span>
-          </div>
+          </span>
 
           <!-- Visual gate-forest density strip -->
-          <div class="gate-forest" aria-hidden="true">
+          <span class="gate-forest" aria-hidden="true">
             {#each Array.from({ length: lane.gateDots }) as _, idx}
               <span
                 class="gate-pillar"
                 style="background: {lane.color}; opacity: {raceRevealed ? Math.max(0.22, 1 - idx / (lane.gateDots * 1.15)) : 0.45};"
               ></span>
             {/each}
-          </div>
+          </span>
 
           <!-- Surviving signal bar -->
-          <div class="signal-track">
-            <div
+          <span class="signal-track">
+            <span
               class="signal-fill"
               style="width: {raceRevealed ? lane.successPct : 0}%; background: {lane.color};"
-            ></div>
-          </div>
-          <div class="signal-caption mono">
-            {raceRevealed ? `${lane.successPct}% ${t.ch2.raceLaneMeta.success}` : "— ? %"}
-          </div>
-        </div>
+            ></span>
+          </span>
+          <span class="signal-caption mono">
+            {raceRevealed ? `${lane.successPct}% ${t.ch2.raceLaneMeta.success}` : "—"}
+          </span>
+        </button>
       {/each}
     </div>
 
-    {#if raceRevealed}
-      <div class="callout" class:capture={racePick === "grover"}>
-        {racePick === "ghz" ? `✓ ${t.ch2.raceCorrect}` : t.ch2.raceSurprise}
+    <div class="reveal-row">
+      <button type="button" class="btn btn-primary" onclick={() => {
+        if (raceRevealed) racePick = null;
+        raceRevealed = !raceRevealed;
+      }}>
+        {raceRevealed ? (lang === "es" ? "Reiniciar" : "Reset") : t.ch2.raceReveal}
+      </button>
+      <div role="status">
+        {#if raceRevealed}
+          {#if racePick === "ghz"}<strong>{t.ch2.raceCorrect}</strong>{/if}
+          {t.ch2.raceSurprise}
+        {/if}
       </div>
-    {/if}
+    </div>
   </div>
 
   <!-- Visual 2: 100-Dot Guessing Floor Peeler -->
@@ -389,7 +368,7 @@
           {#if !peelChance}
             p̂ = 96 / 100 = <strong>96.0%</strong>
           {:else}
-            p̂_adj = (96 − 75) / (100 − 75) = 21 / 25 = <strong>83.9%</strong>
+            {lang === "es" ? "Puntos redondeados" : "Rounded dots"} · 21 / 25 = <strong>84%</strong>
           {/if}
         </div>
       </div>
@@ -401,26 +380,26 @@
     <h3 class="panel-heading">{t.ch2.explorerTitle}</h3>
 
     <div class="btn-row" style="margin-bottom: 14px;">
-      <button type="button" class="btn btn-chip" class:active={activeTab === "stack"} onclick={() => (activeTab = "stack")}>
+      <button type="button" class="btn btn-chip" aria-pressed={activeTab === "stack"} class:active={activeTab === "stack"} onclick={() => (activeTab = "stack")}>
         {t.ch2.tabs.stack}
       </button>
-      <button type="button" class="btn btn-chip" class:active={activeTab === "providers"} onclick={() => (activeTab = "providers")}>
+      <button type="button" class="btn btn-chip" aria-pressed={activeTab === "providers"} class:active={activeTab === "providers"} onclick={() => (activeTab = "providers")}>
         {t.ch2.tabs.providers}
       </button>
-      <button type="button" class="btn btn-chip" class:active={activeTab === "cohorts"} onclick={() => (activeTab = "cohorts")}>
+      <button type="button" class="btn btn-chip" aria-pressed={activeTab === "cohorts"} class:active={activeTab === "cohorts"} onclick={() => (activeTab = "cohorts")}>
         {t.ch2.tabs.cohorts}
       </button>
     </div>
 
     {#if activeTab === "stack"}
       <div class="btn-row" style="margin-bottom: 10px;">
-        <button type="button" class="btn btn-chip" class:active={metricMode === "raw"} onclick={() => (metricMode = "raw")}>
+        <button type="button" class="btn btn-chip" aria-pressed={metricMode === "raw"} class:active={metricMode === "raw"} onclick={() => (metricMode = "raw")}>
           {t.ch2.metricRaw}
         </button>
         <button
           type="button"
           class="btn btn-chip"
-          class:active={metricMode === "chanceCorrected"}
+          aria-pressed={metricMode === "chanceCorrected"}          class:active={metricMode === "chanceCorrected"}
           onclick={() => (metricMode = "chanceCorrected")}
         >
           {t.ch2.metricAdj}
@@ -429,10 +408,13 @@
       {#if metricMode === "chanceCorrected"}
         <p class="panel-sub" style="margin-bottom: 8px; font-size: 0.84rem;">
           {lang === "es"
-            ? "Estimación de fase y QFT (SR) restan su piso de azar (p_U). Para Shor N=15 normalizado contra su techo ideal p_I = 0.5, explora el Capítulo 3."
-            : "Phase estimation and QFT (SR) subtract their random guessing floor (p_U). For Shor N=15 normalized against its p_I = 0.5 ceiling, see Chapter 3."}
+            ? "Solo se muestran estimación de fase y QFT. El capítulo 3 compara Shor con su límite ideal."
+            : "Only phase estimation and QFT appear here. Chapter 3 compares Shor against its own ideal ceiling."}
         </p>
       {/if}
+      <p class="chart-note">{lang === "es"
+        ? "Media por configuración y procesador. A 3 cúbits, la estimación de fase da un 83.85% corregido (83.9% en el artículo)."
+        : "Each chip–configuration pair counts once. Three-qubit phase estimation scores 83.85% after correction (83.9% in the paper)."}</p>
       <EChart option={stackOption} class="chart-box" label={t.ch2.tabs.stack} />
     {:else if activeTab === "providers"}
       <label class="inline-check">
@@ -443,26 +425,26 @@
       <div class="callout warn">{t.ch2.ionqCaveat}</div>
     {:else}
       <div class="btn-row" style="margin-bottom: 12px;">
-        <button type="button" class="btn btn-chip" class:active={providerFilter === "all"} onclick={() => (providerFilter = "all")}>
+        <button type="button" class="btn btn-chip" aria-pressed={providerFilter === "all"} class:active={providerFilter === "all"} onclick={() => (providerFilter = "all")}>
           {t.ch2.cohortFilterAll} (34)
         </button>
-        <button type="button" class="btn btn-chip" class:active={providerFilter === "ibm"} onclick={() => (providerFilter = "ibm")}>
+        <button type="button" class="btn btn-chip" aria-pressed={providerFilter === "ibm"} class:active={providerFilter === "ibm"} onclick={() => (providerFilter = "ibm")}>
           IBM (24)
         </button>
-        <button type="button" class="btn btn-chip" class:active={providerFilter === "rigetti"} onclick={() => (providerFilter = "rigetti")}>
+        <button type="button" class="btn btn-chip" aria-pressed={providerFilter === "rigetti"} class:active={providerFilter === "rigetti"} onclick={() => (providerFilter = "rigetti")}>
           Rigetti (6)
         </button>
-        <button type="button" class="btn btn-chip" class:active={providerFilter === "ionq"} onclick={() => (providerFilter = "ionq")}>
+        <button type="button" class="btn btn-chip" aria-pressed={providerFilter === "ionq"} class:active={providerFilter === "ionq"} onclick={() => (providerFilter = "ionq")}>
           IonQ (4)
         </button>
         <span style="margin-left: auto;" class="btn-row">
-          <button type="button" class="btn btn-chip" class:active={metricMode === "raw"} onclick={() => (metricMode = "raw")}>
+          <button type="button" class="btn btn-chip" aria-pressed={metricMode === "raw"} class:active={metricMode === "raw"} onclick={() => (metricMode = "raw")}>
             {t.ch2.metricRaw}
           </button>
           <button
             type="button"
             class="btn btn-chip"
-            class:active={metricMode === "chanceCorrected"}
+            aria-pressed={metricMode === "chanceCorrected"}            class:active={metricMode === "chanceCorrected"}
             onclick={() => (metricMode = "chanceCorrected")}
           >
             {t.ch2.metricAdj}
@@ -516,7 +498,16 @@
     gap: 12px;
   }
 
+  .reveal-row { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:14px; font-size:.92rem; }
+  .reveal-row div { flex:1 1 260px; }
+  .reveal-row div:empty { display:none; }
+  .chart-note { color:var(--muted); margin:10px 0; font-size:.85rem; }
+
+  .lane-card:disabled { cursor:default; opacity:1; }
+  .lane-card:hover:enabled, .lane-card[aria-pressed="true"] { box-shadow:inset 0 0 0 2px var(--teal); }
+  .lane-card .signal-track,.lane-card .signal-fill,.signal-caption { display:block; }
   .lane-card {
+    text-align:left; color:inherit; cursor:pointer;
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);

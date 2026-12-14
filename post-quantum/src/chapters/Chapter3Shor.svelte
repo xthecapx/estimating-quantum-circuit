@@ -2,16 +2,17 @@
   import EChart from "../lib/charts/EChart.svelte";
   import { palette, type EChartsCoreOption, type EChartsType } from "../lib/charts/echarts";
   import { PUBLICATION } from "../lib/data/publication";
-  import type { Lang, PaperData } from "../lib/data/types";
+  import type { Lang, PaperData, ShorDetailRow } from "../lib/data/types";
   import { availableCountingWidths, findShorRow, shorSeriesByBase } from "../lib/domain/shor";
   import { dict } from "../lib/i18n";
 
   interface Props {
     data: PaperData;
     lang: Lang;
+    onInspect: (row: ShorDetailRow) => void;
   }
 
-  let { data, lang }: Props = $props();
+  let { data, lang, onInspect }: Props = $props();
   const t = $derived(dict(lang));
 
   // Part A: Blindfold test controls
@@ -28,6 +29,16 @@
   });
 
   const activeRow = $derived(findShorRow(data.shorDetail, selectedBackend, selectedBase, selectedM));
+
+  const es = $derived(lang === "es");
+  const chip = $derived(selectedBackend === "ibm_fez" ? "IBM Fez" : "IBM Kingston");
+  let pooled = $state(false);
+  const above = $derived(activeRow?.normSignalCiLo != null && activeRow.normSignalCiLo > 0);
+  const below = $derived(activeRow?.normSignalCiHi != null && activeRow.normSignalCiHi < 0);
+  const conclusion = $derived(above
+    ? es ? "El circuito superó al azar." : "The circuit beat random guessing."
+    : below ? es ? "El circuito quedó por debajo del azar." : "The circuit scored below guessing."
+    : es ? "No hay una ventaja clara frente al azar." : "No clear advantage over guessing.");
 
   // Part B: Kingston protocol control switches (Fig. 3b)
   let twirlingOn = $state(true);
@@ -59,14 +70,15 @@
 
   // Fig. 3a ECharts option
   const fig3aOption = $derived.by<EChartsCoreOption>(() => {
-    const a4 = shorSeriesByBase(data.shorDetail, 4);
-    const a2 = shorSeriesByBase(data.shorDetail, 2);
-    const a7 = shorSeriesByBase(data.shorDetail, 7);
+    const rows = pooled ? data.shorDetail : data.shorDetail.filter(r => r.backend === selectedBackend);
+    const a4 = shorSeriesByBase(rows, 4);
+    const a2 = shorSeriesByBase(rows, 2);
+    const a7 = shorSeriesByBase(rows, 7);
 
     return {
       tooltip: { trigger: "axis", valueFormatter: (v: unknown) => `${v}%` },
-      legend: { bottom: 2, textStyle: { fontSize: 12 } },
-      grid: { top: 26, left: 56, right: 24, bottom: 78 },
+      legend: { type:"scroll", bottom: 2, textStyle: { fontSize: 12 } },
+      grid: { top: 26, left: 42, right: 16, bottom: 78 },
       xAxis: {
         type: "value",
         min: 2,
@@ -84,17 +96,18 @@
       },
       series: [
         {
-          name: "a = 4 (order 2)",
+          name: "a = 4",
+          emphasis: { focus: "series" },
+          symbolSize: selectedBase === 4 ? 11 : 6,
+          itemStyle: { opacity: selectedBase === 4 ? 1 : 0.6, color: palette.green },
           type: "line",
           data: a4.map((p) => [p.m, p.meanPct]),
-          symbolSize: 8,
           lineStyle: { width: 2.8, color: palette.green },
-          itemStyle: { color: palette.green },
           markLine: {
             silent: true,
             symbol: "none",
             lineStyle: { type: "dotted", color: "#555", width: 1.5 },
-            data: [{ yAxis: 0 }],
+            data: [{ yAxis: 0 }, { xAxis: selectedM, label: { show: false } }],
             label: {
               position: "insideEndTop",
               distance: 4,
@@ -105,20 +118,22 @@
           },
         },
         {
-          name: "a = 2 (order 4)",
+          name: "a = 2",
+          emphasis: { focus: "series" },
+          symbolSize: selectedBase === 2 ? 11 : 6,
+          itemStyle: { opacity: selectedBase === 2 ? 1 : 0.6, color: palette.blue },
           type: "line",
           data: a2.map((p) => [p.m, p.meanPct]),
-          symbolSize: 8,
           lineStyle: { width: 2.6, color: palette.blue },
-          itemStyle: { color: palette.blue },
         },
         {
-          name: "a = 7 (order 4)",
+          name: "a = 7",
+          emphasis: { focus: "series" },
+          symbolSize: selectedBase === 7 ? 11 : 6,
+          itemStyle: { opacity: selectedBase === 7 ? 1 : 0.6, color: palette.vermilion },
           type: "line",
           data: a7.map((p) => [p.m, p.meanPct]),
-          symbolSize: 8,
           lineStyle: { width: 2.6, color: palette.vermilion },
-          itemStyle: { color: palette.vermilion },
         },
       ],
     };
@@ -145,8 +160,8 @@
           return `<strong>${labels[idx].replace("\n", " ")}</strong><br/>Mean: ${(arm.mean_signal * 100).toFixed(1)}%<br/>Range: [${(arm.min_signal * 100).toFixed(1)}%, ${(arm.max_signal * 100).toFixed(1)}%]`;
         },
       },
-      grid: { top: 24, left: 56, right: 22, bottom: 54 },
-      xAxis: { type: "category", data: labels },
+      grid: { top: 28, left: 38, right: 8, bottom: 68 },
+      xAxis: { type: "category", data: labels, axisLabel: {interval: 0, fontSize: 11, rotate: 24} },
       yAxis: {
         type: "value",
         min: -12,
@@ -156,7 +171,7 @@
       series: [
         {
           type: "bar",
-          barWidth: 44,
+          barMaxWidth: 44,
           data: keys.map((k, idx) => ({
             value: Number((arms[k].mean_signal * 100).toFixed(1)),
             itemStyle: {
@@ -246,11 +261,9 @@
   <!-- Part A: Blindfold Firing Range + Circuit Controls -->
   <div class="panel">
     <h3 class="panel-heading">{t.ch3.rangeTitle}</h3>
-    <p class="panel-sub">
-      {lang === "es"
-        ? "Cómo funciona en simple: Shor busca el ciclo oculto (orden r) de a^x mod 15. Un registro contador M más grande actúa como una regla más fina, pero exige circuitos más largos y ruidosos."
-        : "How it works in plain English: Shor finds the hidden repeating cycle (order r) of a^x mod 15. A wider counting register M gives a finer ruler, but requires deeper, noisier circuits."}
-    </p>
+    <p class="panel-sub">{es
+      ? "Cambia la base de 4 a 7. Observa cómo varían el número de compuertas y la probabilidad de acertar por azar."
+      : "Switch from base 4 to base 7. Watch how the gate count and the chance of guessing correctly both change."}</p>
 
     <div class="shor-controls">
       <div>
@@ -260,7 +273,7 @@
             <button
               type="button"
               class="base-card"
-              class:active={selectedBase === opt.a}
+              aria-pressed={selectedBase === opt.a}              class:active={selectedBase === opt.a}
               onclick={() => (selectedBase = opt.a as 2 | 4 | 7)}
             >
               <strong>{opt.title}</strong>
@@ -278,7 +291,7 @@
               <button
                 type="button"
                 class="btn btn-chip"
-                class:active={selectedM === m}
+                aria-pressed={selectedM === m}                class:active={selectedM === m}
                 onclick={() => (selectedM = m)}
               >
                 M = {m} ({m + 4}q)
@@ -293,18 +306,18 @@
             <button
               type="button"
               class="btn btn-chip"
-              class:active={selectedBackend === "ibm_fez"}
+              aria-pressed={selectedBackend === "ibm_fez"}              class:active={selectedBackend === "ibm_fez"}
               onclick={() => (selectedBackend = "ibm_fez")}
             >
-              ibm_fez
+              IBM Fez
             </button>
             <button
               type="button"
               class="btn btn-chip"
-              class:active={selectedBackend === "ibm_kingston"}
+              aria-pressed={selectedBackend === "ibm_kingston"}              class:active={selectedBackend === "ibm_kingston"}
               onclick={() => (selectedBackend = "ibm_kingston")}
             >
-              ibm_kingston
+              IBM Kingston
             </button>
           </div>
         </div>
@@ -312,10 +325,16 @@
     </div>
 
     {#if activeRow}
+      <div class="finding" class:above class:below role="status">
+        <strong>{conclusion}</strong>
+        <span>{chip} · {(activeRow.rawSuccessMean * 100).toFixed(2)}% {es ? "medido frente a" : "measured vs."}
+          {(activeRow.uniformBaseline * 100).toFixed(2)}% {es ? "por azar" : "by chance"} · {activeRow.jobs} {es ? "ejecuciones" : "jobs"}</span>
+      </div>
+
       <!-- Visual Circuit Gate-Count Bar -->
       <div class="depth-strip">
         <span class="mono">
-          <strong>{activeRow.configId}</strong> · {activeRow.totalQubits}q · {activeRow.twoQGates} 2Q gates · depth {activeRow.depth} · n = {activeRow.jobs} jobs
+          <strong>{activeRow.configId}</strong> · {activeRow.totalQubits}q · {activeRow.twoQGates} {es ? "compuertas 2Q" : "two-qubit gates"} · {es ? "profundidad" : "depth"} {activeRow.depth}
         </span>
         <div class="depth-bar-track" aria-hidden="true">
           <div
@@ -347,33 +366,44 @@
           </div>
         </div>
 
-        <div class="range-card highlight" class:positive={activeRow.normSignalMean > 0.05} class:flat={activeRow.normSignalMean <= 0.05}>
+        <div class="range-card highlight" class:positive={above} class:flat={below}>
           <span class="range-lbl">{t.ch3.signalCard}</span>
           <div class="range-val big mono">
             {activeRow.normSignalMean >= 0 ? "+" : ""}{(activeRow.normSignalMean * 100).toFixed(1)}%
           </div>
           {#if activeRow.normSignalCiLo !== null && activeRow.normSignalCiHi !== null}
             <div class="ci-line mono">
-              95% CI [{(activeRow.normSignalCiLo * 100).toFixed(1)}%, {(activeRow.normSignalCiHi * 100).toFixed(1)}%]
+              {es ? "IC 95%" : "95% CI"} [{(activeRow.normSignalCiLo * 100).toFixed(1)}%, {(activeRow.normSignalCiHi * 100).toFixed(1)}%]
             </div>
           {/if}
           <p class="signal-help">{t.ch3.signalHelp}</p>
         </div>
       </div>
 
-      {#if activeRow.normSignalMean <= 0.02}
-        <div class="callout capture">
-          <strong>🧲 {t.ch3.t1MagnetTitle}</strong> {t.ch3.t1MagnetDesc}
-        </div>
-      {:else}
-        <div class="callout">
-          {t.ch3.smolinNote}
-        </div>
-      {/if}
+      <details class="lab-details">
+        <summary>{es ? "Cómo interpretar la señal" : "How to read the signal"}</summary>
+        <p>{es
+          ? "Comparamos la tasa medida con el azar y con el 50% del circuito ideal. Si el intervalo de la señal incluye cero, estas pruebas no demuestran una ventaja."
+          : "We compare measured success with guessing and the ideal circuit’s 50% success rate. If the signal interval includes zero, these runs leave the advantage uncertain."}</p>
+        {#if activeRow.normSignalMean < 0}
+          <p><strong>{t.ch3.t1MagnetTitle}</strong> {t.ch3.t1MagnetDesc}</p>
+        {:else if selectedBase === 4}
+          <p>{t.ch3.smolinNote}</p>
+        {/if}
+        <button type="button" class="btn btn-chip" onclick={() => activeRow && onInspect(activeRow)}>
+          {es ? "Ver el cálculo en el capítulo 6" : "See this calculation in Chapter 6"} ↓
+        </button>
+      </details>
     {/if}
 
     <div style="margin-top: 18px;">
-      <EChart option={fig3aOption} class="chart-box-sm" label="Shor N=15 historical normalized signal across counting register M" />
+      <div class="btn-row">
+        <button type="button" class="btn btn-chip" aria-pressed={!pooled} class:active={!pooled} onclick={() => pooled = false}>{chip}</button>
+        <button type="button" class="btn btn-chip" aria-pressed={pooled} class:active={pooled} onclick={() => pooled = true}>
+          {es ? "Media de los chips disponibles" : "Mean across available chips"}
+        </button>
+      </div>
+      <EChart option={fig3aOption} class="chart-box-sm" label={(es ? "Señal normalizada · " : "Normalized signal · ") + (pooled ? "IBM" : chip)} />
     </div>
   </div>
 
@@ -390,7 +420,7 @@
             type="button"
             class="toggle-switch"
             class:on={twirlingOn}
-            aria-pressed={twirlingOn}
+            aria-label={t.ch3.switchTwirling} aria-pressed={twirlingOn}
             onclick={() => (twirlingOn = !twirlingOn)}
           >
             <span class="knob"></span>
@@ -404,7 +434,7 @@
             type="button"
             class="toggle-switch"
             class:on={ddOn}
-            aria-pressed={ddOn}
+            aria-label={t.ch3.switchDd} aria-pressed={ddOn}
             onclick={() => (ddOn = !ddOn)}
           >
             <span class="knob"></span>
@@ -412,12 +442,13 @@
           </button>
         </div>
 
-        <div class="readout-box">
+        <div class="readout-box" role="status">
+          <span>{t.ch3.signalCard}</span>
           <div class="readout-val mono">
             {activeArm.mean_signal >= 0 ? "+" : ""}{(activeArm.mean_signal * 100).toFixed(1)}%
           </div>
           <div class="readout-meta mono">
-            n = {activeArm.jobs} · range [{(activeArm.min_signal * 100).toFixed(1)}%, {(activeArm.max_signal * 100).toFixed(1)}%]
+            n = {activeArm.jobs} · {es ? "rango" : "range"} [{(activeArm.min_signal * 100).toFixed(1)}%, {(activeArm.max_signal * 100).toFixed(1)}%]
           </div>
         </div>
 
@@ -448,6 +479,12 @@
 </section>
 
 <style>
+  .finding { display:grid; gap:3px; padding:14px 16px; background:var(--teal-soft); border-left:4px solid var(--teal); border-radius:6px; margin-bottom:12px; }
+  .finding.above { background:var(--review-soft); border-color:var(--review); }
+  .finding.below { background:var(--capture-soft); border-color:var(--capture); }
+  .finding strong { font:700 1.22rem Georgia,serif; }
+  .finding span { font-size:.87rem; color:var(--muted); }
+  .control-deck > * { min-width:0; }
   .shor-controls {
     display: flex;
     flex-direction: column;
@@ -610,7 +647,7 @@
 
   .control-deck {
     display: grid;
-    grid-template-columns: 1fr 1.25fr;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.25fr);
     gap: 20px;
     align-items: center;
   }
@@ -727,5 +764,16 @@
     font-size: 0.78rem;
     color: var(--muted);
     text-align: center;
+  }
+  @media(max-width:760px){
+    .base-card { padding:8px 10px; gap:1px; font-size:.87rem; }
+    .base-card span { font-size:.75rem; }
+    .switch-row { gap:7px; padding:10px; }
+    .toggle-switch { flex-shrink:0; }
+    .firing-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .range-card { padding:9px; min-width:0; }
+    .range-card.highlight { grid-column:1/-1; }
+    .range-val { font-size:1.15rem; }
+    .shot-grid { grid-template-columns:repeat(10,minmax(0,1fr)); gap:2px; }
   }
 </style>

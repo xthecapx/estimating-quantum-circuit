@@ -23,6 +23,13 @@ describe("Paper data invariants", () => {
     expect(paperData.runtimeCohorts.reduce((s, r) => s + r.jobs, 0)).toBe(2919);
   });
 
+  it("uses configuration-weighted phase estimates in the IBM explorer", () => {
+    const point = paperData.ibmOrderFindingCurves.phaseEstimation[0];
+    expect(point.qubits).toBe(3);
+    expect(point.rawMean).toBeCloseTo(0.95961792, 4);
+    expect(point.chanceCorrMean).toBeCloseTo(0.83847191, 4);
+  });
+
   it("curated tables match paper structure (8 modules, 9 studies, 6 scale rows)", () => {
     expect(SECURITY_MODULES.map((m) => m.id)).toEqual(["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"]);
     expect(PUBLISHED_STUDIES).toHaveLength(9);
@@ -92,6 +99,21 @@ describe("Mosca X + Y > Z sensitivity engine", () => {
     expect(defended.atRisk).toBe(false);
     expect(defended.moduleStates.M1).toBe("mitigated");
     expect(defended.moduleStates.M3).toBe("mitigated");
+  });
+
+  it("uses the last modeled exposure in the verdict, sweep and brief", () => {
+    const scenario = {
+      secrecyYears: 20, migrationYears: 5, horizonYears: 12,
+      hybridTlsM1: true, rewrapArchivesM2M5: true, stagePkiSigningM3M4: false, auditSymmetricM6M8: false,
+    };
+    expect(evaluateMosca(scenario)).toMatchObject({
+      archiveExposureEnd: 13, effectiveTotal: 13, atRisk: true, overlapYears: 1,
+    });
+    expect(runHorizonSweep(scenario).find(row => row.z === 12)?.overlapYears).toBe(1);
+    expect(buildMigrationMarkdownBrief(scenario, "en")).toContain("13 years (1 yr overlap)");
+    for (const horizonYears of [13, 14]) {
+      expect(evaluateMosca({...scenario, horizonYears}).atRisk).toBe(false);
+    }
   });
 
   it("sweeps all 4 horizons and builds bilingual Markdown briefs", () => {

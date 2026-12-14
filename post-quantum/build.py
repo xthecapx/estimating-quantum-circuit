@@ -221,22 +221,23 @@ def build() -> None:
         raise ValueError(f"Runtime cohort jobs sum to {total_runtime_jobs}, expected 2919")
 
     # Derive IBM order-finding stack curves (Fig. 2a) directly from artifacts + SR QFT
-    pe_by_q: dict[int, list[float]] = {}
-    pe_adj_by_q: dict[int, list[float]] = {}
+    # The CSV stores per-chip means over configurations. Weight each mean by
+    # its configuration count to reproduce Figure 2a's chip/configuration unit.
+    pe_by_q: dict[int, list[dict]] = {}
     for row in qft_qpe_scaling:
-        if row["provider"] == "ibm" and row["algorithm"] == "PHASE-ESTIMATION" and row["qubits"] is not None:
-            if row["rawSuccessMean"] is not None:
-                pe_by_q.setdefault(row["qubits"], []).append(row["rawSuccessMean"])
-            if row["chanceCorrMean"] is not None:
-                pe_adj_by_q.setdefault(row["qubits"], []).append(row["chanceCorrMean"])
+        if row["provider"] == "ibm" and row["algorithm"] == "PHASE-ESTIMATION":
+            pe_by_q.setdefault(row["qubits"], []).append(row)
+
+    def config_mean(rows: list[dict], metric: str) -> float:
+        return round(sum(r[metric] * r["configs"] for r in rows) / sum(r["configs"] for r in rows), 6)
 
     pe_ibm_curve = [
         {
             "qubits": q,
-            "rawMean": round(sum(pe_by_q[q]) / len(pe_by_q[q]), 6),
-            "chanceCorrMean": round(sum(pe_adj_by_q[q]) / len(pe_adj_by_q[q]), 6),
+            "rawMean": config_mean(rows, "rawSuccessMean"),
+            "chanceCorrMean": config_mean(rows, "chanceCorrMean"),
         }
-        for q in sorted(pe_by_q)
+        for q, rows in sorted(pe_by_q.items())
     ]
 
     shor_a4_by_q: dict[int, list[float]] = {}

@@ -17,6 +17,7 @@
   let data = $state<PaperData | null>(null);
   let error = $state<string | null>(null);
   let scrollPct = $state(0);
+  let proof = $state<Chapter6Proof>();
   let activeChapter = $state("ch0");
   let sectionProgress = $state<number[]>([0, 0, 0, 0, 0, 0, 0]);
 
@@ -185,7 +186,7 @@
         onSelectModule={appState.setSelectedModule}
       />
       <Chapter2Decay {data} lang={appState.lang} />
-      <Chapter3Shor {data} lang={appState.lang} />
+      <Chapter3Shor {data} lang={appState.lang} onInspect={(row) => proof?.inspect(row)} />
       <Chapter4Gap {data} lang={appState.lang} />
       <Chapter5Mosca
         lang={appState.lang}
@@ -194,7 +195,7 @@
         onApplyPreset={appState.applyMoscaPreset}
         onUpdateControls={appState.updateMosca}
       />
-      <Chapter6Proof {data} lang={appState.lang} />
+      <Chapter6Proof bind:this={proof} {data} lang={appState.lang} />
     {/if}
   </main>
 </div>

@@ -181,7 +181,7 @@
         </a>
       {/if}
       <a class="hero-btn accent" href="#ch1">
-        {lang === "es" ? "Comenzar simulación ↓" : "Start live simulation ↓"}
+        {lang === "es" ? "Seguir una solicitud ↓" : "Follow a sample request ↓"}
       </a>
     </div>
 
@@ -723,7 +723,7 @@
     border: 1px solid var(--line);
     border-radius: 999px;
     padding: 5px 11px;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   .trap-slider-shell {
@@ -1160,5 +1160,13 @@
     text-align: right;
     font-weight: 700;
     color: var(--ink);
+  }
+  @media(max-width:640px) {
+    .trap-hint, .map-desc { display:none; }
+    .map-card { padding:12px; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; align-items:center; }
+    .map-arrow { display:none; }
+    .map-paper-tag { grid-column:2; }
+    .map-card-top,.map-title,.map-paper-tag { margin:0; }
+    .map-grid { gap:8px; }
   }
 </style>

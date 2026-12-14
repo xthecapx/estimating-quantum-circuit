@@ -705,3 +705,15 @@ table.data-table tr:last-child td {
     animation: none !important;
   }
 }
+
+/* Shared disclosures keep the primary result and controls together. */
+.lab-details { margin-top:14px; border-top:1px solid var(--line); font-size:.9rem; }
+.lab-details summary { padding:12px 0; font-weight:650; color:var(--teal); cursor:pointer; }
+.lab-details p { margin:0 0 8px; color:var(--muted); }
+.panel, .panel > *, .grid-2 > *, .grid-3 > * { min-width:0; }
+@media(max-width:640px) {
+  .panel { padding:14px; margin-bottom:16px; }
+  .chapter-lead { font-size:.95rem; margin-bottom:18px; }
+  .btn { white-space:normal; min-height:42px; }
+  .panel { overflow-wrap:anywhere; }
+}

@@ -110,7 +110,7 @@ test.describe("Post-quantum interactive light companion", () => {
     await fab.getByRole("button", { name: /Next/i }).click(); // Step 7 Shor
     await fab.getByRole("button", { name: /Next/i }).click(); // Step 8 Grover
     await fab.getByRole("button", { name: /Enable PQC/i }).click(); // Step 9 PQC Shields
-    await expect(ch1.getByText(/Outer PQC wrapper holds/i)).toBeVisible();
+    await expect(ch1.getByText(/new wrapper protects future backups/i)).toBeVisible();
     if (isDesktop) expect(Math.abs((await getCanvasDocTop()) - initialDocTop)).toBeLessThanOrEqual(1);
     await expect(fab.getByRole("button", { name: /Replay/i })).toBeVisible();
 
@@ -140,40 +140,55 @@ test.describe("Post-quantum interactive light companion", () => {
     expect(stationOverflows).toEqual([]);
 
     // Chapter 2: Gate-depth race + Reset + 100-dot guessing floor + ECharts explorer
-    await page.getByRole("button", { name: /Run Signal Pulse/i }).click();
+    await page.getByRole("button", { name: /Show results/i }).click();
+    await expect(page.locator(".lane-card[aria-pressed=true]")).toHaveCount(0);
     await expect(page.getByText(/81\.8% measured success/i)).toBeVisible();
     await page.getByRole("button", { name: /Reset/i }).click();
-    await page.getByRole("button", { name: /Peel Away Random Luck/i }).click();
+    await page.locator(".lane-card").first().click();
+    await page.getByRole("button", { name: /Show results/i }).click();
+    await expect(page.getByText("You picked the highest score.", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: /Remove the guessing baseline/i }).click();
     await expect(page.getByText(/83\.9% Chance-Corrected/i)).toBeVisible();
     await page.getByRole("button", { name: /Across Providers/i }).click();
     await expect(page.getByText(/IonQ Forte-1 ran 1 exploratory/i)).toBeVisible();
 
     // Chapter 3: Shor N=15 blindfold range + Kingston switches
     await page.getByRole("button", { name: /a = 7/i }).click();
-    await expect(page.getByText(/Why can signal dip below 0%/i)).toBeVisible();
+    await expect(page.getByText(/No clear advantage over guessing/i)).toBeVisible();
 
     const ch3 = page.locator("#ch3");
+    await ch3.getByText("How to read the signal").click();
+    await ch3.getByRole("button", { name: /See this calculation/ }).click();
+    await expect(page.locator("#ch6 .btn-chip.active")).toContainText("IBM Fez · a=7, M=3");
+    await ch3.getByRole("button", { name: "IBM Kingston", exact: true }).first().click();
+    await expect(ch3.locator(".finding")).toContainText("scored below guessing");
     const switches = ch3.locator("button.toggle-switch");
     await switches.nth(0).click();
     await switches.nth(1).click();
     await expect(ch3.locator(".readout-val")).toContainText("+72.1%");
 
     // Chapter 4: Zoom turnaround + Headline X-Ray All
-    await page.getByRole("button", { name: /Magnify the 0\.27 s Quantum Sliver/i }).click();
+    await page.getByRole("button", { name: /Inspect the 4\.92 s active window/i }).click();
     await expect(page.getByText(/Zoomed into the 4\.92 s active job window/i)).toBeVisible();
-    await page.getByRole("button", { name: /X-Ray all visible/i }).click();
-    await expect(page.getByText(/What made it scale:/i).first()).toBeVisible();
+    await page.getByRole("button", { name: /Expand all/i }).click();
+    await expect(page.getByText(/How it worked/i).first()).toBeVisible();
 
     // Chapter 5: Interactive mini M1-M8 chips + Preview brief + Defenses close overlap
     const ch5 = page.locator("#ch5");
-    await expect(ch5.getByText(/Retroactive exposure window detected/i)).toBeVisible();
+    await expect(ch5.getByText(/10 yr of overlap/i)).toBeVisible();
     await ch5.locator(".mini-m-chip").first().click(); // Activates M1 hybrid TLS
     const checkboxes = ch5.locator(".defense-item input[type='checkbox']");
     expect(await checkboxes.nth(0).isChecked()).toBe(true);
-    for (let i = 1; i < 4; i++) {
+    await checkboxes.nth(1).check();
+    const horizon = ch5.getByRole("slider").last();
+    await horizon.fill("12");
+    await expect(ch5.locator(".verdict-title")).toContainText("1 yr of overlap");
+    await expect(ch5.locator(".verdict-nums")).toContainText("Plan 13");
+    await horizon.fill("15");
+    for (let i = 2; i < 4; i++) {
       await checkboxes.nth(i).check();
     }
-    await expect(ch5.getByText(/Covered under this tested horizon Z/i)).toBeVisible();
+    await expect(ch5.getByText(/No overlap in this scenario/i)).toBeVisible();
     await ch5.getByRole("button", { name: /Preview brief/i }).click();
     await expect(ch5.locator("textarea.brief-preview")).toBeVisible();
 
@@ -256,4 +271,27 @@ test.describe("Post-quantum interactive light companion", () => {
     const moved = Math.hypot((box2!.x - box1!.x), (box2!.y - box1!.y));
     expect(moved).toBeGreaterThan(2);
   });
+});
+
+test("map follows each station and language reflows at phone width @narrow", async ({page}) => {
+  await page.goto("./");
+  await expect(page.locator("#ch1 .comm-svg")).toBeVisible();
+  await page.setViewportSize({width:390, height:844});
+  const selected = page.locator("#ch1 .station-node.selected");
+  for (const name of ["Session Gatekeeper", "Live Database", "15-Year Backup Locker"]) {
+    await page.locator("#ch1 .fab-primary").click();
+    await expect(selected).toHaveAttribute("aria-label", name);
+    await expect.poll(() => selected.evaluate(el => {
+      const node = el.getBoundingClientRect();
+      const box = el.closest(".svg-wrap")!.getBoundingClientRect();
+      return node.left >= box.left && node.right <= box.right;
+    })).toBe(true);
+  }
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  await expect.poll(overflow).toBe(0);
+  await page.locator(".rail-icon-btn.lang").click();
+  await expect(page.locator("#ch5 .verdict-title")).toContainText("solapamiento");
+  await expect.poll(overflow).toBe(0);
+  await page.setViewportSize({width:320,height:640});
+  await expect.poll(overflow).toBe(0);
 });

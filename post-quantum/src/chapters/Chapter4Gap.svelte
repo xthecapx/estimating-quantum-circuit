@@ -21,7 +21,7 @@
 
   // Part B: Table 5 Headline X-Ray
   let studyFilter = $state<"ALL" | PublishedStudy["algorithm"]>("ALL");
-  let xrayOpen = $state<Record<string, boolean>>({});
+  let xrayOpen = $state<Record<string, boolean>>({ [PUBLISHED_STUDIES[0].id]: true });
 
   const visibleStudies = $derived(
     PUBLISHED_STUDIES.filter((s) => studyFilter === "ALL" || s.algorithm === studyFilter),
@@ -47,13 +47,16 @@
   // Part C: Table 6 Multi-Zoom Scale Bridge
   let zoomIdx = $state(2); // 0 = empirical, 1 = ECC-256, 2 = RSA-2048
 
-  const scaleOption = $derived.by<EChartsCoreOption>(() => {
-    const visible =
+  const visible = $derived(
       zoomIdx === 0
         ? FTQC_ESTIMATES.filter((e) => e.kind === "empirical")
         : zoomIdx === 1
           ? FTQC_ESTIMATES.filter((e) => e.qubitsNumeric <= 25000)
-          : FTQC_ESTIMATES;
+          : FTQC_ESTIMATES,
+  );
+  let scaleWidth = $state(0);
+  const scaleOption = $derived.by<EChartsCoreOption>(() => {
+
 
     return {
       tooltip: {
@@ -66,7 +69,7 @@
           return `<strong>${pick(row.label, lang)}</strong><br/>${row.qubitsDisplay}<br/><em>${row.source}</em>`;
         },
       },
-      grid: { top: 18, left: 210, right: 185, bottom: 44 },
+      grid: { top: 10, left: 210, right: 200, bottom: 45 },
       xAxis: {
         type: zoomIdx === 0 ? "value" : "log",
         min: zoomIdx === 0 ? 0 : 1,
@@ -79,6 +82,7 @@
             : lang === "es"
               ? "Cúbits físicos (escala log)"
               : "Physical qubits (log scale)",
+        axisLabel: { hideOverlap:true, fontSize:11 },
         nameLocation: "middle",
         nameGap: 26,
       },
@@ -102,8 +106,12 @@
           label: {
             show: true,
             position: "right",
+            align: "left",
             fontSize: 11,
-            formatter: (p: { dataIndex: number }) => visible[p.dataIndex]?.qubitsDisplay ?? "",
+            formatter: (p: { dataIndex: number }) => {
+              const row = visible[p.dataIndex];
+              return row.qubitsDisplay;
+            },
           },
         },
       ],
@@ -134,10 +142,10 @@
     <p class="panel-sub">{t.ch4.partALead}</p>
 
     <div class="btn-row" style="margin-bottom: 14px;">
-      <button type="button" class="btn btn-chip" class:active={!zoomedIn} onclick={() => (zoomedIn = false)}>
+      <button type="button" class="btn btn-chip" aria-pressed={!zoomedIn} class:active={!zoomedIn} onclick={() => (zoomedIn = false)}>
         {t.ch4.zoomOutBtn}
       </button>
-      <button type="button" class="btn btn-chip" class:active={zoomedIn} onclick={() => (zoomedIn = true)}>
+      <button type="button" class="btn btn-chip" aria-pressed={zoomedIn} class:active={zoomedIn} onclick={() => (zoomedIn = true)}>
         🔍 {t.ch4.zoomInBtn}
       </button>
     </div>
@@ -205,27 +213,28 @@
         <button
           type="button"
           class="btn btn-chip"
-          class:active={studyFilter === alg}
+          aria-pressed={studyFilter === alg}          class:active={studyFilter === alg}
           onclick={() => (studyFilter = alg as "ALL" | PublishedStudy["algorithm"])}
         >
           {alg === "ALL" ? t.ch4.filterAll : alg}
         </button>
       {/each}
       <button type="button" class="btn btn-chip" style="margin-left: auto;" onclick={toggleAllXray}>
-        🩻 {allXrayOpen
+        {allXrayOpen
           ? lang === "es"
             ? "Ocultar todos"
-            : "Hide all X-Rays"
+            : "Collapse all"
           : lang === "es"
-            ? "Ver todos los Rayos X"
-            : "X-Ray all visible"}
+            ? "Ver todos los detalles"
+            : "Expand all"}
       </button>
     </div>
 
-    <div class="grid-3">
+    <div class="study-list">
       {#each visibleStudies as study}
         {@const open = Boolean(xrayOpen[study.id])}
         <article class="study-card" class:xray-active={open}>
+          <div class="study-summary">
           <div class="study-top">
             <span class="badge review">{study.algorithm}</span>
             {#if study.preprint}
@@ -234,16 +243,17 @@
           </div>
           <h4 class="study-headline">{pick(study.headline, lang)}</h4>
           <p class="study-meta">{study.authors} ({study.year}) · {study.processor}</p>
-          <p class="study-result">{pick(study.result, lang)}</p>
+          </div>
 
-          <button type="button" class="btn btn-chip" onclick={() => toggleXray(study.id)}>
-            🩻 {open ? t.ch4.xrayClose : t.ch4.xrayOpen}
+          <button type="button" class="btn btn-chip" aria-expanded={open} onclick={() => toggleXray(study.id)}>
+            {open ? t.ch4.xrayClose : t.ch4.xrayOpen}
           </button>
 
           {#if open}
+            <p class="study-result">{pick(study.result, lang)}</p>
             <div class="xray-box">
-              <p><strong>{t.ch4.xrayHiddenLabel}</strong> {pick(study.xrayCondition, lang)}</p>
-              <p><strong>{t.ch4.xrayGapLabel}</strong> {pick(study.whyNotGeneral, lang)}</p>
+              <p><strong>{t.ch4.xrayHiddenLabel}</strong> · {pick(study.xrayCondition, lang)}</p>
+              <p><strong>{t.ch4.xrayGapLabel}</strong> · {pick(study.whyNotGeneral, lang)}</p>
             </div>
           {/if}
         </article>
@@ -261,7 +271,7 @@
         <button
           type="button"
           class="btn btn-chip"
-          class:active={zoomIdx === idx}
+          aria-pressed={zoomIdx === idx}          class:active={zoomIdx === idx}
           onclick={() => (zoomIdx = idx)}
         >
           {zl.label}
@@ -269,9 +279,25 @@
       {/each}
     </div>
 
-    <EChart option={scaleOption} class="chart-box-sm" label="Empirical unencoded qubits versus conditional fault-tolerant cryptanalytic estimates" />
+    <div bind:clientWidth={scaleWidth}>
+      {#if scaleWidth < 720}
+        <div class="scale-list">
+          {#each visible as item}
+            <div>
+              <strong>{pick(item.label, lang)}</strong>
+              <span>{lang === "es" ? item.qubitsDisplay.replace("physical","físicos").replace("logical","lógicos").replace("unencoded","sin codificación") : item.qubitsDisplay}</span>
+              <div class="scale-track"><div class:estimate={item.kind !== "empirical"}
+                style:width={(zoomIdx === 0 ? item.qubitsNumeric / 15 : Math.log(item.qubitsNumeric) / Math.log(zoomIdx === 1 ? 40000 : 1500000)) * 100 + "%"}></div></div>
+              <small>{item.source}</small>
+            </div>
+          {/each}
+          <small>{lang === "es" ? "Cúbits físicos" : "Physical qubits"} · {zoomIdx === 0 ? "linear" : "log"}</small>
+        </div>
+      {:else}
+        <EChart option={scaleOption} class="chart-box-sm" label={lang === "es" ? "Cúbits medidos y estimaciones" : "Measured circuits and conditional qubit estimates"} />
+      {/if}
+    </div>
 
-    <!-- Physical vs Logical Qubit Packaging Diagram + 4 Milestones -->
     <div class="scale-extras">
       <div class="packaging-card">
         <h4>{t.ch4.physVsLogTitle}</h4>
@@ -459,16 +485,28 @@
     margin: 10px 0 0;
   }
 
+  .scale-list { display:grid; gap:14px; font-size:.87rem; }
+  .scale-list span { display:block; color:var(--muted); }
+  .scale-track { background:var(--surface-tint); margin:5px 0; border-radius:3px; }
+  .scale-track div { height:9px; background:var(--teal); border-radius:3px; }
+  .scale-track .estimate { background:var(--capture); }
+  .study-list { display:grid; gap:8px; }
+  .study-summary { display:grid; gap:4px; }
   .study-card {
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    padding: 12px 14px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:10px;
   }
-
+  .study-result,.xray-box { grid-column:1/-1; }
+  @media(max-width:640px){
+    .study-card { grid-template-columns:minmax(0,1fr); }
+    .seg-overhead span, .seg-active-rest span { display:none; }
+  }
   .study-card.xray-active {
     background: var(--surface);
     border-color: var(--teal);

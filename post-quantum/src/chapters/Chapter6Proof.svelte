@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import CiteModal from "../components/CiteModal.svelte";
   import { PUBLICATION } from "../lib/data/publication";
-  import type { Lang, PaperData } from "../lib/data/types";
+  import type { Lang, PaperData, ShorDetailRow } from "../lib/data/types";
   import { chanceCorrectedSuccess, shorNormalizedSignalPct } from "../lib/domain/shor";
   import { dict } from "../lib/i18n";
 
@@ -60,7 +61,22 @@
     },
   ];
 
-  const activeSample = $derived(formulaSamples[sampleIdx]);
+  let selected = $state<ShorDetailRow>();
+  let inspector: HTMLHeadingElement;
+  export async function inspect(row: ShorDetailRow) {
+    selected = row;
+    sampleIdx = -1;
+    await tick();
+    inspector.focus({ preventScroll:true });
+    inspector.scrollIntoView({ block:"start" });
+  }
+  const activeSample = $derived(selected && sampleIdx === -1 ? {
+    raw: selected.rawSuccessMean, pU: selected.uniformBaseline, isShor: true,
+    note: {
+      en: "This calculation uses the displayed rates rounded to four decimals. Chapter 3 uses the reported signal before rounding.",
+      es: "El cálculo usa las tasas redondeadas a cuatro decimales. El capítulo 3 muestra la señal calculada antes del redondeo.",
+    },
+  } : formulaSamples[sampleIdx]);
   const computedAdj = $derived(chanceCorrectedSuccess(activeSample.raw, activeSample.pU) * 100);
   const computedShor = $derived(shorNormalizedSignalPct(activeSample.raw, activeSample.pU));
 
@@ -121,15 +137,20 @@
 
   <!-- Live Formula Plug-In Inspector -->
   <div class="panel">
-    <h3 class="panel-heading">{t.ch6.formulaTitle}</h3>
+    <h3 bind:this={inspector} tabindex="-1" class="panel-heading" style="scroll-margin-top:80px">{t.ch6.formulaTitle}</h3>
     <p class="panel-sub">{t.ch6.formulaLead}</p>
 
     <div class="btn-row" style="margin-bottom: 14px;">
+      {#if selected}
+        <button type="button" class="btn btn-chip" class:active={sampleIdx === -1} aria-pressed={sampleIdx === -1} onclick={() => sampleIdx = -1}>
+          {lang === "es" ? "Cap. 3" : "Ch. 3"} · {selected.backend === "ibm_fez" ? "IBM Fez" : "IBM Kingston"} · a={selected.baseA}, M={selected.countingM}
+        </button>
+      {/if}
       {#each formulaSamples as s, idx}
         <button
           type="button"
           class="btn btn-chip"
-          class:active={sampleIdx === idx}
+          class:active={sampleIdx === idx} aria-pressed={sampleIdx === idx}
           onclick={() => (sampleIdx = idx)}
         >
           {s.label}
@@ -137,7 +158,7 @@
       {/each}
     </div>
 
-    <div class="grid-3">
+    <div class={activeSample.isShor ? "grid-3" : "grid-2"}>
       <div class="formula-card">
         <span class="f-name">{lang === "es" ? "Éxito empírico" : "Empirical Success"} (p̂)</span>
         <div class="f-eq mono">p̂ = (1/n) Σ C(s)</div>
@@ -152,19 +173,21 @@
         <span class="f-sub mono">({activeSample.raw.toFixed(4)} − {activeSample.pU}) / {(1 - activeSample.pU).toFixed(4)}</span>
       </div>
 
-      <div class="formula-card" class:active-formula={activeSample.isShor}>
+      {#if activeSample.isShor}
+      <div class="formula-card active-formula">
         <span class="f-name">{lang === "es" ? "Señal Shor normalizada" : "Shor Normalized Signal"} (100 · ŝ)</span>
         <div class="f-eq mono">100 · (p̂ − p_U) / (0.5 − p_U)</div>
         <div class="f-val mono">
-          {activeSample.isShor ? `${computedShor >= 0 ? "+" : ""}${computedShor.toFixed(1)}%` : "—"}
+          {`${computedShor >= 0 ? "+" : ""}${computedShor.toFixed(1)}%`}
         </div>
         <span class="f-sub mono">
-          {activeSample.isShor ? "p_I = 0.50 (unclipped)" : lang === "es" ? "Aplica solo a Shor N=15" : "Applies to Shor N=15 only"}
+          p_I = 0.50
         </span>
       </div>
+      {/if}
     </div>
 
-    <div class="callout">{activeSample.note[lang]}</div>
+    <div class="callout" role="status">{activeSample.note[lang]}</div>
   </div>
 
   <!-- Collapsible Provenance Drawer -->
