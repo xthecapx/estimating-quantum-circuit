@@ -64,7 +64,7 @@ test.describe("Post-quantum interactive light companion", () => {
     await expect(page.locator(".trap-stage")).toHaveAttribute("data-trap", "balanced");
     await trapSlider.fill("0");
     await expect(page.locator(".trap-stage")).toHaveAttribute("data-trap", "panic");
-    await expect(page.getByText("9.0%")).toBeVisible();
+    await expect(page.locator("#ch0").getByText("9.0%")).toBeVisible();
     await trapSlider.fill("2");
     await expect(page.locator(".trap-stage")).toHaveAttribute("data-trap", "complacency");
     await expect(page.getByText("Record Now")).toBeVisible();
@@ -143,7 +143,7 @@ test.describe("Post-quantum interactive light companion", () => {
     await page.getByRole("button", { name: /Show results/i }).click();
     await expect(page.locator(".lane-card[aria-pressed=true]")).toHaveCount(0);
     await expect(page.getByText(/81\.8% measured success/i)).toBeVisible();
-    await page.getByRole("button", { name: /Reset/i }).click();
+    await page.locator("#ch2").getByRole("button", { name: /Reset/i }).click();
     await page.locator(".lane-card").first().click();
     await page.getByRole("button", { name: /Show results/i }).click();
     await expect(page.getByText("You picked the highest score.", { exact: true })).toBeVisible();
@@ -196,7 +196,8 @@ test.describe("Post-quantum interactive light companion", () => {
     await expect(ch5.locator("textarea.brief-preview")).toBeVisible();
 
     // Chapter 6: Provenance drawer
-    await page.getByRole("button", { name: /Expand Tables 7–8/i }).click();
+    await page.getByText("What data support the study?").click();
+    await page.getByText(/Check the source files/).click();
     await expect(page.getByText(/experiments\/dataset_out\/dataset_manifest\.json/i)).toBeVisible();
 
     // Slim left spine rail + 7 full-width sticky push chapter headers
