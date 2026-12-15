@@ -15,7 +15,8 @@ export interface MoscaControls {
 }
 
 export interface MoscaPreset {
-  id: "healthcare" | "fintech" | "iot" | "saas" | "custom";
+  id: "healthcare" | "fintech" | "iot" | "saas";
+  icon: string;
   label: LocalizedText;
   tagline: LocalizedText;
   secrecyYears: number;
@@ -26,10 +27,11 @@ export interface MoscaPreset {
 export const MOSCA_PRESETS: MoscaPreset[] = [
   {
     id: "healthcare",
-    label: { en: "Healthcare & Regulated Records", es: "Salud y registros regulados" },
+    icon: "🏥",
+    label: { en: "Healthcare", es: "Salud" },
     tagline: {
-      en: "Patient records stay confidential for 20+ years; hospital & vendor transitions take ~5 years.",
-      es: "Los historiales médicos exigen 20+ años de secreto; migrar hospitales y proveedores toma ~5 años.",
+      en: "Patient records shared across hospitals",
+      es: "Historias clínicas entre hospitales",
     },
     secrecyYears: 20,
     migrationYears: 5,
@@ -37,10 +39,11 @@ export const MOSCA_PRESETS: MoscaPreset[] = [
   },
   {
     id: "fintech",
-    label: { en: "Banking & Payments API", es: "Banca y API de pagos" },
+    icon: "🏦",
+    label: { en: "Banking", es: "Banca" },
     tagline: {
-      en: "10-year financial secrecy paired with HSMs, PKI chains, and partner settlement networks (~6 yr).",
-      es: "10 años de confidencialidad junto a HSM, cadenas PKI y redes interbancarias (~6 años).",
+      en: "Payments across partner networks",
+      es: "Pagos entre bancos asociados",
     },
     secrecyYears: 10,
     migrationYears: 6,
@@ -48,10 +51,11 @@ export const MOSCA_PRESETS: MoscaPreset[] = [
   },
   {
     id: "iot",
-    label: { en: "Industrial & IoT Hardware Fleet", es: "Flota industrial e IoT" },
+    icon: "🏭",
+    label: { en: "Industry & IoT", es: "Industria e IoT" },
     tagline: {
-      en: "Moderate data secrecy (7 yr), but fielded firmware roots take ~8 years to cycle out.",
-      es: "Confidencialidad moderada (7 años), pero renovar raíces de firmware en campo toma ~8 años.",
+      en: "Factory devices with long service lives",
+      es: "Dispositivos industriales de larga vida útil",
     },
     secrecyYears: 7,
     migrationYears: 8,
@@ -59,10 +63,11 @@ export const MOSCA_PRESETS: MoscaPreset[] = [
   },
   {
     id: "saas",
-    label: { en: "Cloud SaaS Web App", es: "App web SaaS en la nube" },
+    icon: "☁️",
+    label: { en: "Cloud software", es: "Software en la nube" },
     tagline: {
-      en: "Shorter operational secrecy (3 yr) and agile cloud TLS/PKI upgrades (~2 yr).",
-      es: "Menor horizonte de secreto (3 años) y actualizaciones ágiles de TLS/PKI en la nube (~2 años).",
+      en: "Short-lived data in a web app",
+      es: "Datos de corta duración en una app web",
     },
     secrecyYears: 3,
     migrationYears: 2,
@@ -152,6 +157,7 @@ export function runHorizonSweep(c: MoscaControls) {
     return {
       z,
       baselineAtRisk: res.baselineTotal > z,
+      baselineOverlap: Math.max(0, res.baselineTotal - z),
       effectiveAtRisk: res.atRisk,
       overlapYears: res.overlapYears,
     };
@@ -161,16 +167,20 @@ export function runHorizonSweep(c: MoscaControls) {
 export function buildMigrationMarkdownBrief(c: MoscaControls, lang: Lang): string {
   const ev = evaluateMosca(c);
   const sweep = runHorizonSweep(c);
+  const years = (n: number) => {
+    const unit = lang === "es" ? (n === 1 ? "año" : "años") : (n === 1 ? "year" : "years");
+    return n.toLocaleString(lang) + " " + unit;
+  };
   if (lang === "es") {
     return [
       "# Resumen de prioridades de migración post-cuántica (Modelo Mosca X + Y > Z)",
       "",
-      `- **Vida de confidencialidad (X):** ${c.secrecyYears} años`,
-      `- **Tiempo de migración estimado (Y):** ${c.migrationYears} años (efectivo: ${ev.effectiveMigrationYears} años)`,
-      `- **Horizonte hipotético evaluado (Z, solo prueba de sensibilidad):** ${c.horizonYears} años`,
-      `- **Ventana de exposición efectiva:** ${ev.effectiveTotal} años (${ev.atRisk ? `solapamiento de ${ev.overlapYears} años` : "sin solapamiento bajo este Z"})`,
+      `- **Vida de confidencialidad (X):** ${years(c.secrecyYears)}`,
+      `- **Tiempo de migración estimado (Y):** ${years(c.migrationYears)} (efectivo: ${years(ev.effectiveMigrationYears)})`,
+      `- **Z, tiempo supuesto hasta que un computador cuántico pueda romper el cifrado:** ${years(c.horizonYears)} desde hoy. Es un supuesto, no una predicción.`,
+      `- **Ventana de exposición efectiva:** ${years(ev.effectiveTotal)} (${ev.atRisk ? `solapamiento de ${years(ev.overlapYears)}` : "sin solapamiento bajo este Z"})`,
       "",
-      `- **Escenario base:** ${ev.baselineTotal} años. Transporte: ${ev.transportExposureEnd}. Archivos: ${ev.archiveExposureEnd}. Se usa el mayor plazo.`,
+      `- **Escenario base:** ${years(ev.baselineTotal)}. Transporte: ${years(ev.transportExposureEnd)}. Archivos: ${years(ev.archiveExposureEnd)}. Se usa el mayor plazo.`,
       "_Supuestos ilustrativos al activar cada medida: transporte de un año, archivos con el 40% de X más el tiempo de migración (redondeado al año), despliegue en el 65% de Y (mínimo un año). La auditoría solo cambia el estado. Las copias ya capturadas quedan fuera del modelo._",
       "",
       "## Controles seleccionados",
@@ -179,10 +189,10 @@ export function buildMigrationMarkdownBrief(c: MoscaControls, lang: Lang): strin
       `- [${c.stagePkiSigningM3M4 ? "x" : " "}] **M3 / M4 (PKI y firma de software):** Iniciar CBOM y pruebas escalonadas con ML-DSA / SLH-DSA (FIPS 204/205)`,
       `- [${c.auditSymmetricM6M8 ? "x" : " "}] **M6–M8 (Simétrico y sesiones):** Confirmar claves AES-256, Argon2id y dependencias aguas arriba`,
       "",
-      "## Barrido de sensibilidad sobre horizontes inciertos (Z)",
+      "## ¿Y si el cifrado se pudiera romper antes o después?",
       ...sweep.map(
         (s) =>
-          `- Z = ${s.z} años: base ${s.baselineAtRisk ? "en riesgo" : "sin solapamiento"} -> con defensas ${s.effectiveAtRisk ? `solapamiento ${s.overlapYears} a` : "sin solapamiento"}`,
+          `- Z = ${years(s.z)} desde hoy · Solapamiento inicial de ${years(s.baselineOverlap)} · Con el plan, ${years(s.overlapYears)}`,
       ),
       "",
       "_Generado desde la versión interactiva ligera de \"Measuring the scalability of cryptanalytic algorithm components for risk assessment\" (no pronostica una fecha de ataque)._",
@@ -192,12 +202,12 @@ export function buildMigrationMarkdownBrief(c: MoscaControls, lang: Lang): strin
   return [
     "# Post-Quantum Migration Priority Brief (Mosca X + Y > Z Sensitivity Model)",
     "",
-    `- **Data secrecy lifetime (X):** ${c.secrecyYears} years`,
-    `- **Estimated migration lead time (Y):** ${c.migrationYears} years (effective: ${ev.effectiveMigrationYears} years)`,
-    `- **Hypothetical stress-test horizon (Z, sensitivity check only):** ${c.horizonYears} years`,
-    `- **Effective exposure horizon:** ${ev.effectiveTotal} years (${ev.atRisk ? `${ev.overlapYears} yr overlap` : "no overlap under tested Z"})`,
+    `- **Data secrecy lifetime (X):** ${years(c.secrecyYears)}`,
+    `- **Estimated migration lead time (Y):** ${years(c.migrationYears)} (effective: ${years(ev.effectiveMigrationYears)})`,
+    `- **Z, assumed time until a quantum computer could break this encryption:** ${years(c.horizonYears)} from today. The paper does not predict this date.`,
+    `- **Effective exposure horizon:** ${years(ev.effectiveTotal)} (${ev.atRisk ? `${ev.overlapYears} yr overlap` : "no overlap under tested Z"})`,
     "",
-    `- **Baseline:** ${ev.baselineTotal} years. Transport: ${ev.transportExposureEnd}. Archives: ${ev.archiveExposureEnd}. The latest endpoint determines overlap.`,
+    `- **Baseline:** ${years(ev.baselineTotal)}. Transport: ${ev.transportExposureEnd}. Archives: ${ev.archiveExposureEnd}. The latest endpoint determines overlap.`,
     "_Illustrative assumptions when selected: one year for transport, 40% of X plus rollout for archives (rounded to years), 65% of Y for staged rollout (one year minimum). Auditing changes status only. Previously captured copies are outside this model._",
     "",
     "## Selected Engineering Defenses",
@@ -206,10 +216,10 @@ export function buildMigrationMarkdownBrief(c: MoscaControls, lang: Lang): strin
     `- [${c.stagePkiSigningM3M4 ? "x" : " "}] **M3 / M4 (PKI & Software Signing):** Start CBOM discovery and stage ML-DSA / SLH-DSA (FIPS 204/205)`,
     `- [${c.auditSymmetricM6M8 ? "x" : " "}] **M6–M8 (Symmetric & Sessions):** Confirm 256-bit keys, Argon2id parameters, and upstream M1/M3/M5 links`,
     "",
-    "## Sensitivity Sweep Across Uncertain Horizons (Z)",
+    "## What if quantum computers could break the encryption sooner or later?",
     ...sweep.map(
       (s) =>
-        `- Z = ${s.z} yr: baseline ${s.baselineAtRisk ? "exposed" : "no overlap"} -> with defenses ${s.effectiveAtRisk ? `${s.overlapYears} yr overlap` : "no overlap"}`,
+        `- Z = ${years(s.z)} from today · Baseline overlap ${s.baselineOverlap} yr · Plan overlap ${s.overlapYears} yr`,
     ),
     "",
     '_Generated from the interactive light companion to "Measuring the scalability of cryptanalytic algorithm components for risk assessment" (not an attack timeline forecast)._',

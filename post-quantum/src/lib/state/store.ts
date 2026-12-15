@@ -65,7 +65,7 @@ function syncHash(state: AppState) {
   if (typeof window === "undefined") return;
   const params = new URLSearchParams();
   if (state.lang !== "en") params.set("lang", state.lang);
-  if (state.moscaPreset !== "healthcare") params.set("preset", state.moscaPreset);
+  params.set("preset", state.moscaPreset);
   params.set("x", String(state.mosca.secrecyYears));
   params.set("y", String(state.mosca.migrationYears));
   params.set("z", String(state.mosca.horizonYears));
