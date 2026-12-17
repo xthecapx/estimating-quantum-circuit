@@ -82,19 +82,19 @@ IONQ_CHIP_PILOT = {
 }
 
 
-def task_directory(root, row):
+def task_directory(root, row, campaign=CAMPAIGN):
     """Resolve an algorithm record within this checkout, including older flat runs."""
     root = Path(root)
-    if root.parts[-2:] == ("data", CAMPAIGN):
+    if root.parts[-2:] == ("data", campaign):
         algorithm_dir = RUNNERS[row["algorithm"]]["dir"]
-        return root.parents[1] / algorithm_dir / "data" / "qpu" / "aws" / CAMPAIGN / row["key"]
+        return root.parents[1] / algorithm_dir / "data" / "qpu" / "aws" / campaign / row["key"]
     return root / row["key"]
 
 
-def dataset_path(root):
+def dataset_path(root, campaign=CAMPAIGN):
     root = Path(root)
-    if root.parts[-2:] == ("data", CAMPAIGN):
-        return root.parents[1] / "dataset_out" / CAMPAIGN / "dataset.csv"
+    if root.parts[-2:] == ("data", campaign):
+        return root.parents[1] / "dataset_out" / campaign / "dataset.csv"
     return root / "dataset.csv"
 
 
@@ -169,9 +169,10 @@ def open_campaign(root):
     return root
 
 
-def prepare_task(root, row, bucket):
+def prepare_task(root, row, bucket, *, campaign=CAMPAIGN, **build_options):
     """Freeze once under the campaign lock; preserve its client token across restarts."""
-    directory = task_directory(root, row)
+    directory = task_directory(root, row, campaign)
+    device = row.get("device_arn", DEVICES[row["vendor"]])
     if not directory.exists():
         directory.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=directory.parent) as scratch:
@@ -179,12 +180,13 @@ def prepare_task(root, row, bucket):
             aws.prepare(
                 temp,
                 bucket=bucket,
-                prefix="qward/braket-study-v1",
+                prefix="qward/braket-study-v1" if campaign == CAMPAIGN else f"qward/{campaign}",
                 algorithm=row["algorithm"],
                 config_id=row["config"],
                 shots=row["shots"],
-                device_arn=DEVICES[row["vendor"]],
+                device_arn=device,
                 collection=row,
+                **build_options,
             )
             temp.rename(directory)
     prepared, journal = aws.load(directory)
@@ -192,7 +194,7 @@ def prepare_task(root, row, bucket):
     completed_check = row["key"] == IONQ_CHECK_KEY and journal["status"] == "completed"
     if (
         prepared["collection"] != row
-        or request["deviceArn"] != DEVICES[row["vendor"]]
+        or request["deviceArn"] != device
         or request["shots"] != row["shots"]
         or prepared["config_id"] != row["config"]
         or (request["outputS3Bucket"] != bucket and not completed_check)
@@ -227,17 +229,21 @@ def prepare(root, buckets):
 
 
 def records(root):
+    yield from frozen_records(root, plan(), CAMPAIGN)
+
+
+def frozen_records(root, rows, campaign):
     root = Path(root)
     manifest = aws.read_json(root / "manifest.json")
-    if manifest["rows"] != plan():
+    if manifest["rows"] != rows:
         raise ValueError("Plan differs from the frozen version. Use the original checkout.")
     for row in manifest["rows"]:
-        path = task_directory(root, row)
+        path = task_directory(root, row, campaign)
         p, j = aws.load(path)
         if (
             j["prepared_hash"] != manifest["hashes"][row["key"]]
             or p["collection"] != row
-            or p["device_arn"] != DEVICES[row["vendor"]]
+            or p["device_arn"] != row.get("device_arn", DEVICES[row["vendor"]])
             or p["shots"] != row["shots"]
         ):
             raise ValueError(f"Frozen task differs from manifest: {path}")
@@ -417,27 +423,36 @@ def submit_stage(root, connections, stage, available, *, first_per_device=False,
             for entry in stage_entries:
                 first.setdefault(entry[0]["vendor"], entry)
             stage_entries = list(first.values())
-        deferred = _preflight_entries(stage_entries, connections)
-        for row, path, _, _ in stage_entries:
-            vendor = row["vendor"]
-            if vendor in deferred:
-                continue
-            try:
-                result = aws.submit(path, connections[vendor])
-            except aws.DeviceUnavailable as exc:
-                # Availability can change after the stage preflight.
-                print(f"{exc}. Remaining {vendor} tasks stay prepared.", flush=True)
-                deferred.add(vendor)
-            else:
-                if result["tasks_submitted"]:
-                    print(f"{row['key']} submitted as {result['task_arn']}", flush=True)
-        return deferred
+        return submit_entries(stage_entries, connections)
+
+
+def submit_entries(stage_entries, connections):
+    """Submit a prechecked stage while the caller holds the campaign lock."""
+    deferred = _preflight_entries(stage_entries, connections)
+    for row, path, _, _ in stage_entries:
+        vendor = row["vendor"]
+        if vendor in deferred:
+            continue
+        try:
+            result = aws.submit(path, connections[vendor])
+        except aws.DeviceUnavailable as exc:
+            # Availability can change after the stage preflight.
+            print(f"{exc}. Remaining {vendor} tasks stay prepared.", flush=True)
+            deferred.add(vendor)
+        else:
+            if result["tasks_submitted"]:
+                print(f"{row['key']} submitted as {result['task_arn']}", flush=True)
+    return deferred
 
 
 def recover_stage(root, connections, stage, reconciled=None, *, vendor=None):
     """One pass; an unknown submission may be reconciled with its console task ARN."""
+    return recover_entries(records(root), connections, stage, reconciled, vendor=vendor)
+
+
+def recover_entries(entries, connections, stage, reconciled=None, *, vendor=None):
     statuses = Counter()
-    for row, path, _, journal in records(root):
+    for row, path, _, journal in entries:
         if row["stage"] != stage or (vendor is not None and row["vendor"] != vendor):
             continue
         status = journal["status"]
@@ -471,7 +486,8 @@ def dataset_row(row, path, prepared, journal):
         "meta.run_id": prepared["run_id"],
         "meta.run_index": row["repetition"],
         "meta.window": row["window"],
-        "meta.campaign_id": (
+        "meta.campaign_id": row.get("campaign_id")
+        or (
             "ionq-sr8-chip-pilot"
             if row["split"] == "pilot"
             else (
@@ -502,13 +518,7 @@ def dataset_row(row, path, prepared, journal):
         "f.counts_json": json.dumps(result["counts"], sort_keys=True),
         "f.success_interval_95_wilson": json.dumps(result["success_interval_95_wilson"]),
     }
-    for group, values in (
-        ("a", prepared["logical_features"]),
-        ("submitted", prepared["submitted_qiskit_features"]),
-    ):
-        features = dict(values)
-        flatten(features.pop("qward_metrics", {}), group, out)
-        flatten(features, group, out)
+    out.update(circuit_columns(prepared))
     snapshot = aws.read_json(path / "profile_at_submission.json")
     out["g.profile_at_submission"] = snapshot["captured_at"]
     flatten(prepared["config"], "config", out)
@@ -539,20 +549,33 @@ def dataset_row(row, path, prepared, journal):
     return out
 
 
+def circuit_columns(prepared):
+    """The same pre-runtime features for prospective prediction and CSV export."""
+    out = {}
+    for group, values in (
+        ("a", prepared["logical_features"]),
+        ("submitted", prepared["submitted_qiskit_features"]),
+    ):
+        features = dict(values)
+        flatten(features.pop("qward_metrics", {}), group, out)
+        flatten(features, group, out)
+    return out
+
+
 def export_csv(root):
     """Rebuild the completed task table from the checked-out records, entirely offline."""
-    root = Path(root)
+    return export_entries(records(root), dataset_path(root))
+
+
+def export_entries(entries, destination):
     rows = [
-        dataset_row(row, path, p, j)
-        for row, path, p, j in records(root)
-        if j["status"] == "completed"
+        dataset_row(row, path, p, j) for row, path, p, j in entries if j["status"] == "completed"
     ]
     if not rows:
         raise ValueError("No completed tasks have been recovered")
     frame = pd.DataFrame(rows)
     if not frame["meta.job_id"].is_unique:
         raise ValueError("Repeated task ARN in frozen campaign")
-    destination = dataset_path(root)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as scratch:
         tmp = Path(scratch) / "dataset.csv"

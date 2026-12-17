@@ -16,6 +16,7 @@ Review generated plans whenever the workload changes.
 | Offline decay analysis | `decay --decay-only`; `scalability_regression.py`, `decay_relationships.py`, `decay_groups.py` | `report/{fez,kingston}/decay/`; dashboard snapshots under `dashboard/experiments/decay/` | Matched-period resource trends and descriptive grouping; [runbook](DECAY_ANALYSIS.md); no QPU use |
 | Kingston BV failure replacements | `scripts/prepare_kingston_bv_replacements.py`; per-algorithm `--submit-plan` / `--recover-plan` | `kingston-full-oracle-growth-2026-11-11-bv-replacements-r1`; frozen `payload.replacement_of` | Exactly four jobs replacing terminal error-1217 second repetitions; see [recovery note](kingston-2026-11-11-submission-recovery.md) |
 | Rigetti comparison pilot | `rigetti`; `aws_campaign.py`, `aws_pilot_data.py`; same supported window-0 configs | Unique run UUID; entire caller-selected directory, convention `experiments/data/aws_pilot/CONFIG-rN/` | First milestone: BV3-ALT, 1,024 shots, one task; separate CSV comparison export |
+| [December IonQ sweep](ionq_scaling.md) | `ionq` via `ionq_campaign.py`, `ionq_circuits.py` and `ionq_validation.py` | `ionq-scaling-v1` with an independent manifest, 12–36 active qubits and 100 shots per task | 20 Forte-1 training tasks, four matched validation tasks on each QPU and one Enterprise anchor |
 
 IBM algorithms: GHZ, Bernstein–Vazirani, VTP, QFT, phase estimation, Grover,
 random volumetric, and Shor. Rigetti initially supports the pilot configurations

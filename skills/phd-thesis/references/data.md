@@ -1,6 +1,6 @@
 # Data
 
-Snapshot: 2026-11-26 (export of 2,681 rows). Rerun `scripts/data_summary.py` for current numbers.
+The December 16, 2026 snapshot contains 2,693 IBM jobs. Rerun `scripts/data_summary.py` for current numbers.
 
 ## The rule for old data
 
@@ -50,7 +50,7 @@ Keep the parts, references, and calibrations from the same export together. Neve
 | Phase estimation | 146 | 138 | 12 |
 | QFT | 188 | 180 | 18 |
 | Random volumetric | 116 | 108 | 18 |
-| Shor | 88 | 119 | 2 |
+| Shor | 88 | 131 | 2 |
 | vTP | 194 | 186 | 6 |
 
 All jobs use 1,024 shots, optimization level 3, and transpiler seed 11. Fez and Kingston share 189 configurations, with about six repetitions each.
@@ -63,7 +63,7 @@ Every campaign has exactly one role, defined in `experiments/ml_dataset.py` (`ca
 |---|---|---:|---|
 | `train` | Default for any campaign | 2,409 | Model fitting, footprint selection, tuning |
 | `validation` | ID contains `-validation-v` | 252 | Prospective validation only. **Never train on it** |
-| `exploratory` | Listed in `EXPLORATORY_CAMPAIGNS` | 20 | One-off studies, such as `fez-ghz-bv-transfer-v1-2026-11-23` |
+| `exploratory` | Listed in `EXPLORATORY_CAMPAIGNS` or matched by `EXPLORATORY_CAMPAIGN_MARKERS` | 32 | One-off studies, such as `fez-ghz-bv-transfer-v1-2026-11-23` |
 
 `load_ml_dataset()` returns only `train` rows unless you pass `include_validation=True` or `roles=`. Marrakesh exists only in validation and is the unseen-QPU test. The abandoned campaign `kingston-validation-v1-2026-11-17` has no QPU results. See `docs/validation-v1-kingston-2026-11-17-abandoned.md`.
 
@@ -90,6 +90,12 @@ The loader validates part sizes against the manifest. Run from the repository ro
 - **Size confounds everything.** Two-qubit count, depth, and width grow together within a sweep, so a correlation with one of them is not that metric's own effect. Compare against the size baseline when claiming a metric matters.
 - **Shor sits at chance.** Its success rate has little room to fall. Raw targets in the QAQS report exclude it, and `f.fidelity.chance_corrected_success` (`success_adj`) is the target that scores every job.
 - **Dynamic circuits.** vTP S configs have mid-circuit control flow, so the `e.*` baselines (including the M2 prior) and QuantumSpecific metrics are empty for them. Check `<prefix>.available` before averaging.
+
+## Amazon Braket
+
+The December 16, 2026 export in `experiments/dataset_out/braket-repetitions-v1/dataset.csv` includes 216 Rigetti tasks (148 training, 24 test, 44 validation) and ten Forte-1 tasks (seven training, three test). Filter by `meta.split` for Braket. Development campaigns include held-out tests.
+
+The planned `ionq-scaling-v1` sweep has its own manifest and export. Use `docs/ionq_scaling.md` for preparation and recovery. The prospective fit uses only the seven historical and up to 20 new Forte-1 training results. All five Forte-Enterprise-1 tasks and four matched Forte-1 tasks are validation. Keep the previous small IonQ predictions frozen.
 
 ## Other data in this repository
 

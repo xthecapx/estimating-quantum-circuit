@@ -165,17 +165,42 @@ def build_circuit(algorithm, config_id, shots, *, include_quantum_specific=False
     runner = campaign_matrix.load_runner(algorithm)  # Factory only; no IBM service.
     config = runner.get_config(config_id)
     logical = runner.create_circuit(config)
-    logical_mapping = measurement_map(logical)
     reference = runner.get_reference(config)
     success_set = dataset_features.success_labels(logical, runner.create_success_criteria(config))
+    return compile_circuit(
+        algorithm,
+        runner.algorithm_name,
+        runner.get_config_description(config),
+        logical,
+        reference,
+        success_set,
+        shots,
+        include_quantum_specific,
+        verify_locally,
+    )
+
+
+def compile_circuit(
+    algorithm,
+    algorithm_name,
+    config,
+    logical,
+    reference,
+    success_set,
+    shots,
+    include_quantum_specific,
+    verify,
+):
+    """Use the same compiler, bit order and QWARD features across Braket studies."""
+    logical_mapping = measurement_map(logical)
     compiled, braket_circuit, action = translate(logical)
     mapping = measurement_map(compiled)
-    local_check = verify_locally(braket_circuit, action, mapping, reference, shots)
+    local_check = verify(braket_circuit, action, mapping, reference, shots)
     payload = {
         "algorithm": algorithm,
-        "algorithm_name": runner.algorithm_name,
-        "config_id": config_id,
-        "config": runner.get_config_description(config),
+        "algorithm_name": algorithm_name,
+        "config_id": config["config_id"],
+        "config": config,
         "logical_circuit_hash": circuit_hash(logical),
         "clbit_to_qubit": mapping,
         "logical_clbit_to_qubit": logical_mapping,

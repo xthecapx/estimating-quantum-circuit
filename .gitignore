@@ -26,6 +26,8 @@ logs/
 # Local notebook checkpoints and Braket process locks
 .ipynb_checkpoints/
 experiments/data/braket-repetitions-v1/.lock
+experiments/data/ionq-scaling-v1/.lock
+experiments/*/data/qpu/aws/ionq-scaling-v1/*/.lock
 experiments/*/data/qpu/aws/braket-repetitions-v1/*/.lock
 experiments/data/aws_pilot/.lock
 experiments/data/aws_pilot/ionq-sr8-r1/.lock

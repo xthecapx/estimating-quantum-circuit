@@ -32,7 +32,9 @@ from qward.metrics.circuit_error_prediction import record_hash
 DEVICE_ARN = "arn:aws:braket:us-west-1::device/qpu/rigetti/Cepheus-1-108Q"
 REGION = "us-west-1"
 IONQ_ARN = "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-1"
-SHOT_PRICES = {DEVICE_ARN: Decimal("0.000425"), IONQ_ARN: Decimal("0.08")}
+IONQ_ENTERPRISE_ARN = "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1"
+IONQ_DEVICES = (IONQ_ARN, IONQ_ENTERPRISE_ARN)
+SHOT_PRICES = {DEVICE_ARN: Decimal("0.000425"), **dict.fromkeys(IONQ_DEVICES, Decimal("0.08"))}
 
 
 def task_price(device_arn, shots):
@@ -40,7 +42,15 @@ def task_price(device_arn, shots):
 
 
 SCHEMA = "aws-pilot-1.0"
-PACKAGES = ("qiskit", "qiskit-braket-provider", "amazon-braket-sdk", "qiskit-qward", "boto3")
+PACKAGES = (
+    "qiskit",
+    "qiskit-braket-provider",
+    "amazon-braket-sdk",
+    "qiskit-qward",
+    "qiskit-aer",
+    "qiskit-qasm3-import",
+    "boto3",
+)
 
 
 def now():
@@ -122,6 +132,7 @@ def prepare(
     shots=1024,
     device_arn=DEVICE_ARN,
     collection=None,
+    circuit_builder=data.build_circuit,
 ):
     """Prepare one execution entirely offline, including local Braket verification."""
     from braket.device_schema import GateModelParameters
@@ -132,7 +143,7 @@ def prepare(
         raise ValueError("The initial pilot is bounded to 1..1024 shots per task")
     if device_arn not in SHOT_PRICES:
         raise ValueError("Unsupported Braket device")
-    ionq = device_arn == IONQ_ARN
+    ionq = device_arn in IONQ_DEVICES
     if ionq and shots < 100:
         raise ValueError("IonQ on-demand requires at least 100 shots")
     validate_bucket(bucket)
@@ -145,10 +156,10 @@ def prepare(
     if collection is None:
         logical, compiled, action, payload = data.build_pilot(algorithm, config_id, shots)
     else:
-        logical, compiled, action, payload = data.build_circuit(
+        logical, compiled, action, payload = circuit_builder(
             algorithm, config_id, shots, include_quantum_specific=True
         )
-        payload["collection"] = collection
+        payload = {**payload, "collection": collection}
     if ionq:
         payload["compiler_policy"] = "Qiskit portable basis opt=3; adapter opt=0; IonQ compilation"
         gate_count = sum(i.operation.name != "measure" for i in compiled.data)
@@ -190,7 +201,7 @@ def prepare(
         "package_versions": package_versions(PACKAGES),
         "cost_estimate_usd": float(task_price(device_arn, shots)),
         "price_reference": "https://aws.amazon.com/braket/pricing/",
-        "price_checked_on": "2026-11-18",
+        "price_checked_on": "2026-12-16" if ionq else "2026-11-18",
         "artifact_hashes": {
             name: file_hash(record / name)
             for name in ("logical.qpy", "submitted.qpy", "action.json", "request.json")

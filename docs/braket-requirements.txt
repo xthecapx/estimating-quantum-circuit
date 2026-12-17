@@ -1,5 +1,6 @@
 # Experiment stack measured in the repository environment, CPython 3.11.14.
-qiskit-qward==0.30.0
+qiskit-qward==1.0.0
+qiskit-qasm3-import==0.6.0
 qiskit==2.6.2
 qiskit-aer==0.18.2
 qiskit-ibm-runtime==0.52.0
@@ -15,3 +16,8 @@ scipy==1.17.1
 pydantic==2.14.3
 python-dotenv==1.2.4
 torch==2.8.0
+scikit-learn==1.9.1
+xgboost==3.2.0
+lightgbm==4.7.0
+shap==0.51.0
+joblib==1.6.0

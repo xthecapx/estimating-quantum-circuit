@@ -8,9 +8,9 @@ How accurately can we predict a quantum circuit’s output quality and billed ex
 
 ## Explore the data
 
-The [IBM dataset](experiments/dataset_out/) contains 2,681 rows across eight circuit families, including GHZ, Bernstein–Vazirani, Grover, and Shor. To analyze it, read the numbered CSV files in [manifest order](experiments/dataset_out/dataset_manifest.json). Keep the parts, references, and calibrations from the same export together.
+The [IBM dataset](experiments/dataset_out/) contains 2,693 rows across eight circuit families, including GHZ, Bernstein–Vazirani, Grover, and Shor. To analyze it, read the numbered CSV files in [manifest order](experiments/dataset_out/dataset_manifest.json). Keep the parts, references, and calibrations from the same export together.
 
-The [Amazon Braket export](experiments/dataset_out/braket-repetitions-v1/dataset.csv) adds 48 Rigetti Cepheus-1-108Q runs and 10 IonQ Forte-1 runs from development window 1. Select either device in the dashboard’s chip filter. Each provider has its own collection window and frozen circuit references.
+The [Amazon Braket export](experiments/dataset_out/braket-repetitions-v1/dataset.csv) contains 216 Rigetti Cepheus-1-108Q runs and 10 IonQ Forte-1 runs. The Forte-1 tasks comprise seven training runs and three tests. Select either device in the dashboard’s chip filter. Each provider has its own collection window and frozen circuit references.
 
 | Research question | Where to look |
 | --- | --- |
@@ -22,7 +22,7 @@ The [Amazon Braket export](experiments/dataset_out/braket-repetitions-v1/dataset
 
 ## Reproduce an IBM export
 
-From the repository root, use Python 3.11 or newer. The project installs QWARD 0.30.0 for circuit definitions and metrics. The following commands rebuild the IBM tables from the checked-in measurements and check the campaign definitions. They require no cloud credentials.
+From the repository root, use Python 3.11 or newer. The project installs QWARD 1.0.0 for circuit definitions and metrics. The following commands rebuild the IBM tables from the checked-in measurements and check the campaign definitions. They require no cloud credentials.
 
 ```sh
 python3 -m venv .venv
@@ -37,7 +37,8 @@ To run the dashboard locally from the committed tables, follow the [dashboard qu
 ## Collect new measurements
 
 - **IBM Quantum.** Choose a backend, date, and profile from the [experiment catalog](docs/EXPERIMENTS.md). Preview the workload offline, for example with `python scripts/run.py ibm validate --date 2026-11-10 --backend ibm_fez --profile full`. For a new collection, use a fresh campaign identity. For recovery, reuse the original identity and saved job IDs.
-- **Rigetti and IonQ on Amazon Braket.** The [campaign notebook](notebooks/braket_campaign.ipynb) walks through setup, device availability, paid submission, and recovery. Use a single checkout for submissions and commit frozen predictions before prospective runs. For the standalone Rigetti comparison, follow the [pilot runbook](docs/aws_rigetti_pilot.md).
+- **IonQ width sweep and unseen-chip validation.** Start with `python scripts/run.py ionq validate` for the offline checks. The [December execution guide](docs/ionq_scaling.md) covers bucket verification, Forte-1 training, frozen predictions, matched Forte-Enterprise-1 runs and recovery.
+- **Original Amazon Braket study.** Use `python scripts/run.py braket --help` for the earlier Rigetti and IonQ campaign. For the standalone Rigetti comparison, follow the [pilot runbook](docs/aws_rigetti_pilot.md).
 
 ## Publish the website on GitHub Pages
 

@@ -8,7 +8,8 @@ Run from `THESIS` root with the repository's `.venv` activated (`source .venv/bi
 |---|---|
 | Preview the workload offline | `python scripts/run.py ibm validate --date YYYY-MM-DD --backend ibm_fez --profile full` |
 | Prepare, submit, recover (**QPU**) | `python scripts/run.py ibm {prepare,submit-only,recover,complete} --date D --backend B --profile P` |
-| Braket (Rigetti, IonQ) (**QPU**) | `notebooks/braket_campaign.ipynb`, `python scripts/run.py rigetti ...`; runbook `docs/aws_rigetti_pilot.md` |
+| Original Braket study and Rigetti pilot (**QPU**) | `python scripts/run.py braket ...`, `python scripts/run.py rigetti ...`, runbook `docs/aws_rigetti_pilot.md` |
+| IonQ scaling campaign (planned 2026-12-16) | `python scripts/run.py ionq validate` offline, `prepare --bucket BUCKET` checks S3, only `submit` spends QPU credits. Follow `docs/ionq_scaling.md` for Forte-1 training and frozen validation on Forte-1 and unseen Forte-Enterprise-1. |
 
 Profiles and their identities are in `docs/EXPERIMENTS.md`. A new collection needs a fresh campaign identity. A recovery reuses the original identity and saved job IDs. For prospective runs, commit the frozen predictions **before** submitting.
 

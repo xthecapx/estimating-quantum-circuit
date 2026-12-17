@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["qiskit-qward==1.0.0"]
 
 [project.optional-dependencies]
-aws = ["qiskit-braket-provider==0.23.2", "amazon-braket-sdk==1.126.1"]
+aws = ["qiskit-braket-provider==0.23.2", "amazon-braket-sdk==1.126.1", "qiskit-qasm3-import==0.6.0"]
 torch = ["torch==2.8.0"]
 ml = ["scikit-learn>=1.5", "xgboost>=2.1", "lightgbm>=4.5", "shap>=0.46"]
 dev = ["pytest>=8", "black==26.1.0"]
