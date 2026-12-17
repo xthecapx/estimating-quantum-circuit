@@ -21,8 +21,8 @@ Cite these rather than re-deriving them. Each row states the claim the work supp
 
 | Work | Venue / status | Establishes | Identifier |
 |---|---|---|---|
-| Quality concerns when integrating quantum and classical computing: a systematic mapping study (Marquez, Ojeda, Garcés) | CIbSE 2025 poster | Research gap: quality attributes and metrics for hybrid systems; motivates the pre/post-runtime taxonomy | DOI 10.5753/cibse.2025.35330 |
-| qWard: A Unified Toolkit for Pre- and Post-Runtime Quantum Circuit Metrics (Marquez Barrios, Garcés, Sierra-Sosa) | IEEE CHILECON 2025 | The metric tooling and its temporal classification | Paper DOI 10.1109/CHILECON66915.2025.11476435 (checked on Crossref; older bib files still say "forthcoming"). Software DOI 10.5281/zenodo.18773713, which is the v0.18.0 record, so cite the version actually used if Zenodo has one |
+| Quality concerns when integrating quantum and classical computing: a systematic mapping study (Cristian Marquez, Johana Ojeda, Kelly Garcés) | CIbSE 2025 poster, pp. 380–381 | Preliminary study of quality attributes and metrics for hybrid systems and the need for empirical validation | [SBC proceedings](https://sol.sbc.org.br/index.php/cibse/article/view/35330), DOI 10.5753/cibse.2025.35330 |
+| qWard: A Unified Toolkit for Pre- and Post-Runtime Quantum Circuit Metrics (Cristian Marquez, Daniel Sierra, Kelly Garcés) | IEEE CHILECON 2025, pp. 1–11 | Pre- and post-runtime measurement using a Bell circuit on Qiskit Aer and IBM Torino | [IEEE Xplore](https://ieeexplore.ieee.org/document/11476435), DOI 10.1109/CHILECON66915.2025.11476435. The separate software DOI 10.5281/zenodo.18773713 is for v0.18.0. Cite the experimental version where available. |
 | A Teleportation Protocol Variant for Single-QPU Benchmarking (Márquez, Sierra-Sosa, Garcés) | IEEE Access vol. 13, pp. 209266–209281, 2025 | First evidence that pre-runtime structure (payload size, depth) correlates with success; IBM Sherbrooke and Rigetti Ankaa-3 | DOI 10.1109/ACCESS.2025.3639914; ieeexplore 11275619 |
 | Dataset: Quantum Circuit Reliability on IBM Sherbrooke | IEEE DataPort 2025 | 292 vTP pilot jobs | DOI 10.21227/z95f-g888 |
 | Dataset: QPU Measurement Histograms and Fidelity Metrics for Quantum Circuit Validation | IEEE DataPort 2026 | 1,281 jobs (Grover, QFT, vTP) on IBM and Rigetti | DOI 10.21227/b6jm-zd11 |
@@ -46,6 +46,8 @@ The regenerated dataset (see `data.md`) supports claims that earlier work did no
 - An execution-cost model for billed QPU time.
 - The dashboard as the public presentation of findings.
 
-## Papers still to write
+## Paper and dissertation plan (2026-12-17)
 
-These are undecided. The user will define one, two, or three papers after the dashboard is finished. When asked, propose a split based on which hypotheses have enough evidence, and state which ones are blocked by missing provider data (H3 cross-provider).
+The user chose one final QAQS article covering all four hypotheses in `papers/h2-h3/main.tex`. The folder retains its original name. Billed QPU time is a separate analysis. The annotated work plan in `docs/work_plan_dec2026_jan2027.pdf` questions its inclusion in the paper.
+
+The dissertation is a compendium. Edit `report/thesis/compendium/main.tex` for the framing chapters, individual introductions and synthesis. Introduce the CIbSE mapping study and qWard as preliminary studies in Chapter 1. The four full articles in order are qWard (CHILECON paper 199), the teleportation benchmark, DSR and QAQS. Mention the mapping study and co-authored studies in the contributions. Keep the proposal in `report/thesis/main.tex` separate.

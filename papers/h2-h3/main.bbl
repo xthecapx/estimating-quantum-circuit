@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{5}
+\begin{thebibliography}{8}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -44,28 +44,44 @@
 \csname PreBibitemsHook\endcsname
 
 %%% 1
-\bibitem[\protect\citeauthoryear{M{\'a}rquez~Barrios
-  et~al.}{2025}]{marquez2025chilecon}
+\bibitem[\protect\citeauthoryear{Marquez et~al.}{2025a}]{marquez2025cibse}
 \begin{bchapter}
-\bauthor{\bsnm{M{\'a}rquez~Barrios}, \binits{C.}},
-\bauthor{\bsnm{Garc{\'e}s}, \binits{K.}},
-\bauthor{\bsnm{Sierra-Sosa}, \binits{D.}}:
-\bctitle{qward: A unified toolkit for pre- and post-runtime quantum circuit
+\bauthor{\bsnm{Marquez}, \binits{C.}},
+\bauthor{\bsnm{Ojeda}, \binits{J.}},
+\bauthor{\bsnm{Garc{\'e}s}, \binits{K.}}:
+\bctitle{Quality concerns when integrating quantum and classical computing: A
+  systematic mapping study}.
+In: \bbtitle{Anais do XXVIII Congresso Ibero-Americano em Engenharia de
+  Software (CIbSE 2025)},
+pp. \bfpage{380}--\blpage{381}
+(\byear{2025}).
+\doiurl{10.5753/cibse.2025.35330}
+\end{bchapter}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Marquez et~al.}{2025b}]{marquez2025chilecon}
+\begin{bchapter}
+\bauthor{\bsnm{Marquez}, \binits{C.}},
+\bauthor{\bsnm{Sierra}, \binits{D.}},
+\bauthor{\bsnm{Garc{\'e}s}, \binits{K.}}:
+\bctitle{{qWard}: A unified toolkit for pre- and post-runtime quantum circuit
   metrics}.
 In: \bbtitle{2025 IEEE CHILEAN Conference on Electrical, Electronics
-  Engineering, Information and Communication Technologies (CHILECON)}
+  Engineering, Information and Communication Technologies (CHILECON)},
+pp. \bfpage{1}--\blpage{11}
 (\byear{2025}).
 \doiurl{10.1109/CHILECON66915.2025.11476435}
 \end{bchapter}
 \endbibitem
 
-%%% 2
-\bibitem[\protect\citeauthoryear{M{\'a}rquez et~al.}{2025a}]{vTPMarquez_2025}
+%%% 3
+\bibitem[\protect\citeauthoryear{M{\'a}rquez et~al.}{2025}]{vTPMarquez_2025}
 \begin{barticle}
 \bauthor{\bsnm{M{\'a}rquez}, \binits{C.}},
 \bauthor{\bsnm{Sierra-Sosa}, \binits{D.}},
 \bauthor{\bsnm{Garc{\'e}s}, \binits{K.}}:
-\batitle{A teleportation protocol variant for single-qpu benchmarking}.
+\batitle{A teleportation protocol variant for single-{QPU} benchmarking}.
 \bjtitle{IEEE Access}
 \bvolume{13},
 \bfpage{209266}--\blpage{209281}
@@ -74,23 +90,54 @@ In: \bbtitle{2025 IEEE CHILEAN Conference on Electrical, Electronics
 \end{barticle}
 \endbibitem
 
-%%% 3
-\bibitem[\protect\citeauthoryear{M{\'a}rquez et~al.}{2025b}]{marquez2025cibse}
+%%% 4
+\bibitem[\protect\citeauthoryear{Saravanan and
+  Mohamed~Saeed}{2022}]{saravanan2022}
 \begin{bchapter}
-\bauthor{\bsnm{M{\'a}rquez}, \binits{C.}},
-\bauthor{\bsnm{Ojeda}, \binits{N.}},
-\bauthor{\bsnm{Garc{\'e}s}, \binits{K.}}:
-\bctitle{Quality concerns when integrating quantum and classical computing: A
-  systematic mapping study}.
-In: \bbtitle{Proceedings of the XXVIII Ibero-American Conference on Software
-  Engineering (CIbSE 2025)}
-(\byear{2025}).
-\doiurl{10.5753/cibse.2025.35330}
+\bauthor{\bsnm{Saravanan}, \binits{V.}},
+\bauthor{\bsnm{Mohamed~Saeed}, \binits{S.}}:
+\bctitle{Machine learning for quantum hardware performance assessment}.
+In: \bbtitle{2022 IEEE 40th International Conference on Computer Design
+  (ICCD)},
+pp. \bfpage{1}--\blpage{7}
+(\byear{2022}).
+\doiurl{10.1109/ICCD56317.2022.00030}
 \end{bchapter}
 \endbibitem
 
-%%% 4
-\bibitem[\protect\citeauthoryear{M{\'a}rquez et~al.}{2026a}]{qaqsRepo2026}
+%%% 5
+\bibitem[\protect\citeauthoryear{Saravanan and Saeed}{2023}]{saravanan2023}
+\begin{barticle}
+\bauthor{\bsnm{Saravanan}, \binits{V.}},
+\bauthor{\bsnm{Saeed}, \binits{S.M.}}:
+\batitle{Data-driven reliability models of quantum circuit: From traditional
+  {ML} to graph neural network}.
+\bjtitle{IEEE Transactions on Computer-Aided Design of Integrated Circuits and
+  Systems}
+\bvolume{42}(\bissue{5}),
+\bfpage{1477}--\blpage{1489}
+(\byear{2023})
+\doiurl{10.1109/TCAD.2022.3202430}
+\end{barticle}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{M{\'a}rquez
+  et~al.}{2026a}]{marquez2026dsr_under_review}
+\begin{botherref}
+\oauthor{\bsnm{M{\'a}rquez}, \binits{C.}},
+\oauthor{\bsnm{Sierra-Sosa}, \binits{D.}},
+\oauthor{\bsnm{Garc{\'e}s}, \binits{K.}}:
+Differential Success Rate ({DSR}): A Distribution-Aware Score for Validating
+  Quantum Algorithm Outputs.
+Manuscript under review at EPJ Quantum Technology. Research artifact available
+  on Zenodo at \url{https://doi.org/10.5281/zenodo.22679268}
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{M{\'a}rquez et~al.}{2026b}]{qaqsRepo2026}
 \begin{botherref}
 \oauthor{\bsnm{M{\'a}rquez}, \binits{C.}},
 \oauthor{\bsnm{Sierra-Sosa}, \binits{D.}},
@@ -99,13 +146,12 @@ Estimating Quantum Circuit Behavior: Datasets, Models, and Reproducibility
   Artifacts.
 Zenodo
 (2026).
-\doiurl{10.5281/zenodo.24486377} .
-\url{https://doi.org/10.5281/zenodo.24486377}
+\doiurl{10.5281/zenodo.24486377}
 \end{botherref}
 \endbibitem
 
-%%% 5
-\bibitem[\protect\citeauthoryear{M{\'a}rquez et~al.}{2026b}]{qward2026}
+%%% 8
+\bibitem[\protect\citeauthoryear{M{\'a}rquez et~al.}{2026c}]{qward2026}
 \begin{botherref}
 \oauthor{\bsnm{M{\'a}rquez}, \binits{C.}},
 \oauthor{\bsnm{Sierra-Sosa}, \binits{D.}},
@@ -113,8 +159,7 @@ Zenodo
 xthecapx/qiskit-qward.
 Zenodo
 (2026).
-\doiurl{10.5281/zenodo.18773713} .
-\url{https://doi.org/10.5281/zenodo.18773713}
+\doiurl{10.5281/zenodo.18773713}
 \end{botherref}
 \endbibitem
 

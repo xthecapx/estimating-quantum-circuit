@@ -1,0 +1,366 @@
+% Springer Nature journal article template, Version 3.1 (December 2024)
+% QAQS working draft. Build here with "make" or "latexmk -pdf main.tex".
+% Original Springer source: 4afe836. Journal selection is still open.
+% The directory name predates the decision to cover all four hypotheses.
+% The dissertation introductions are in ../../report/thesis/compendium/main.tex.
+%
+% Analysis snapshot, 17 December 2026. Relative to ../../report/ml_estimation/:
+%   multi_provider/ (IBM manifest 6b1a3d086cec, Braket CSV 6bb939b15568)
+%   prospective/validation-v1_summary.csv (predictions frozen 16 November)
+% Search for TODO to find the remaining checks before submission.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%                                                                  %%
+%% Please do not use \input{...} to include other tex files.        %%
+%% Submit your LaTeX manuscript as one .tex document.               %%
+%%                                                                  %%
+%% All additional figures and files should be attached              %%
+%% separately and not embedded in the \TeX\ document itself.        %%
+%%                                                                  %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% Avoid sn-jnl loading the "program" package, which conflicts with orcidlink/tikz
+\makeatletter
+\disable@package@load{program}{}
+\makeatother
+
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+%%%% Standard Packages
+\usepackage[utf8]{inputenc}%
+\usepackage[T1]{fontenc}%
+\usepackage{graphicx}%
+\usepackage{float}%
+\usepackage{placeins}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+
+%%%% Extra packages
+\usepackage{physics}%  provides \ket{...}
+\usepackage{url}%      provides \url{...}
+\let\orcidlogo\relax
+\usepackage{orcidlink}% provides \orcidlink{...} for author ORCIDs
+\usepackage{underscore}% allow _ in plain text (DOIs printed by sn-*.bst)
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black,
+  pdftitle={Quality-Aware Quantum Software (QAQS): Predicting Circuit Quality Using Machine Learning},
+  pdfauthor={Cristian Marquez, Daniel Sierra-Sosa and Kelly Garces},
+  pdfsubject={Working draft on execution quality, H1 to H4}}
+
+\graphicspath{{figures/}}
+
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%
+\newtheorem{proposition}[theorem]{Proposition}%
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+
+\begin{document}
+
+% Working title
+\title[Quality-Aware Quantum Software (QAQS)]{Quality-Aware Quantum Software (QAQS): Predicting Circuit Quality Using Machine Learning}
+
+%%=============================================================%%
+%% Author 1 (Marquez) is the corresponding author.             %%
+%% Affiliation [1] = Universidad de los Andes                  %%
+%% Affiliation [2] = The Catholic University of America         %%
+%%=============================================================%%
+
+\author*[1]{\fnm{Cristian} \sur{Marquez}\,\orcidlink{0009-0003-2708-0469}}\email{ing.cristian.marquez@gmail.com}
+
+\author[2]{\fnm{Daniel} \sur{Sierra-Sosa}\,\orcidlink{0000-0003-1326-0867}}\email{sierrasosa@cua.edu}
+
+\author[1]{\fnm{Kelly} \sur{Garc\'es}\,\orcidlink{0000-0002-1070-439X}}\email{kj.garces971@uniandes.edu.co}
+
+\affil*[1]{\orgdiv{Department of Systems and Computing Engineering}, \orgname{Universidad de los Andes}, \orgaddress{\city{Bogot\'a}, \country{Colombia}}}
+
+\affil[2]{\orgdiv{Department of Computer Science}, \orgname{The Catholic University of America}, \orgaddress{\city{Washington}, \state{DC}, \postcode{20064}, \country{USA}}}
+
+\abstract{A developer can inspect a compiled quantum circuit before submitting it to a processor. How much does that inspection reveal about the quality of the result? We evaluate Quality-Aware Quantum Software (QAQS), which uses a compact set of circuit metrics to predict execution quality. We test four hypotheses about prediction on unseen circuits, generalization to larger configurations, transfer across providers, and the contribution of algorithm benchmarks beyond random circuits. The study includes IBM and Rigetti processors and a pilot on IonQ. On IBM Kingston, unseen-circuit validation covered 1,056 jobs from 176 configurations at 1,024 shots per job. The model predicted Hellinger fidelity with $R^2=0.873$ (95\% interval $[0.824,0.914]$), but the corresponding estimate for differential success rate was $0.496$ $[0.283,0.657]$. Predictions of success rate deteriorated when we withheld an entire provider. The results indicate that the choice of quality measure and the differences between training and deployment both matter when deciding whether to use a prediction.}
+
+\keywords{quantum software engineering, pre-runtime metrics, circuit footprint, execution quality, benchmarking, transfer across providers}
+
+\maketitle
+
+\FloatBarrier
+\section{Introduction}
+\label{sec:intro}
+
+A quantum circuit can implement the same algorithm on two processors and require different numbers of gates on each. A developer can inspect both implementations before submitting either one. The question is whether the differences that the developer can measure at that point help predict the quality of the output.
+
+Two preliminary studies motivated this work. Our systematic mapping study found limited empirical validation of quality measures for hybrid quantum and classical systems~\cite{marquez2025cibse}. We then used qWard to distinguish metrics available before submission from measures of the observed output, illustrating the distinction with a Bell circuit on Qiskit Aer and IBM Torino~\cite{marquez2025chilecon}. In a teleportation benchmark, payload size and circuit depth were associated with execution success~\cite{vTPMarquez_2025}. That association leaves open how well a model will predict the outcome of a circuit it has never seen.
+
+We evaluate this question through four hypotheses. A compact \emph{circuit footprint} predicts execution quality on unseen circuits (H1). The model generalizes to new configurations within an algorithmic paradigm (H2). A single footprint model transfers across providers (H3). Circuits drawn from specific paradigms provide information about execution quality beyond that available from random volumetric circuits (H4). We test predictions for individual workloads. These experiments do not rank providers.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:background} distinguishes the quality measures. Section~\ref{sec:methods} describes the experiments and validation protocols. Section~\ref{sec:results} reports the evidence for each hypothesis. Sections~\ref{sec:discussion} and~\ref{sec:conclusions} discuss the limits of prediction and directions for further work.
+
+\section{Background and related work}
+\label{sec:background}
+
+Prior work has used hardware properties to predict the fidelity of an application on different processors~\cite{saravanan2022} and graph representations to capture circuit structure~\cite{saravanan2023}. We examine a related question for a compact set of metrics. If a model can predict fidelity, can it also predict how clearly the correct output stands out in the measurement histogram?
+% TODO: Compare the validation units in prior studies and cite the closest
+% empirical work on random volumetric benchmarks.
+
+Two experiments can return the correct answer equally often and still produce different histograms. Suppose a circuit has one correct output and returns it in 60 of 100 shots. In one experiment all 40 errors produce the same incorrect string. In another, four incorrect strings each account for ten errors. Both experiments have a success rate of 0.60. The strongest competitor is four times as frequent in the first experiment.
+
+Differential success rate (DSR) captures this distinction by comparing expected outcomes with their strongest competitor~\cite{marquez2026dsr_under_review}. Hellinger fidelity (HF) and total variation distance (TVD) compare the observed distribution with an ideal reference. Each measure defines a separate prediction task.
+
+\section{Materials and methods}
+\label{sec:methods}
+
+\subsection{Hardware and execution protocol}
+\label{sec:common}
+
+% TODO: At the December 23 cutoff, document any exclusions and refresh the
+% tables together. Keep the proposed IonQ sweep separate from this pilot.
+We separated the earlier benchmark data~\cite{vTPMarquez_2025} from the campaigns used to train and evaluate QAQS. Table~\ref{tab:campaigns} lists the executions by role. Only the training partition entered feature selection, model fitting and internal validation. We reserved test, prospective validation and exploratory runs throughout model development.
+
+\begin{table}[htbp]
+\caption{Executions by processor and role. A job consists of repeated measurements (shots) of one circuit. The Rigetti and IonQ jobs used Amazon Braket.}
+\label{tab:campaigns}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Processor & Shots/job & Train & Test & Validation & Exploratory \\
+\midrule
+IBM Fez             & 1,024 & 1,236 &  0 & 84 & 20 \\
+IBM Kingston        & 1,024 & 1,173 &  0 & 84 & 12 \\
+IBM Marrakesh       & 1,024 &     0 &  0 & 84 &  0 \\
+Rigetti Cepheus-1-108Q & 1,024 & 148 & 24 & 44 &  0 \\
+IonQ Forte-1        &   100 &     7 &  3 &  0 &  0 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The IBM training runs used Qiskit 2.4.1 or 2.6.2 and qWard 0.28.2, 0.29.1 or 0.30.0. The Braket training runs used Qiskit 2.6.2 and qWard 0.30.0. We recorded the transpiled circuit on IBM and the decomposed circuit submitted to Braket. Further compilation by a provider can change the operations that reach the processor.
+
+\subsection{Workloads and circuit footprint}
+\label{sec:workloads}
+
+\subsubsection{Design of the workload}
+\label{sec:workload-design}
+
+The Fourier paradigm pairs the quantum Fourier transform with phase estimation. The oracle paradigm pairs Grover's search with Bernstein--Vazirani. The entanglement paradigm pairs the teleportation variant with Greenberger--Horne--Zeilinger state preparation. We used random volumetric circuits as the control for H4. We reserved Shor's algorithm for a separate sensitivity analysis because success near chance can inflate the apparent fit across algorithms.
+% TODO: Report the chance-corrected analysis, including the composite workload.
+
+\subsubsection{Pre-runtime circuit footprint}
+\label{sec:footprint}
+
+We selected the footprint from qWard metrics of the logical circuit and its implementation for the target processor. A size baseline used width, depth, two-qubit gate count and measurement count. We evaluated calibration data available at submission separately. Device summaries describe a calibration snapshot, whereas summaries over the qubits assigned to a circuit also carry information about its size. We excluded measurements made during execution from the predictors.
+
+\subsubsection{Execution quality targets}
+\label{sec:targets}
+
+Let $p$ be the observed relative frequencies, $q$ the ideal distribution and $A$ the set of accepted outputs. Success rate is $s=\sum_{x\in A}p_x$. For the full histogram we compute
+\[
+  \mathrm{HF}=\left(\sum_x\sqrt{p_x q_x}\right)^2,\qquad
+  \mathrm{TVD}=\tfrac12\sum_x\lvert p_x-q_x\rvert .
+\]
+For DSR, let $a=s/|A|$ and $b=\max_{x\notin A}p_x$, with $b=0$ if no competitor occurs. We use $\mathrm{DSR}=\max\{0,(a-b)/(a+b)\}$ when $a+b>0$, and zero otherwise. The two illustrative histograms in Section~\ref{sec:background} give DSR values of $0.20$ and $0.71$, respectively.
+
+\subsection{Predictive models and validation protocols}
+\label{sec:models}
+
+\subsubsection{Model families and feature regimes}
+\label{sec:model-families}
+
+We compared ridge regression, decision trees, random forests, nearest neighbors, support vector regression, XGBoost, LightGBM and a stacking ensemble. For H1 we selected features, tuned the models and chose the regressor within each training fold. We compared the footprint, calibration alone and their combination where calibration records were available.
+
+For H2 we compared the footprint with an analytical estimate (M2) that uses calibration at submission to model gate errors through depolarization and readout errors through independent bit flips. A third predictor learns the residual between the observed outcome and M2 from the footprint. When M2 is unavailable, this predictor falls back to the footprint alone.
+
+\subsubsection{Validation designs}
+\label{sec:validation}
+
+In \emph{unseen-circuit validation}, all executions of a configuration stayed in the same fold across processors. We repeated fivefold validation three times. In \emph{calibration-cycle validation}, we trained on earlier collection windows and tested on later ones. In \emph{prospective validation}, we recorded predictions before the IBM runs of November 16, 2026. We distinguished known configurations, new configurations within the training range and larger circuits. Marrakesh was absent from training.
+% TODO: Distinguish frozen predictions from any later retrospective refits.
+% The abandoned November 17 Kingston campaign contributed no hardware results.
+
+For H2 we ranked configurations within each paradigm by median two-qubit gate count and held out the upper quarter, rounding the training count down. A separate test withheld an entire algorithm. For H3 we withheld a processor and then, in a separate experiment, an entire provider. For H4 we kept the test configurations fixed and varied the training circuits among random, paradigm and combined sets. We also sampled whole paradigm configurations until the number of training jobs reached the size of the random set.
+
+\subsection{Statistical analysis}
+\label{sec:statmethods}
+
+We report the coefficient of determination ($R^2$) and use absolute and squared prediction errors to diagnose failures. We obtained 95\% bootstrap intervals by resampling whole configurations. For repeated validation we averaged the scores and the interval endpoints across repeats. H1 meets the accuracy criterion when the lower endpoint is at least 0.80. An upper endpoint below 0.80 indicates failure. Other intervals are inconclusive. For H4 we estimated paired differences in $R^2$ on the same test jobs, resampling the same configurations for both models.
+% TODO: Add MAE, RMSE, the size baseline and repeat variability by target.
+
+\FloatBarrier
+\section{Results}
+\label{sec:results}
+
+% Results below use multi_provider/. The older IBM-only report uses
+% different folds. Do not combine estimates from those two model fits.
+\subsection{Prediction on unseen circuits (H1)}
+\label{sec:h1res}
+
+% Source: h1_summary.csv, per-device rows, scored_jobs excludes Shor.
+Table~\ref{tab:unseen} reports unseen-circuit validation on the training partition. On Kingston, the intervals for HF and TVD cleared the accuracy threshold. The intervals for both measures on Fez and Cepheus crossed the threshold. DSR fell short on all three processors. The seven Forte-1 training jobs were insufficient for a separate fit.
+
+\begin{table}[htbp]
+\caption{Unseen-circuit validation by processor. Entries give $R^2$ and 95\% intervals for 1,024 shots per job. The last row counts scored jobs and distinct configurations.}
+\label{tab:unseen}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Target & Fez & Kingston & Cepheus \\
+\midrule
+HF & 0.753 [0.678, 0.819] & 0.873 [0.824, 0.914] & 0.741 [0.514, 0.883] \\
+TVD & 0.770 [0.704, 0.830] & 0.866 [0.802, 0.918] & 0.749 [0.539, 0.880] \\
+DSR & 0.410 [0.270, 0.539] & 0.496 [0.283, 0.657] & 0.561 [0.259, 0.771] \\
+Success rate & 0.697 [0.589, 0.783] & 0.827 [0.737, 0.893] & 0.663 [0.467, 0.799] \\
+\midrule
+Jobs / configurations & 1,150 / 176 & 1,056 / 176 & 148 / 56 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+% Source: prospective/validation-v1_summary.csv, same_chip, circuit_only, new.
+In prospective validation, each IBM processor received 26 jobs covering 13 new configurations within the training range. The frozen models for Fez and Kingston predicted success rate on their respective processors with $R^2$ of $0.940$ $[0.824,0.986]$ and $0.933$ $[0.839,0.978]$. This smaller set tests a different mix of circuits from the folds in Table~\ref{tab:unseen}.
+
+\subsection{Generalization to larger configurations (H2)}
+\label{sec:h2res}
+
+% Source: h2_scalability.csv, ibm_kingston, success, scaling_extrapolation.
+% Split by rank. The gate counts can tie at the training boundary.
+% TODO: Complete the breakdown by target, processor and omitted algorithm.
+Table~\ref{tab:scaling} compares success rate predictions for the largest configurations on Kingston. The footprint alone fell short in all three paradigms. For oracle circuits, M2 already accounted for much of the variation. Only the corrected estimate for that paradigm cleared the threshold. The correction also raised the point estimate for Fourier circuits, with considerable uncertainty.
+
+\begin{table}[htbp]
+\caption{Scaling on IBM Kingston. Each estimate gives $R^2$ and a 95\% interval. Sample sizes count test jobs and configurations. M2 covered only 36 of the 72 entanglement jobs, so we omit its standalone score for that group.}
+\label{tab:scaling}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Predictor & Fourier & Oracle & Entanglement \\
+\midrule
+Footprint & $-0.18$ [$-1.99$, 0.39] & $-1.63$ [$-3.24$, $-0.96$] & 0.38 [$-0.36$, 0.49] \\
+M2 & 0.34 [$-0.81$, 0.66] & 0.90 [0.79, 0.95] & Partial coverage \\
+M2 + residual & 0.74 [0.28, 0.88] & 0.95 [0.87, 0.98] & 0.46 [$-0.03$, 0.55] \\
+\midrule
+Jobs / configurations & 72 / 12 & 102 / 17 & 72 / 12 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+% Source: prospective/validation-v1_summary.csv, same_chip, extrapolation.
+The prospective test used nine larger configurations per processor, with 18 jobs each. For success rate, the Kingston model reached $R^2=0.964$ $[0.897,0.976]$ and the Fez model reached $0.805$ $[0.174,0.929]$. These results show how the choice of configurations can affect the assessment of extrapolation.
+
+\subsection{Transfer across processors and providers (H3)}
+\label{sec:h3res}
+
+% Sources: prospective/validation-v1_summary.csv, circuit_only, new,
+% and multi_provider/h3_provider_transfer.csv, circuit_only, success.
+% TODO: Report calibration-cycle results for circuit, device and mixed inputs.
+We first examined transfer to IBM Marrakesh, a processor absent from training. Table~\ref{tab:transfer} separates this prospective experiment from the retrospective tests that excluded an entire provider. The model trained on Fez met the accuracy criterion on the new Marrakesh circuits. Both provider tests yielded negative $R^2$. In each case, predicting the test set mean would have produced less squared error. IonQ contributed pilot observations to training, with too few observations for an independent provider test.
+
+The provider tests assumed that we knew which circuit metrics the target provider could supply. We retained candidate metrics with at least 60\% coverage in both the training and target records. Only the training providers supplied outcomes for feature selection and model fitting.
+
+\begin{table}[htbp]
+\caption{Transfer of success rate predictions using only the footprint. Each test job used 1,024 shots. The first three rows cover new configurations within range on Marrakesh. The final two rows withhold all training data from the target provider.}
+\label{tab:transfer}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Training source & Test target & Jobs & Configurations & $R^2$ [95\% interval] \\
+\midrule
+Fez & Marrakesh & 26 & 13 & $0.934$ [0.880, 0.965] \\
+Kingston & Marrakesh & 26 & 13 & $0.687$ [0.408, 0.846] \\
+Fez and Kingston & Marrakesh & 26 & 13 & $0.869$ [0.745, 0.942] \\
+\midrule
+Rigetti and IonQ & IBM & 2,206 & 176 & $-2.890$ [$-4.185$, $-2.009$] \\
+IBM and IonQ & Rigetti & 148 & 56 & $-1.063$ [$-1.813$, $-0.538$] \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Contribution of paradigm circuits (H4)}
+\label{sec:h4res}
+
+% Source: h4_contrasts.csv (paired differences), h4_regimes.csv (nTest).
+% TODO: Reconcile _h4_kfold in experiments/qaqs_kfold.py before submission.
+% The point estimate in h4_regimes averages five draws. The paired contrast
+% uses matched[0]. Do not subtract the averages to recreate these intervals.
+Adding paradigm circuits to the random training set improved predictions of success rate on unseen paradigm circuits (Table~\ref{tab:benchmarks}). That comparison also increased the number of training examples. When we matched the training budget, the interval for the paired difference included zero on both IBM processors. On Cepheus it remained positive. This second comparison is preliminary because the paired estimate uses the first of five sampled training sets.
+
+\begin{table}[htbp]
+\caption{Paired changes in $R^2$ relative to training on random circuits alone, with 95\% intervals. The combined model uses both sets. The matched model uses only paradigm circuits sampled to approximate the random training budget.}
+\label{tab:benchmarks}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrcc@{}}
+\toprule
+Processor & Test jobs & Configurations & Combined & Matched \\
+\midrule
+Fez & 1,052 & 161 & 0.329 [0.235, 0.439] & 0.016 [$-0.103$, 0.130] \\
+Kingston & 966 & 161 & 0.257 [0.164, 0.386] & $-0.120$ [$-0.286$, 0.021] \\
+Cepheus & 122 & 46 & 1.097 [0.538, 1.986] & 0.747 [0.285, 1.473] \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\FloatBarrier
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications for software developers}
+A developer interested in the full output distribution has a different decision to make from one who needs the correct answer to stand out above every competing answer. On Kingston, the same validation design supported the first use for HF and TVD and fell short for DSR. A prediction should therefore identify the outcome, processor and range of circuit sizes on which the model was evaluated.
+
+\subsection{Robustness and threats to validity}
+\label{sec:robustness}
+
+Repeating a circuit can change its observed outcome even when the footprint stays fixed. Differences in calibration, shot budgets, compilation and workload coverage also limit comparisons across providers. The small IonQ pilot cannot resolve these differences. The matched comparison in H4 needs a sensitivity analysis across training draws before we can attribute the gain to the composition of the benchmark.
+% TODO: Add repeat variability, the window control and the effect of DSR
+% values at zero. Keep failed and inconclusive cases in the final tables.
+
+\section{Conclusions and future work}
+\label{sec:conclusions}
+
+The footprint predicted distribution agreement on Kingston (H1). Its ability to extrapolate depended on the paradigm and on access to calibration information (H2). Transfer to a new IBM processor did not extend to the two tests that withheld a provider (H3). Adding paradigm circuits improved predictions, but the evidence at comparable training sizes varied by processor (H4). A next experiment should repeat the same configurations across providers with comparable shot budgets and predictions recorded before execution.
+
+\FloatBarrier
+\backmatter
+
+%% \section* avoids hyperref bookmark-level jumps caused by \bmhead
+\section*{Declarations}
+
+\subsection*{Availability of data and materials}
+
+The QAQS repository contains the datasets, experiment scripts and prediction artifacts~\cite{qaqsRepo2026}. A separate archive documents the qWard library~\cite{qward2026}. Table~\ref{tab:campaigns} and Section~\ref{sec:common} identify the campaigns and software versions used here.
+% TODO: Pin the archived release for the final data cutoff. The qWard
+% archive cited below documents v0.18.0, not the experimental versions.
+
+\subsection*{Competing interests}
+
+The authors declare that they have no competing interests.
+
+\subsection*{Funding}
+
+% TODO: Confirm funding, IBM Quantum access and Amazon Braket credits.
+\emph{Funding and hardware access statements are pending author confirmation.}
+
+\subsection*{Authors' contributions}
+
+CM conceived the experimental pipeline, collected hardware executions, conducted the modeling and statistical analysis, and drafted the manuscript. DS contributed to the quantum physics interpretation, validation design, and editing. KG contributed from a software engineering perspective, supervised the measurement framework design, and contributed to review and editing.
+% TODO: Confirm contributions and final approval with all authors.
+
+\subsection*{Ethics approval and consent to participate}
+
+Not applicable. This study involved only computational experiments on quantum hardware and did not involve human participants, identifiable human data or tissue, animals, or clinical research.
+
+\subsection*{Acknowledgements}
+
+% TODO: Confirm acknowledgements with all authors.
+\emph{The authors will confirm acknowledgements before submission.}
+
+\bibliography{references}
+
+\end{document}

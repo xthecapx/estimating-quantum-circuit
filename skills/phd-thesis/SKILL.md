@@ -15,7 +15,7 @@ This skill is the entry point for any session working on the thesis. It is writt
 |---|---|---|
 | H1 | The footprint predicts execution quality | Unseen-circuit validation; PASS requires the whole 95% CI to be at or above R² 0.80 |
 | H2 | Models generalize to unseen configurations in the same paradigm | Scaling extrapolation, leave-algorithm-out, prospective `extrapolation` group |
-| H3 | One footprint model transfers across providers | Circuit-only vs calibration-only vs mixed; cross-chip zero-shot; cross-provider waits for data |
+| H3 | One footprint model transfers across providers | Compare circuit, calibration and mixed inputs where available. Separate transfer between chips from withholding IBM or Rigetti. |
 | H4 | Paradigm circuits add signal beyond random-volumetric circuits | RV-only vs paradigm-only vs combined, with size-matched control and paired differences |
 
 Paradigms: Fourier (QFT, phase estimation), Oracle (Grover, Bernstein–Vazirani), Entanglement (vTP, GHZ). Random volumetric is the H4 control. Shor is included for growth studies.
@@ -48,7 +48,7 @@ Numbers in these references are a snapshot dated in each file. Before quoting a 
 ```sh
 cd ~/Documents/code/estimating-quantum-circuit
 .venv/bin/python skills/phd-thesis/scripts/data_summary.py   # jobs per chip/algorithm/campaign/role
-sed -n 1,40p report/ml_estimation/report.md                   # current model verdicts
+sed -n 1,40p report/ml_estimation/multi_provider/report.md    # current model verdicts
 git log --oneline -10                                         # what changed recently
 ```
 
@@ -66,11 +66,11 @@ The report and dashboard snapshots are regenerated from the export, so they win 
 
 The canonical copy is `estimating-quantum-circuit/skills/phd-thesis/`. Run `sh skills/phd-thesis/scripts/install.sh` to symlink it into `~/.claude/skills`, `~/.codex/skills`, and `~/.gemini/config/skills` (Antigravity). Any other agent can read this file directly. When a fact changes (new chip, provider, campaign, verdict, paper status), update the matching reference file and its snapshot date in the same change.
 
-## Current status (snapshot 2026-11-26)
+## Current status (snapshot 2026-12-17)
 
-- The data is IBM only: Fez and Kingston for training, plus Marrakesh as an unseen QPU in prospective validation. Rigetti (Braket) and IonQ have one pilot task each under `experiments/data/aws_pilot/`.
-- H1: Kingston passes on Hellinger and TVD; Fez and pooled are inconclusive; DSR fails everywhere. Prospective `new` group: R² of about 0.93–0.94 for per-chip models.
-- H2: Plain extrapolation fails. An M2 analytical prior plus a learned residual partly recovers Fourier and Oracle scaling, but not Entanglement.
-- H3: Device calibration alone does not predict quality. The circuit footprint transfers zero-shot between IBM chips. Cross-provider validation is WAITING FOR DATA.
-- H4: Paradigm circuits add a large gain over RV-only. At matched training size, no difference is shown.
-- Papers for H1–H4 are not yet defined. The user will decide on one, two, or three papers after the dashboard is finished. Do not start a paper scaffold unless asked.
+- The final QAQS paper in `papers/h2-h3/main.tex` covers H1 through H4 together. The dissertation in `report/thesis/compendium/main.tex` introduces each of four articles. See the research map for the distinction.
+- Use `report/ml_estimation/multi_provider/` for the IBM, Rigetti and IonQ analysis and `report/ml_estimation/prospective/` for the frozen IBM predictions. IonQ is a pilot. Marrakesh appears only in prospective validation.
+- For H1, Kingston meets the criterion for HF and TVD. Both results are inconclusive on Fez and Cepheus. DSR falls short on all three.
+- For H2, scaling varies by paradigm. Compare the footprint, M2 alone and M2 with a learned residual. Check M2 coverage before comparing scores.
+- For H3, transfer within IBM varies by source chip. Success rate predictions failed when IBM or Rigetti was withheld.
+- For H4, the matched success rate contrast is inconclusive on Fez and Kingston and positive on Cepheus. The current paired estimate uses the first draw, while the matched regime score averages five draws.

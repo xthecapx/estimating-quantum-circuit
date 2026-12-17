@@ -1,0 +1,245 @@
+% Edit this file for both outputs. Run "make" here.
+% outline.pdf contains the framing chapters and the four introductions.
+% main.pdf inserts each complete paper immediately after its introduction.
+% The proposal remains in ../main.tex. Edit the last paper separately in
+% ../../../papers/h2-h3/main.tex. See layout.tex for page styles.
+\documentclass[11pt,oneside,openany]{book}
+\input{layout}
+\begin{document}
+\frontmatter
+\thispagestyle{empty}
+\pdfbookmark[0]{Title page}{title}
+\includegraphics[width=.24\linewidth]{../logo_uniandes.png}
+\par\vspace{16mm}
+{\overlinefont DOCTORAL RESEARCH IN ENGINEERING\par}
+{\color{ink}\bfseries\fontsize{28}{33}\selectfont
+Pre-runtime Structural Analysis\\for Quantum Software Quality\par}
+\vspace{4mm}
+{\color{accent}\rule{.18\linewidth}{1.4pt}\par}
+\vspace{3mm}
+{\Large Cristian Marquez\par}
+{\sffamily\color{muted}Department of Systems and Computing Engineering\\
+Universidad de los Andes\par}
+
+\vfill
+{\large\itshape\color{ink}
+How reliably can a developer predict the quality of a quantum circuit's output before execution, and how does that prediction change with the algorithm, problem size and provider?\par}
+\vfill
+\begin{tabular}{@{}ll@{}}
+\term{Advisor} & Kelly Garcés, Universidad de los Andes \\
+\term{Co-advisor} & Daniel Sierra-Sosa, The Catholic University of America
+\end{tabular}
+\vspace{12mm}
+
+{\color{linegray}\hrule}
+\medskip
+{\sffamily\small\color{muted}\edition\enspace\textperiodcentered\enspace Working draft
+\hfill Bogotá, Colombia\enspace\textperiodcentered\enspace December 2026\par}
+
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\medskip
+{\small\color{muted}
+\ifdefined\OutlineOnly
+Chapters 3 through 6 contain the introductions to the four articles. The full compendium inserts each manuscript immediately after its introduction.
+\else
+Each article retains its own pagination and references. The page numbers in the contents refer to the dissertation. The first two articles are author manuscripts of published work.
+\fi\par}
+
+\mainmatter
+\chapter{Introduction}
+\label{ch:introduction}
+
+A developer can compile a circuit for two quantum processors and inspect the operations each requires before submitting a job. How much can these observations reveal about the quality of the answers the processors will return?
+
+\section{Background}
+Repeated measurements of a circuit produce a histogram of outcomes. A program may use the most frequent answer, accept any answer in a known set, or depend on the entire distribution. Each use calls for its own measure of execution quality.
+
+\section{Related work}
+Choosing a cloud service involves matching a workload to a provider. For quantum services, the choice can also change the circuit that the processor executes. Prior studies predict output fidelity from hardware properties and circuit representations~\cite{hardware,graphs}. I ask how far a compact set of structural measures, the \emph{circuit footprint}, can support that decision.
+% TODO: Add empirical cloud service selection studies and compare their inputs,
+% costs, quality attributes and validation units.
+
+\section{Preliminary studies}
+\label{sec:preliminary}
+Johana Ojeda, Kelly Garcés and I mapped the quality attributes and metrics reported for hybrid quantum and classical systems~\cite{mapping}. We found little evidence of how well those measures worked in operational settings. This led me to ask which properties a developer could measure before submitting a circuit and which would require a hardware result.
+
+Our qWard study~\cite{chilecon} put that distinction into practice. We measured a Bell circuit before execution and assessed its output on simulators and IBM Torino. Chapter~\ref{ch:qward} presents the study in full. The next step was to test whether the first set of measurements could predict the second.
+
+\section{Problem statement and research question}
+Measuring both sides of a completed run leaves open how accurately a model will predict the outcome of a new circuit.
+
+\emph{To what extent can a compact set of pre-runtime metrics, the \textquotedblleft circuit footprint,\textquotedblright{} serve as a reliable predictor for the quality of quantum software across different algorithm paradigms, at different problem sizes, and across diverse quantum service providers?}
+
+\section{Research objective}
+My goal is to design, implement and validate a framework for predicting execution quality from structural properties of circuits. Chapter~\ref{ch:design} connects the specific objectives to the four empirical tests.
+
+\chapter{Research design and QAQS}
+\label{ch:design}
+
+\section{Measurement and validation}
+I use the Goal-Based Measurement Framework~\cite{fenton} and the Goal Question Metric approach~\cite{gqm} to distinguish a measure of the circuit from a prediction about its execution. I record the circuit before submission, measure outcomes after the run and test predictions on configurations withheld from model fitting.
+
+\section{Overview of the proposal}
+Quality-Aware Quantum Software (QAQS) brings together four contributions. Figure~\ref{fig:framework} shows how pre-runtime measures enter the prediction model and how the benchmarks supply the outcomes used to train and validate it.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=accent!70,fill=accent!4,rounded corners=2pt,minimum height=1.68cm,
+    text width=.41\linewidth,align=left,inner sep=7pt,font=\sffamily\small},
+  flow/.style={-{Stealth[length=2mm]},thick,draw=muted}]
+  \node[box] (metrics) {\term{3 \enspace qWard}\\Measure the logical circuit and its compiled form.};
+  \node[box,right=8mm of metrics] (bench) {\term{4 \enspace Teleportation benchmark}\\Vary the payload and record how often the circuit recovers the message.};
+  \node[box,below=8mm of metrics,draw=ink,fill=ink!5] (predict) {\textbf{\color{ink}6 \enspace QAQS prediction models}\\Fit a model for each outcome and test H1 through H4.};
+  \node[box,below=8mm of bench] (targets) {\term{5 \enspace Differential success rate}\\Compare the expected outcomes with the strongest competitor.};
+  \draw[flow] (metrics) -- node[right,font=\sffamily\scriptsize]{Footprint} (predict);
+  \draw[flow] (bench) -- node[right,font=\sffamily\scriptsize]{Histogram} (targets);
+  \draw[flow] (targets.west) -- (predict.east);
+\end{tikzpicture}
+\caption{Each box corresponds to one article chapter. The model uses the footprint to predict a new outcome before the histogram is available.}
+\label{fig:framework}
+\end{figure}
+
+\section{Objectives, hypotheses and evidence}
+The objectives are to select the footprint (O1), train prediction models (O2), validate them on new executions (O3) and assess what algorithm benchmarks contribute (O4). Chapter~\ref{ch:qaqs} tests the four hypotheses together.
+
+{\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\term{Test} & \term{Objectives} & \term{Hypothesis} & \term{Evidence in Chapter 6} \\
+\midrule
+H1 & O1--O3 & The footprint predicts execution quality. & Withhold configurations and compare predictions with later runs. \\
+H2 & O2, O3 & Predictions generalize within a paradigm. & Withhold larger configurations and separately omit an algorithm. \\
+H3 & O2, O3 & One model transfers across providers. & Separate a new processor from a provider absent from training. \\
+H4 & O4 & Algorithm circuits add information beyond random circuits. & Compare training sets on the same jobs and match training budgets. \\
+\bottomrule
+\end{tabularx}\par}
+
+\chapter{Measuring circuits with qWard}
+\label{ch:qward}
+\articleinfo{\href{https://ieeexplore.ieee.org/document/11476435}{IEEE CHILECON 2025, pp. 1--11}
+\enspace\textperiodcentered\enspace Author manuscript\hfill\doi{10.1109/CHILECON66915.2025.11476435}}
+{qWard: A Unified Toolkit for Pre- and Post-Runtime Quantum Circuit Metrics}
+
+The mapping study in Section~\ref{sec:preliminary} identified a need for empirical validation of quality measures. I began with a practical difficulty. To compare circuits across experiments, I needed a repeatable way to describe both a circuit and its result, while keeping track of when each measurement became available.
+
+Consider a circuit that prepares a Bell state. Before running the circuit, I can count the operations and measure its depth. After running it, I can ask how often the two bits agree. A circuit that always returned $00$ would score perfectly on that question, even though the ideal Bell state also produces $11$. The example illustrates two decisions that recur throughout the thesis. When is a measure available, and what property does it actually measure?
+
+\section*{My contribution}
+I developed qWard with Daniel Sierra and Kelly Garcés to collect and visualize measurements at these two stages. In the CHILECON study, we used Qiskit Aer and IBM Torino to compare success rate and fidelity for the Bell circuit. This work supplied a consistent way to compute candidate metrics for objective O1. The prediction study in Chapter~\ref{ch:qaqs} selects a subset of those metrics using training data.
+
+\section*{From measurement to a benchmark}
+A common measurement procedure makes experiments comparable, but the Bell circuit alone gives little opportunity to vary the size and structure of the workload. I therefore needed a family of circuits whose complexity I could change while keeping a clear criterion for success. The teleportation study in Chapter~\ref{ch:vtp} provides that family.
+
+\insertarticle{qWard}{qward}{articles/qward.pdf}
+
+\chapter{Benchmarking with teleportation}
+\label{ch:vtp}
+\articleinfo{IEEE Access, vol. 13, 2025 \enspace\textperiodcentered\enspace Author manuscript
+\hfill\doi{10.1109/ACCESS.2025.3639914}}
+{A Teleportation Protocol Variant for Single-QPU Benchmarking}
+
+The measurement tools in Chapter~\ref{ch:qward} allowed me to describe the circuit submitted to a processor. I next wanted to know whether a change in those measurements corresponded to a change a developer could observe in the output. For that purpose, I needed a task whose correct answer would remain easy to recognize as the circuit grew.
+
+In the teleportation variant, a payload prepares a message, a sequence of operations transfers it within a single quantum processing unit (QPU), and an inverse operation returns the message to its initial state in the ideal case. This construction gives the experiment a simple check. I can vary the payload and circuit depth and still count the shots in which the message register returns to zero.
+
+\section*{My contribution}
+I used the protocol to relate the structure of the implemented circuit to the frequency of successful recovery. The study compares simulation with executions on IBM Sherbrooke and Rigetti Ankaa-3. Payload size and depth were associated with the observed success rate. I use this evidence to motivate H1. The final test of H1 requires predictions for unseen configurations, and the earlier runs remain separate from the training data in Chapter~\ref{ch:qaqs}.
+
+\section*{From correct shots to competing answers}
+Success rate treats every failed shot alike. A program that selects the most frequent output faces a further difficulty. Wrong answers can accumulate on a single competitor, or they can be spread over many strings. Chapter~\ref{ch:dsr} examines how to express that difference using the observed histogram.
+
+% The local author manuscript has template DOI and date fields. The published
+% DOI appears above. Replace articles/teleportation.pdf before final distribution.
+\insertarticle{Teleportation benchmark}{vtp}{articles/teleportation.pdf}
+
+\chapter{Measuring peak separation}
+\label{ch:dsr}
+\articleinfo{EPJ Quantum Technology \enspace\textperiodcentered\enspace Under review
+\hfill Research artifact \doi{10.5281/zenodo.22679268}}
+{Differential Success Rate (DSR): A Distribution-Aware Score for Validating\\ Quantum Algorithm Outputs}
+
+In the teleportation experiment the success criterion was explicit. When a program chooses an answer from a histogram, I also need to know how close the strongest competing answer came to the expected one. I can ask this question even when I know the set of acceptable answers but cannot compute the full ideal distribution.
+
+Suppose a task has one expected answer. It receives 40 of 100 shots. If one incorrect string receives 45 shots, that string wins a vote based on frequency. If six incorrect strings each receive ten shots, the expected answer wins. In both cases the observed success rate is 0.40. The decision made by the program changes.
+
+\section*{My contribution}
+I implemented the analysis, carried out the experiments and prepared the data and code for this study. Differential success rate compares the mean observed probability of the expected outcomes with that of the strongest competitor. The article evaluates this measure on Grover's search, the quantum Fourier transform, Bernstein--Vazirani and the teleportation variant. It also examines when a candidate selected from a histogram needs a separate correctness check.
+
+\section*{From validation to prediction}
+When several answers are valid, their probabilities can differ. A low DSR can coexist with a correct leading answer. This is why I retain separate measures of peak separation and agreement with the ideal distribution. Chapter~\ref{ch:qaqs} asks whether the same kind of structural information can predict each of these outcomes before execution.
+
+\insertarticle{Differential success rate}{dsr}{articles/dsr.pdf}
+
+\chapter{Predicting execution quality}
+\label{ch:qaqs}
+\articleinfo{QAQS \enspace\textperiodcentered\enspace Working manuscript
+\hfill H1--H4 \enspace\textperiodcentered\enspace O1--O4}
+{Quality-Aware Quantum Software (QAQS): Predicting Circuit Quality Using Machine Learning}
+
+I can now describe the circuit before a run, construct workloads that vary in size, and measure distinct properties of the result. The last article brings these contributions together. Its starting point is the decision from Chapter~\ref{ch:introduction}. What would I be willing to predict about a new circuit before submitting it?
+
+\section*{My contribution}
+I built the experimental pipeline, collected hardware results and evaluated models that map the footprint to each quality measure. I kept repetitions of the same configuration together when testing predictions on unseen circuits. I also recorded predictions in advance of a separate IBM campaign, including a processor absent from training. The newer campaigns supply the evidence for the four hypotheses. The earlier articles supply the measurement procedure, benchmark design and outcome definitions.
+
+\section*{Four tests of the same proposal}
+H1 establishes how accurately a footprint predicts each outcome for a new configuration. H2 asks what happens when the new circuit is larger than those used to fit the model. H3 changes where the circuit runs. A move to another IBM processor is a different test from a move to a provider excluded from training. The available IonQ observations remain a pilot.
+
+H4 changes the training data. If I can run a limited set of benchmarks, how much do particular algorithms teach the model beyond what random circuits reveal? Matching the amount of training data helps distinguish the contribution of the workload from the effect of simply running more circuits.
+
+The closing chapter returns to the developer's decision and identifies the conditions under which the evidence supports using a prediction.
+
+\insertarticle{QAQS prediction models}{qaqs}{../../../papers/h2-h3/main.pdf}
+
+\chapter{Discussion and conclusions}
+\label{ch:discussion}
+
+\section{What the footprint predicts}
+The answer depends first on what a program needs from a quantum execution. In Chapter~\ref{ch:qward}, a Bell circuit illustrated how a test of accepted outputs can miss a change in their relative frequencies. Chapter~\ref{ch:dsr} showed how a competing output can change a program's decision even when success rate stays fixed. These distinctions matter for prediction. On IBM Kingston, the footprint met the accuracy criterion for Hellinger fidelity and total variation distance in unseen-circuit validation. Differential success rate fell short.
+
+\section{Generalization and transfer}
+The teleportation benchmark established a reason to investigate scaling. The broader study showed why that relationship needs to be tested separately for each paradigm. The analytical estimate and a learned correction helped on some workloads. Predictions based on structure alone remained unreliable for the largest circuits in the scaling tests.
+
+The transfer experiments also draw a boundary around the claim. A model trained on Fez predicted success on new circuits within range on Marrakesh. Holding out IBM or Rigetti as an entire provider produced large errors. The available evidence does not justify applying the model to a new provider without validation there.
+
+\section{Threats to validity and perspectives}
+The processors differ in compilation, workload coverage and shot budgets. Repeated executions share circuit structure and can also share a calibration window. Resampling configurations addresses dependence between repeated jobs, while later calibration cycles test a separate source of variation.
+
+The comparison with random circuits raises a further design question. In the current analysis, adding algorithm circuits improved prediction, but the gain at comparable training sizes varied by processor. Repeating the matched comparison across samples and using common configurations across providers would clarify how much of the difference comes from workload selection.
+% TODO: Revisit after the paired H4 analysis and the final campaign cutoff.
+
+\section{Conclusion}
+A circuit footprint can support a prediction of execution quality when the outcome, processor and range of workloads have been validated together. For a developer, the practical consequence is to name the required property of the output first. A prediction of distribution agreement alone cannot certify which answer will win a vote.
+
+\backmatter
+\begingroup
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{9}
+\phantomsection\addcontentsline{toc}{chapter}{References}
+\small
+\bibitem{hardware} V. Saravanan and S. Mohamed Saeed. Machine learning for quantum hardware performance assessment. \emph{IEEE ICCD}, 2022, pp. 1--7. \doi{10.1109/ICCD56317.2022.00030}.
+\bibitem{graphs} V. Saravanan and S. M. Saeed. Data-driven reliability models of quantum circuit: From traditional ML to graph neural network. \emph{IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems}, 42(5), 2023, pp. 1477--1489. \doi{10.1109/TCAD.2022.3202430}.
+\bibitem{mapping} C. Marquez, J. Ojeda and K. Garcés. \href{https://sol.sbc.org.br/index.php/cibse/article/view/35330}{Quality concerns when integrating quantum and classical computing: a systematic mapping study}. \emph{CIbSE}, 2025, pp. 380--381. \doi{10.5753/cibse.2025.35330}.
+\bibitem{chilecon} C. Marquez, D. Sierra and K. Garcés. \href{https://ieeexplore.ieee.org/document/11476435}{qWard: A Unified Toolkit for Pre- and Post-Runtime Quantum Circuit Metrics}. \emph{IEEE CHILECON}, 2025, pp. 1--11. \doi{10.1109/CHILECON66915.2025.11476435}.
+\bibitem{fenton} N. E. Fenton and J. Bieman. \emph{Software Metrics: A Rigorous and Practical Approach}. 3rd ed., CRC Press, 2015.
+\bibitem{gqm} V. R. Basili, G. Caldiera and H. D. Rombach. The Goal Question Metric approach. \emph{Encyclopedia of Software Engineering}, vol. 1, 1994, pp. 528--532.
+\end{thebibliography}
+\endgroup
+
+\phantomsection
+\section*{Annex A. Research outputs}
+\addcontentsline{toc}{chapter}{Annex A. Research outputs}
+\label{annex:outputs}
+\textbf{Contributions beyond the four articles.}
+The preliminary mapping study~\cite{mapping} motivated the measurement work in Chapter~\ref{ch:qward}. I also contributed to studies of error management across the quantum software stack and the scalability of cryptanalytic algorithms. The evidence for H1 through H4 comes from Chapter~\ref{ch:qaqs}.
+% The representational analysis is a separate draft, outside this compendium.
+
+\textbf{Software and data.} The earlier DataPort records document the teleportation pilot (\doi{10.21227/z95f-g888}) and the subsequent collection of histograms (\doi{10.21227/b6jm-zd11}). The qWard archive (\doi{10.5281/zenodo.18773713}) records version 0.18.0. The QAQS repository (\doi{10.5281/zenodo.24486377}) and its \href{https://xthecapx.github.io/estimating-quantum-circuit/dashboard/}{results dashboard} document the prediction study.
+
+% TODO: Check final publication details and the versions of the deposited articles.
+\end{document}
