@@ -1,0 +1,10 @@
+{
+  "available": true,
+  "coherence": 48.33037567138672,
+  "compute_seconds": 6.438,
+  "entanglement_ratio": 0.4,
+  "magic": 9.375549002114797e-22,
+  "seed": 11,
+  "sensitivity": 0.3125002980232239,
+  "spposq_ratio": 1.0
+}

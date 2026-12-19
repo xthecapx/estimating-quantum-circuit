@@ -17,8 +17,10 @@ from typing import Any, Sequence
 import pandas as pd
 
 from experiments.development_validation import score_development_holdouts, write_development_validation
-from experiments.ml_dataset import ALL_TARGETS, BRAKET_TRAINING_TABLE, CAMPAIGN_ROLES, DatasetBundle, load_ml_dataset
-from experiments.qaqs_kfold import analyze_scope_kfold, assign_config_folds, provider_transfer
+from experiments.ml_dataset import (
+    ALL_TARGETS, BRAKET_TRAINING_TABLE, CAMPAIGN_ROLES, IONQ_TRAINING_TABLE, DatasetBundle, load_ml_dataset,
+)
+from experiments.qaqs_kfold import MIN_TRAIN_ROWS, analyze_scope_kfold, assign_config_folds, provider_transfer
 from experiments.qaqs_models import (  # noqa: F401  (re-exported for callers of this module)
     H1_R2_THRESHOLD,
     ROOT,
@@ -60,8 +62,20 @@ def dataset_summary(tables: Path, bundle: DatasetBundle, include_braket: bool = 
     }
     if include_braket:
         name = BRAKET_TRAINING_TABLE
-        splits = pd.read_csv(tables / name, usecols=["meta.split"])["meta.split"].value_counts()
-        summary["braketSplits"] = splits.to_dict()
+        braket_meta = pd.read_csv(tables / name, usecols=["meta.backend_name", "meta.split"])
+        if IONQ_TRAINING_TABLE in bundle.inputs:
+            ionq_meta = pd.read_csv(tables / IONQ_TRAINING_TABLE, usecols=["meta.split"])
+            rigetti = braket_meta.loc[~braket_meta["meta.backend_name"].eq("Forte-1"), "meta.split"]
+            forte = braket_meta.loc[braket_meta["meta.backend_name"].eq("Forte-1")]
+            splits = {
+                "train": int((rigetti == "train").sum() + (ionq_meta["meta.split"] == "train").sum()),
+                "test": int((rigetti == "test").sum() + len(forte)),
+                "validation": int((rigetti == "validation").sum() + (ionq_meta["meta.split"] == "validation").sum()),
+            }
+            summary["ionqHash"] = bundle.inputs[IONQ_TRAINING_TABLE]
+        else:
+            splits = braket_meta["meta.split"].value_counts().to_dict()
+        summary["braketSplits"] = splits
         summary["braketHash"] = bundle.inputs[name]
     return summary
 
@@ -92,9 +106,22 @@ def run_pipeline(
         f"(seed={split_seed}).",
         flush=True,
     )
+    def _scope_folds(sub: pd.DataFrame) -> pd.DataFrame:
+        if sub["meta.backend_name"].nunique() > 1 or len(sub) >= n_splits * MIN_TRAIN_ROWS:
+            return fold_table
+        cfg = sub["meta.config_id"].astype(str)
+        balanced_ok = all(
+            (cfg.map(fold_table[rc]) == k).sum() >= 3 and (cfg.map(fold_table[rc]) != k).sum() >= MIN_TRAIN_ROWS
+            for rc in fold_table.columns
+            for k in range(n_splits)
+        )
+        if balanced_ok:
+            return fold_table
+        return assign_config_folds(sub, n_splits=n_splits, n_repeats=n_repeats, seed=split_seed, balance=True)
+
     snapshots = {
         name: analyze_scope_kfold(
-            bundle, name, sub, fold_table,
+            bundle, name, sub, _scope_folds(sub),
             models_dir=report_out / "models", random_state=split_seed, n_jobs=n_jobs,
         )
         for name, sub in build_scopes(frame)

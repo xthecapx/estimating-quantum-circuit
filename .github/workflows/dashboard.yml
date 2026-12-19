@@ -6,6 +6,7 @@ on:
     paths:
       - 'dashboard/**'
       - 'experiments/dataset_out/**'
+      - 'experiments/data/ionq-scaling-v1/**'
       - '.github/workflows/dashboard.yml'
       - '.github/actions/build-app/**'
   workflow_dispatch:

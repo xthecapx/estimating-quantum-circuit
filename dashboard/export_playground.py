@@ -28,7 +28,7 @@ from sklearn.svm import SVR
 from sklearn.tree import DecisionTreeRegressor
 from xgboost import XGBRegressor
 
-from experiments.aws_campaign import DEVICE_ARN as RIGETTI_ARN, IONQ_ARN, SHOT_PRICES
+from experiments.aws_campaign import DEVICE_ARN as RIGETTI_ARN, IONQ_ENTERPRISE_ARN, SHOT_PRICES
 from experiments.footprint_analysis import feature_category, feature_label
 from experiments.ml_dataset import ALL_TARGETS, add_chip_indicators, chip_indicator_columns, load_ml_dataset
 from experiments.qaqs_cost import (
@@ -55,6 +55,7 @@ PLAYGROUND_SCOPES: list[tuple[str, str, str]] = [
     ("ibm_fez", "circuit_only", "IBM Fez"),
     ("ibm_kingston", "circuit_only", "IBM Kingston"),
     ("Cepheus-1-108Q", "circuit_only", "Rigetti Cepheus-1-108Q"),
+    ("Forte-Enterprise-1", "circuit_only", "IonQ Forte-Enterprise-1"),
     ("provider_ibm", "circuit_only", "IBM shared model (unseen IBM chips)"),
     ("pooled", "circuit_chip", "All QPUs pooled (cross-chip)"),
 ]
@@ -73,12 +74,12 @@ AWS_BRAKET_PRICING = {
             "defaultShots": 1024,
         },
         {
-            "id": "Forte-1",
-            "name": "IonQ Forte-1",
+            "id": "Forte-Enterprise-1",
+            "name": "IonQ Forte-Enterprise-1",
             "provider": "IonQ",
             "region": "us-east-1",
             "taskUsd": 0.30,
-            "shotUsd": float(SHOT_PRICES[IONQ_ARN]),
+            "shotUsd": float(SHOT_PRICES[IONQ_ENTERPRISE_ARN]),
             "defaultShots": 100,
         },
     ],
@@ -564,7 +565,7 @@ def export_playground(
             "label": scope_label,
             "trainJobs": int(len(sub)),
             "hasChipSelector": regime == "circuit_chip",
-            "chips": ["ibm_fez", "ibm_kingston", "Cepheus-1-108Q", "Forte-1"] if regime == "circuit_chip" else [],
+            "chips": ["ibm_fez", "ibm_kingston", "Cepheus-1-108Q", "Forte-Enterprise-1"] if regime == "circuit_chip" else [],
             "features": [_feature_stats(sub, f) for f in needed_features if not f.startswith("chip.")],
             "presets": _pick_presets(sub, needed_features),
             "targets": target_entries,

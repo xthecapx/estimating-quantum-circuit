@@ -190,9 +190,10 @@ test("Braket windows keep provider-specific runs, references and device profiles
   for (const [chip, campaign, shots] of [
     ["Rigetti · Cepheus-1-108Q", "rigetti-development-v1", "1,024"],
     ["IonQ · Forte-1", "ionq-development-v1", "100"],
+    ["IonQ · Forte-Enterprise-1", "ionq-enterprise-train-v1", "100"],
   ]) {
     await page.getByRole("combobox", { name: "Chip", exact: true }).selectOption({ label: chip });
-    await expect(page.getByLabel("Periods (UTC)").locator("option").last()).toContainText(campaign);
+    await expect(page.getByLabel("Periods (UTC)")).toContainText(campaign);
     await page.getByLabel("X-axis").selectOption({ label: "Submitted circuit depth" });
     if (!(await page.locator("#settings-table").isVisible())) await page.getByText("Compare the experiments shown").click();
     await page.locator("#settings-table button.job-value").first().click();
@@ -239,7 +240,7 @@ test("compare decay shows matched fits, shares selections and restores range set
   await expect(panel.getByRole("region", { name: "Selected metric summary" })).toBeVisible();
   // Chip sits in the top filter bar alongside Algorithm, Compare with, and Outcome; no inline Metric select remains.
   const chipFilter = panel.getByRole("group", { name: "Decay filters" }).getByLabel("Chip", { exact: true });
-  await expect(chipFilter.locator("option")).toHaveText(["All data", "Rigetti · Cepheus-1-108Q", "IonQ · Forte-1 · Insufficient shared levels", "IBM Fez", "IBM Kingston"]);
+  await expect(chipFilter.locator("option")).toHaveText(["All data", "Rigetti · Cepheus-1-108Q", "IonQ · Forte-Enterprise-1", "IBM Fez", "IBM Kingston"]);
   await expect(panel.getByLabel("Inspected circuit resource")).toHaveCount(0);
   // Starts focused on All metrics; Window details opens on demand or when inspecting a metric.
   await expect(panel.getByRole("img", { name: /Median decay gap by circuit resource/ }).locator("svg")).toBeVisible();
@@ -290,27 +291,25 @@ test("compare decay shows matched fits, shares selections and restores range set
   expect(errors).toEqual([]);
 });
 
-test("compare decay uses Rigetti resources and explains unavailable IonQ comparisons @narrow", async ({ page }) => {
+test("compare decay uses Rigetti and IonQ Forte-Enterprise-1 resources @narrow", async ({ page }) => {
   const errors = await openApp(page, "#section=decay&b=ibm_fez&resource=b.depth&outcome=success&pair=QFT%2FPHASE-ESTIMATION");
   const panel = page.getByRole("region", { name: "Decay comparison" });
   const summary = panel.getByRole("region", { name: "Selected metric summary" });
   await expect(summary).toContainText("Compiled depth");
   const chip = panel.getByLabel("Chip", { exact: true });
-  await expect(chip.locator('option[value="Forte-1"]')).toHaveJSProperty("disabled", true);
+  await expect(chip.locator('option[value="Forte-Enterprise-1"]')).toHaveJSProperty("disabled", false);
   await chip.selectOption("Cepheus-1-108Q");
   await expect(summary).toContainText("Total logical qubits");
   await expect(summary).not.toContainText("Compiled depth");
   await expect(panel.locator(".gap-chart li")).toHaveCount(3);
-  await expect(panel.getByRole("note").filter({ hasText: "IonQ" })).toHaveCount(0);
   await page.reload();
   await expect(panel.locator(".gap-chart li")).toHaveCount(3);
 
-  // Old links remain explainable even when their resource is unavailable on the chip.
-  await page.goto("./#section=decay&b=Forte-1&resource=b.depth&outcome=success&pair=QFT%2FRANDOM-VOLUMETRIC");
-  await expect(panel.getByRole("note").filter({ hasText: "IonQ" })).toContainText("no algorithm pair shares at least 3 resource levels");
-  await expect(summary).toContainText("Insufficient shared levels");
-  await expect(summary).not.toContainText("Compiled depth");
-  await expect(panel.locator(".gap-chart li")).toHaveCount(0);
+  // IonQ Forte-Enterprise-1 shows single-window comparisons on Total logical qubits.
+  await chip.selectOption("Forte-Enterprise-1");
+  await expect(summary).toContainText("Total logical qubits");
+  await expect(summary).toContainText("IonQ · Forte-Enterprise-1");
+  await expect(panel.locator(".gap-chart li")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
@@ -366,7 +365,7 @@ test("all-data GHZ and BV comparison includes the new Fez window @narrow", async
   const panel = page.getByRole("region", { name: "Decay comparison" });
   await panel.locator(".overview-disclosure > summary").click();
   await expect(panel.locator("table.evidence").getByRole("columnheader")).toHaveText([
-    "Circuit resource", "All data", "Cepheus-1-108Q", "Forte-1", "ibm_fez", "ibm_kingston",
+    "Circuit resource", "All data", "Cepheus-1-108Q", "Forte-Enterprise-1", "ibm_fez", "ibm_kingston",
   ]);
   const gates = panel.locator("table.evidence").getByRole("row", { name: /^Logical two-qubit gates/ });
   await expect(gates.locator("td strong")).toHaveText(["0 of 7", "0 of 4", "0 of 3"]);
@@ -382,7 +381,7 @@ test("Marrakesh validation contributes to all-data and can be inspected via All 
   await panel.locator(".overview-disclosure > summary").click();
   const widths = panel.locator("table.evidence").getByRole("row", { name: /^Total logical qubits/ });
   await expect(widths.locator("td strong")).toHaveText(["2 of 8", "0 of 1", "0 of 3", "1 of 3"]);
-  await expect(panel.locator("table.evidence").getByRole("columnheader")).toHaveText(["Circuit resource", "All data", "Cepheus-1-108Q", "Forte-1", "ibm_fez", "ibm_kingston"]);
+  await expect(panel.locator("table.evidence").getByRole("columnheader")).toHaveText(["Circuit resource", "All data", "Cepheus-1-108Q", "Forte-Enterprise-1", "ibm_fez", "ibm_kingston"]);
   await widths.getByRole("button", { name: /All data/ }).click();
   await expect(panel.locator(".gap-chart li")).toHaveCount(8);
   await expect(panel.locator(".gap-chart li").filter({ hasText: "IBM Marrakesh" })).toContainText("Nov 16, 2026");
@@ -588,26 +587,28 @@ test("pooled training compares the same metric across rounds @narrow", async ({ 
   const table = page.getByRole("table", { name: "Pooled training comparison" });
   const row = (name: string) => table.getByRole("row").filter({ has: page.getByRole("rowheader", { name }) });
   await expect(row("Previous pooled training")).toContainText("0.7032");
-  await expect(row("IBM-only rerun")).toContainText("0.7016");
-  await expect(row("Expanded pool")).toContainText("0.6844");
-  await page.getByLabel("Quality measure").selectOption({ label: "Hellinger Fidelity (HF) · R² 0.76" });
+  await expect(row("IBM-only rerun")).toContainText("0.6954");
+  await expect(row("Expanded pool")).toContainText("0.6904");
+  await page.getByLabel("Quality measure").selectOption({ label: "Hellinger Fidelity (HF) · R² 0.74" });
   await page.getByLabel("Chip / Scope").selectOption({ label: "IBM-only pool (Fez and Kingston)" });
   await expect(page.getByLabel("Quality measure").locator("option:checked")).toContainText("Hellinger");
   await expect(row("Previous pooled training")).toContainText("0.7548");
-  await expect(row("Expanded pool")).toContainText("0.7579");
+  await expect(row("Expanded pool")).toContainText("0.7362");
 });
 
-test("Training & cross-validation shows Rigetti results and IonQ training coverage @narrow", async ({ page }) => {
+test("Training & cross-validation shows Rigetti and IonQ Forte-Enterprise-1 results @narrow", async ({ page }) => {
   const errors = await openApp(page, "#section=estimation");
   const scope = page.getByLabel("Chip / Scope");
-  await scope.selectOption({ label: "IonQ Forte-1" });
-  await expect(page.getByRole("status").filter({ hasText: "IonQ Forte-1" })).toContainText("7 jobs, need 20");
+  await scope.selectOption({ label: "IonQ Forte-Enterprise-1" });
+  await expect(page.getByRole("heading", { name: /Model leaderboard/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Training & cross-validation" })).toContainText("25 jobs");
   await scope.selectOption({ label: "Rigetti Cepheus-1-108Q" });
   await expect(page.getByRole("heading", { name: /Model leaderboard/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Training & cross-validation" })).toContainText("148 jobs");
   await scope.selectOption({ label: "All QPUs Pooled (Cross-chip)" });
   await page.getByRole("tab", { name: "Hardware & cross-chip" }).click();
   await expect(page.getByRole("table", { name: "Leave-one-provider-out scores" })).toContainText("rigetti");
+  await expect(page.getByRole("table", { name: "Leave-one-provider-out scores" })).toContainText("ionq");
   expect(errors).toEqual([]);
 });
 
@@ -615,8 +616,9 @@ test("validation table uses current models for all providers even from old links
   const errors = await openApp(page, "#section=validation&vv=history&vt=success");
   const table = page.getByRole("table", { name: "Known, new and larger circuits" });
   await expect(table.getByRole("row", { name: /Rigetti Cepheus-1-108Q.*pooled model/ })).toContainText("68 jobs");
-  await expect(table.getByRole("row", { name: /IonQ Forte-1.*pooled model/ })).toContainText("3 jobs");
-  await expect(table.getByRole("row", { name: /IBM Fez trained on this chip/ })).toContainText("0.70");
+  await expect(table.getByRole("row", { name: /IonQ Forte-Enterprise-1.*trained on this chip/ })).toContainText("4 jobs");
+  await expect(table.getByRole("row", { name: /IonQ Forte-1.*zero-shot from IonQ Forte-Enterprise-1/ })).toContainText("10 jobs");
+  await expect(table.getByRole("row", { name: /IBM Fez trained on this chip/ })).toContainText("0.71");
   await expect(page.getByLabel("Evaluation", { exact: true })).toHaveCount(0);
   await page.getByLabel("Test chip", { exact: true }).selectOption({ label: "IonQ Forte-1" });
   await expect(page.getByRole("img", { name: "Current prediction against observed value per circuit" }).locator("svg")).toBeVisible();
@@ -845,14 +847,15 @@ test("findings is the landing page and explains the result in plain terms @narro
   const panel = page.getByRole("region", { name: "Findings" });
   await expect(panel.getByRole("heading", { name: /all three IBM chips/ })).toBeVisible();
   const rows = panel.locator("button.line");
-  await expect(rows).toHaveCount(5);
-  await expect(panel).toContainText("317 of 323");
+  await expect(rows).toHaveCount(6);
+  await expect(panel).toContainText("328 of 334");
   const verdicts = panel.locator(".questions .verdict");
   const successVerdicts = ["Supported", "Supported", "Supported within IBM", "Supported"];
   await expect(verdicts).toHaveText(successVerdicts);
   const h3 = panel.getByRole("article", {name:/H3 Does/});
   await expect(h3).toContainText("met the target on Marrakesh without retraining");
   await expect(h3).toContainText("IBM Marrakesh · R² 0.90 · 95% CI [0.85, 0.94]");
+  await expect(h3).toContainText("IonQ Forte-1 (from Enterprise)");
   await expect(h3).toContainText("Transfer across providers · Not supported");
   await h3.getByRole("button", {name:/View Marrakesh results/}).click();
   await expect(page.getByLabel("Training scope").locator("option:checked")).toHaveText("IBM-only pool");
@@ -867,11 +870,16 @@ test("findings is the landing page and explains the result in plain terms @narro
   const rigetti = rows.filter({ hasText: "Rigetti" });
   await expect(rigetti).toContainText("11.9 pp");
   await expect(rigetti).toContainText("Inconclusive");
-  await expect(rows.filter({ hasText: "IonQ" })).toContainText("Limited data");
+  const enterprise = rows.filter({ has: page.locator("strong", { hasText: /^IonQ Forte-Enterprise-1$/ }) });
+  await expect(enterprise).toContainText("0.70");
+  await expect(enterprise).toContainText("Point est. (n < 5, no CI)");
+  await expect(enterprise).toContainText("4.5 pp");
+  await expect(enterprise).toContainText("Limited data");
+  await expect(rows.filter({ has: page.locator("strong", { hasText: /^IonQ Forte-1$/ }) })).toContainText("4.2 pp");
   await panel.getByLabel("Quality measure").selectOption({ label: "Chance-corrected success" });
-  await expect(panel).toContainText("323 of 323");
+  await expect(panel).toContainText("334 of 334");
   await panel.getByLabel("Validation", {exact:true}).selectOption({label:"Unseen-circuit cross-validation"});
-  await panel.getByLabel("Quality measure").selectOption({label:"Hellinger fidelity"});
+  await panel.getByLabel("Quality measure").selectOption({label:"Total variation distance"});
   await expect(panel.getByRole("heading", {name:/Only IBM Kingston/})).toBeVisible();
   await panel.getByLabel("Validation", {exact:true}).selectOption({label:"Held-out hardware jobs"});
   await panel.getByLabel("Quality measure").selectOption({label:"Total variation distance"});
@@ -936,5 +944,20 @@ test("playground runs live JS quality and cost inference plus AWS Braket calcula
   await expect(panel).toContainText("$0.74");
   await expect(panel).toContainText("$82.22");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("Enterprise transfer shows archived measurements separately @narrow", async ({ page }) => {
+  const errors = await openApp(page, "#section=validation&vt=success");
+  const study = page.getByRole("article", { name: "IonQ scaling and transfer" });
+  await expect(study).toContainText("25 Forte-Enterprise-1 circuits");
+  await expect(study).toContainText("5 of 5 circuits");
+  await expect(study).toContainText("3 of 3 circuits");
+  await expect(study.locator("svg").first()).toBeVisible();
+  await study.locator("summary").click();
+  await expect(study).toContainText("GHZ10");
+  await expect(study).toContainText("RV4-D8");
+  await expect(study).toContainText("99% Wilson intervals");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });

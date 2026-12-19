@@ -75,17 +75,18 @@ export const CHIPS: Record<string, string> = {
   ibm_kingston: "IBM Kingston",
   ibm_marrakesh: "IBM Marrakesh",
   "Cepheus-1-108Q": "Rigetti Cepheus-1-108Q",
+  "Forte-Enterprise-1": "IonQ Forte-Enterprise-1",
   "Forte-1": "IonQ Forte-1",
 };
 export const chipName = (id: string) => CHIPS[id] ?? id;
 
 /**
  * Pick the recommended validation model for a chip based solely on training design:
- * 1. Trained chips with their own fitted model (IBM Fez, IBM Kingston, Rigetti Cepheus-1-108Q):
+ * 1. Trained chips with their own fitted model (IBM Fez, IBM Kingston, Rigetti Cepheus-1-108Q, IonQ Forte-Enterprise-1):
  *    chip-specific footprint model.
- * 2. Unseen IBM chip: shared IBM footprint model.
- * 3. Ultra-small chips without a standalone fitted model (IonQ Forte-1, 7 train jobs):
- *    pooled + chip name (shares circuit-structure learning while adjusting for device offset).
+ * 2. Unseen IBM chip (IBM Marrakesh): shared IBM footprint model.
+ * 3. Unseen chip from a single-training-chip provider (IonQ Forte-1): that provider's chip model (Forte-Enterprise-1).
+ * 4. Fallback without a provider model: pooled + chip name or pooled model.
  */
 export function recommendedValidationRow(
   scores: ScoreRow[],
@@ -103,6 +104,10 @@ export function recommendedValidationRow(
     const ibmShared = pick("provider_ibm", "circuit_only");
     if (ibmShared) return { row: ibmShared, modelLabel: "IBM shared model" };
   }
+  const sameProvider = scores.find(
+    (s) => s.backend === backend && s.transfer === "same_provider" && s.target === target && s.regime === "circuit_only" && s.group === "all",
+  );
+  if (sameProvider) return { row: sameProvider, modelLabel: `${chipName(sameProvider.scope)} model` };
   const pooledChip = pick("pooled", "circuit_chip");
   if (pooledChip) return { row: pooledChip, modelLabel: "Pooled + chip name" };
   const pooled = pick("pooled", "circuit_only");

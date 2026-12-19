@@ -32,7 +32,9 @@ export function errorText(target: string, mae?: number | null) {
 }
 
 export function scaleFor(rows: Result[]) {
-  const lows = rows.flatMap(({score}) => score.r2CiLow == null ? [] : [score.r2CiLow, score.r2 ?? 0]);
+  const lows = rows.flatMap(({ score }) =>
+    score.r2CiLow != null ? [score.r2CiLow, score.r2 ?? 0] : score.r2 != null ? [score.r2] : [],
+  );
   const min = Math.floor(Math.min(0, ...lows) * 10) / 10;
   return { min, position: (v: number) => (v - min) / (1 - min) * 100 };
 }

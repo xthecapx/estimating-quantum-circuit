@@ -12,6 +12,7 @@ ROUTES = {
     "ibm-windows": ["bash", str(ROOT / "experiments/run_campaign.sh")],
     "braket": [sys.executable, "-m", "experiments.braket_study"],
     "ionq": [sys.executable, "-m", "experiments.ionq_campaign"],
+    "ionq-v2": [sys.executable, "-m", "experiments.ionq_v2_campaign"],
     "rigetti": [sys.executable, "-m", "experiments.aws_campaign"],
     "decay": [sys.executable, "-m", "experiments.scalability_regression"],
     "export-ibm": [sys.executable, "-m", "experiments.dataset_export"],

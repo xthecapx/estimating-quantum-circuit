@@ -108,6 +108,10 @@ python scripts/run.py ionq score
 
 On completion, expect 29 new task ARNs, 48 score rows (16 prospective and 32 retrospective) and 20 matched observations. Scores include a 95% Wilson interval for observed success. Keep `evaluation` and `group` separate when reporting errors. The matched table gives the difference in measured values, Enterprise training minus archived Forte-1. Comparing two out-of-sample errors would require held-out observations on both devices.
 
+## Refresh the dashboard
+
+From the repository root, run `bash scripts/refresh_dashboard.sh --ionq --e2e`, then `npm run dev --prefix dashboard`. See the [dashboard commands](../dashboard/README.md#refresh-the-ionq-scaling-study) for a faster preview during validation. The Enterprise plots use the frozen circuit-only predictions and stay separate from the original pooled models.
+
 ## Planning a second collection
 
 The first fit has 25 distinct training configurations across six families and 13 widths. At 100 shots each, the 2,500 training shots produce 25 rows per target. The four prospective validation circuits cover BV, QFT, GHZ and random mirrors. Phase estimation and Grover have no prospective holdout in this run.

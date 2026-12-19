@@ -101,10 +101,11 @@ export const CHIP_LABELS: Record<string, string> = {
   pooled: "Pooled (all training chips)",
   provider_ibm: "IBM-only pool",
   "Cepheus-1-108Q": "Rigetti Cepheus-1-108Q",
+  "Forte-Enterprise-1": "IonQ Forte-Enterprise-1",
   "Forte-1": "IonQ Forte-1",
 };
 
-export const CHIP_ORDER = ["ibm_fez", "ibm_kingston", "ibm_marrakesh", "Cepheus-1-108Q", "Forte-1"];
+export const CHIP_ORDER = ["ibm_fez", "ibm_kingston", "ibm_marrakesh", "Cepheus-1-108Q", "Forte-Enterprise-1", "Forte-1"];
 
 export function orderChips(chips: ChipRun[]): ChipRun[] {
   const rank = (id: string) => {
@@ -147,7 +148,15 @@ export const GROUP_COLOR: Record<Group, string> = {
 export function modelsFor(chip: ChipRun, scores: ScoreRow[]): string[] {
   const scopes = [...new Set(scores.filter((s) => s.backend === chip.backend).map((s) => s.scope))];
   const order = (scope: string) =>
-    scope === chip.backend ? 0 : scope === "provider_ibm" && chip.backend.startsWith("ibm_") ? 1 : scope === "pooled" ? 2 : 3 + scopes.indexOf(scope);
+    scope === chip.backend
+      ? 0
+      : scope === "provider_ibm" && chip.backend.startsWith("ibm_")
+        ? 1
+        : scope === "Forte-Enterprise-1" && chip.backend === "Forte-1"
+          ? 1
+          : scope === "pooled"
+            ? 2
+            : 3 + scopes.indexOf(scope);
   return scopes.sort((a, b) => order(a) - order(b));
 }
 

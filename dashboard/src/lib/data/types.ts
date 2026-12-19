@@ -1,6 +1,6 @@
 /** Shapes written by build.py. Keep in step with `load_tables()` and SCHEMA_VERSION. */
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type MetricKey =
   | "success"
@@ -91,7 +91,21 @@ export interface PooledTrainingRow {
   r2: Record<string, number | null>;
 }
 
+export interface IonqValidation {
+  training: number;
+  planned: number;
+  points: {
+    config: string;
+    width: number;
+    group: "new" | "extrapolation" | "seen_config" | "unseen_config";
+    predicted: Record<string, number>;
+    observed: Record<string, number>;
+    successInterval: [number, number] | null;
+  }[];
+}
+
 export interface IndexData {
+  ionqValidation?: IonqValidation | null;
   pooledTrainingComparison?: PooledTrainingRow[];
   decayReports?: Record<string, string>;
   estimationReports?: Record<string, string>;

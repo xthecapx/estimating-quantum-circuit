@@ -171,6 +171,7 @@
             />
           {:else if section === "validation"}
             <ProspectiveView
+              ionq={index?.ionqValidation}
               reports={index?.prospectiveReports ?? {}}
               choices={$dashboard.prospective}
               onchange={(prospective) => dashboard.setChoices({ prospective })}

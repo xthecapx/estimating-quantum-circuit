@@ -44,6 +44,8 @@ def family(row):
             return "SR · round trip"
         if re.fullmatch(r"(SP|PV)\d+-P\d+", config):
             return f"{config[:2]} · period {row['config.period'].split('.')[0]}"
+    if algorithm == "GROVER" and config.startswith("PAR"):
+        return "Parallel two-qubit searches"
     if algorithm == "GROVER" and re.fullmatch(r"S\d+-1", config):
         return "Single marked state · S series"
     return config
@@ -99,9 +101,9 @@ def dataset_rows(directory):
         raise ValueError("Dataset manifest total row count mismatch")
 
 
-def braket_rows(directory, refs, calibrations):
+def braket_rows(directory, refs, calibrations, campaign="braket-repetitions-v1"):
     """Adapt the recovered Braket export at the dashboard boundary."""
-    path = directory / "braket-repetitions-v1" / "dataset.csv"
+    path = directory / campaign / "dataset.csv"
     if not path.is_file():
         return
     with path.open(encoding="utf-8", newline="") as stream:
@@ -148,7 +150,12 @@ def load_tables(directory):
     jobs = []
     seen = set()
     calibrations = {}
-    for row in chain(dataset_rows(directory), braket_rows(directory, refs, calibrations)):
+    ionq_jobs = {}
+    for row in chain(
+        dataset_rows(directory),
+        braket_rows(directory, refs, calibrations),
+        braket_rows(directory, refs, calibrations, "ionq-scaling-v1"),
+    ):
         braket = row.get("meta.provider") in ("rigetti", "ionq")
         key = row["meta.job_id"]
         ref = row["meta.run_id"]
@@ -171,7 +178,7 @@ def load_tables(directory):
             "algorithm": row["meta.algorithm"],
             "family": family(row),
             "config": row["meta.config_id"],
-            "description": row["config.description"],
+            "description": row.get("config.description") or row["meta.config_id"],
             "width": int(row["a.num_qubits"]),
             "bits": int(row["a.num_clbits"]),
             "depth": int(row["submitted.depth" if braket else "b.depth"]),
@@ -213,6 +220,8 @@ def load_tables(directory):
             accepted_shots = sum(counts.get(label, 0) for label in target["accepted"])
             job["successInterval"] = success_interval(accepted_shots, shots)
         jobs.append(job)
+        if job.get("provider") == "ionq":
+            ionq_jobs[key] = job
     if not jobs:
         raise ValueError("The dashboard needs at least one completed job")
     path = directory / "calibrations.csv"
@@ -238,12 +247,74 @@ def load_tables(directory):
                 raise ValueError("Calibration chip does not match job")
     return {
         "jobs": jobs,
+        "ionqValidation": ionq_validation(directory, ionq_jobs),
         "refs": {job["ref"]: refs[job["ref"]] for job in jobs},
         "calibrations": calibrations,
     }
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+
+
+def ionq_validation(tables, tasks):
+    """Join the frozen Enterprise predictions to recovered measurements only."""
+    root = tables.parent / "data" / "ionq-scaling-v1"
+    predictions = root / "predictions.json"
+    enterprise = [job for job in tasks.values() if job["campaign"] == "ionq-enterprise-train-v1"]
+    if not enterprise or not predictions.is_file():
+        return None
+
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    frozen = json.loads(predictions.read_text())
+    manifest = root / "manifest.json"
+    if (
+        digest(predictions) != json.loads((root / "prediction_hash.json").read_text())
+        or digest(manifest) != frozen["manifest_sha256"]
+        or digest(root / "training/dataset.csv") != frozen["training_sha256"]
+        or frozen["scope"] != "Forte-Enterprise-1"
+        or frozen["regime"] != "circuit_only"
+    ):
+        raise ValueError("IonQ predictions do not match the frozen training checkpoint")
+    design = json.loads(manifest.read_text())
+    training = {row["config"] for row in design["rows"] if row["split"] == "train"}
+    if len(enterprise) != len(training) or {job["config"] for job in enterprise} != training:
+        raise ValueError("Incomplete Enterprise training export")
+    held = {row["key"]: row for row in design["rows"] if row["split"] == "validation"}
+    archived = design["archive"]
+    if frozen["predictions"].keys() != held.keys() | archived.keys():
+        raise ValueError("Unexpected IonQ prediction keys")
+    points = []
+    for key, row in {**held, **archived}.items():
+        historical = key in archived
+        chip = "Forte-1" if historical else "Forte-Enterprise-1"
+        if historical:
+            job = tasks.get(row["task_arn"])
+        else:
+            matches = [
+                job for job in tasks.values()
+                if job["campaign"] == row["campaign_id"] and job["config"] == row["config"]
+            ]
+            if not matches:
+                continue
+            if len(matches) > 1:
+                raise ValueError(f"Duplicate IonQ observation for {key}")
+            job = matches[0]
+        if not job or job["backend"] != chip or job["config"] != row["config"]:
+            raise ValueError(f"Incorrect IonQ observation for {key}")
+        estimates = frozen["predictions"][key]
+        if set(estimates) != {"dsr", "success", "hellinger", "tvd"} or any(
+            job[metric] is None or not math.isfinite(value) for metric, value in estimates.items()
+        ):
+            raise ValueError(f"Incomplete IonQ measurements or predictions for {key}")
+        points.append({
+            "config": job["config"], "width": job["width"], "group": row["group"],
+            "predicted": estimates, "observed": {metric: job[metric] for metric in estimates},
+            "successInterval": job.get("successInterval"),
+        })
+    return {"training": len(training), "planned": len(held), "points": points}
+
 
 
 def write_json(path, payload):
@@ -262,11 +333,18 @@ def _collect_validated_reports(project_subdir, output_prefix, tables, output, di
         snapshot = json.loads(path.read_text(encoding="utf-8"))
         source_dir, source_digest = tables, digest
         if snapshot.get("tableSource") == "dataset.csv":
-            source_dir = tables / "braket-repetitions-v1"
-            csv_path = source_dir / "dataset.csv"
-            if not csv_path.exists():
+            matched = None
+            for subdir in ("braket-repetitions-v1", "ionq-scaling-v1"):
+                candidate = tables / subdir
+                csv_path = candidate / "dataset.csv"
+                if csv_path.is_file():
+                    cand_digest = hashlib.sha256(csv_path.read_bytes()).hexdigest()
+                    if snapshot.get("manifestHash") == cand_digest:
+                        matched = (candidate, cand_digest)
+                        break
+            if matched is None:
                 continue
-            source_digest = hashlib.sha256(csv_path.read_bytes()).hexdigest()
+            source_dir, source_digest = matched
         if snapshot.get("manifestHash") != source_digest:
             continue
         if any(
@@ -376,6 +454,7 @@ def build(tables, output):
         {
             "schemaVersion": SCHEMA_VERSION,
             "jobs": data["jobs"],
+            "ionqValidation": data["ionqValidation"],
             "refs": data["refs"],
             "decayReports": decay_reports,
             "estimationReports": training_reports or estimation_reports,

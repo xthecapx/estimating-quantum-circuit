@@ -32,6 +32,16 @@ To change a data shape, edit three places together: `build.py`, `src/lib/data/ty
 - Shared state belongs in the dashboard store. View state lives in the URL hash (`lib/state/url.ts`).
 - Charts go through `EChart.svelte`. Register new chart types in `lib/charts/echarts.ts`.
 
+## IonQ scaling and unseen Forte-1 transfer (2026-12-19)
+
+`Forte-Enterprise-1` (25 training runs, 2–36 qubits; 4 prospective validation runs) replaces the earlier small `Forte-1` training pilot in the unified multi-provider pipeline (`experiments/ml_dataset.py`, `experiments/ml_estimation.py`, `experiments/development_validation.py`). All 10 archived `Forte-1` tasks (2–10 qubits) stay strictly outside training as an unseen within-provider transfer chip, analogous to `ibm_marrakesh`.
+
+- Full refresh: `bash scripts/refresh_dashboard.sh --e2e` (retrains multi-provider models including `Forte-Enterprise-1`, refreshes `Forte-Enterprise-1` decay snapshot, cost, comparison, playground, dashboard data, checks, and Playwright e2e).
+- Fast IonQ-only rebuild (skipping retraining): `bash scripts/refresh_dashboard.sh --ionq --e2e`.
+- `dashboard/experiments/decay/Forte-Enterprise-1.json` replaces `Forte-1.json` with 4 single-window `a.num_qubits` pair comparisons (12–36 qubits).
+- `dashboard/experiments/playground/` includes `Forte-Enterprise-1` per-chip models and updated pooled chip indicators.
+- `Held-out results` shows both the unified multi-provider evaluation (`Forte-Enterprise-1` own model on 4 validation runs and unseen `Forte-1` on 10 runs) and the pre-registered frozen predictions (`IonqResults.svelte`).
+
 ## Run and check
 
 ```sh

@@ -62,23 +62,27 @@ describe("findings model", () => {
     expect(evidence({...score, r2:0.9, r2CiLow:0.8, r2CiHigh:0.99})).toBe("Meets target");
     expect(evidence({...score, r2CiHigh: null})).toBe("Limited data");
   });
-  it("selects per-chip for trained chips with their own model, shared IBM for unseen IBM, and pooled+chip for tiny chips", () => {
+  it("selects per-chip for trained chips, shared IBM for unseen IBM, and Enterprise model for unseen Forte-1", () => {
     const scores = [
       { backend: "ibm_fez", scope: "ibm_fez", target: "success", regime: "circuit_only", group: "all", mae: 0.054 },
       { backend: "ibm_fez", scope: "pooled", target: "success", regime: "circuit_only", group: "all", mae: 0.049 },
       { backend: "ibm_marrakesh", scope: "provider_ibm", target: "success", regime: "circuit_only", group: "all", mae: 0.079 },
       { backend: "Cepheus-1-108Q", scope: "Cepheus-1-108Q", target: "success", regime: "circuit_only", group: "all", mae: 0.119 },
       { backend: "Cepheus-1-108Q", scope: "pooled", target: "success", regime: "circuit_chip", group: "all", mae: 0.163 },
-      { backend: "Forte-1", scope: "pooled", target: "success", regime: "circuit_chip", group: "all", mae: 0.266 },
+      { backend: "Forte-Enterprise-1", scope: "Forte-Enterprise-1", target: "success", regime: "circuit_only", group: "all", mae: 0.044 },
+      { backend: "Forte-1", scope: "Forte-Enterprise-1", transfer: "same_provider", target: "success", regime: "circuit_only", group: "all", mae: 0.055 },
+      { backend: "Forte-1", scope: "pooled", transfer: "pooled", target: "success", regime: "circuit_chip", group: "all", mae: 0.266 },
     ] as unknown as ScoreRow[];
     expect(recommendedValidationRow(scores, "ibm_fez", "success")?.row.scope).toBe("ibm_fez");
     expect(recommendedValidationRow(scores, "ibm_marrakesh", "success")?.row.scope).toBe("provider_ibm");
     expect(recommendedValidationRow(scores, "Cepheus-1-108Q", "success")?.row.scope).toBe("Cepheus-1-108Q");
-    expect(recommendedValidationRow(scores, "Forte-1", "success")?.row.regime).toBe("circuit_chip");
+    expect(recommendedValidationRow(scores, "Forte-Enterprise-1", "success")?.row.scope).toBe("Forte-Enterprise-1");
+    expect(recommendedValidationRow(scores, "Forte-1", "success")?.row.scope).toBe("Forte-Enterprise-1");
   });
   it("orders IBM chips before Braket chips", () => {
     const chips = [
       { backend: "Forte-1" },
+      { backend: "Forte-Enterprise-1" },
       { backend: "ibm_marrakesh" },
       { backend: "Cepheus-1-108Q" },
       { backend: "ibm_fez" },
@@ -87,6 +91,7 @@ describe("findings model", () => {
       "ibm_fez",
       "ibm_marrakesh",
       "Cepheus-1-108Q",
+      "Forte-Enterprise-1",
       "Forte-1",
     ]);
   });

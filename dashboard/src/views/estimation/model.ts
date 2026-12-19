@@ -202,7 +202,7 @@ export interface EstimationSnapshot {
 
 export const SCOPE_LABELS: Record<string, string> = {
   "Cepheus-1-108Q": "Rigetti Cepheus-1-108Q",
-  "Forte-1": "IonQ Forte-1",
+  "Forte-Enterprise-1": "IonQ Forte-Enterprise-1",
   provider_ibm: "IBM-only pool (Fez and Kingston)",
   ibm_fez: "IBM Fez (ibm_fez)",
   ibm_kingston: "IBM Kingston (ibm_kingston)",

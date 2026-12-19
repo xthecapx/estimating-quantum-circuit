@@ -227,6 +227,7 @@ def _canonicalize_hardware_columns(
 
 
 BRAKET_TRAINING_TABLE = "braket-repetitions-v1/dataset.csv"
+IONQ_TRAINING_TABLE = "ionq-scaling-v1/dataset.csv"
 SUBMITTED_CIRCUIT_PREFIX = "submitted."
 
 
@@ -307,7 +308,15 @@ def load_ml_dataset(
         name = BRAKET_TRAINING_TABLE
         braket = pd.read_csv(tables / name, low_memory=False)
         inputs[name] = _sha256(tables / name)
-        frames.append(braket.loc[braket["meta.split"].eq("train")])
+        ionq_path = tables / IONQ_TRAINING_TABLE
+        if ionq_path.is_file():
+            ionq = pd.read_csv(ionq_path, low_memory=False)
+            inputs[IONQ_TRAINING_TABLE] = _sha256(ionq_path)
+            # Forte-Enterprise-1 replaces Forte-1 in training so Forte-1 stays a strictly unseen transfer chip.
+            frames.append(braket.loc[braket["meta.split"].eq("train") & ~braket["meta.backend_name"].eq("Forte-1")])
+            frames.append(ionq.loc[ionq["meta.split"].eq("train")])
+        else:
+            frames.append(braket.loc[braket["meta.split"].eq("train")])
 
     frame = pd.concat(frames, ignore_index=True).copy()
     frame = _align_submitted_circuit_features(frame)

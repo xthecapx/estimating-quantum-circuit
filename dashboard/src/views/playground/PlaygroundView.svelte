@@ -30,7 +30,8 @@
     ibm_kingston: "IBM Kingston",
     ibm_marrakesh: "IBM Marrakesh (unseen)",
     "Cepheus-1-108Q": "Rigetti Cepheus-1-108Q",
-    "Forte-1": "IonQ Forte-1",
+    "Forte-Enterprise-1": "IonQ Forte-Enterprise-1",
+    "Forte-1": "IonQ Forte-1 (unseen)",
     unseen: "Unseen chip (no chip indicator)",
   };
 

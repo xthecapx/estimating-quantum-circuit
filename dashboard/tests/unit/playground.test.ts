@@ -36,7 +36,7 @@ describe("playground JS inference parity against Python", () => {
   it("calculates exact AWS Braket prices for Rigetti and IonQ", () => {
     const model = parity.costCase.model as CostModelArtifact;
     const rigetti = model.braket.devices.find((d) => d.id === "Cepheus-1-108Q")!;
-    const ionq = model.braket.devices.find((d) => d.id === "Forte-1")!;
+    const ionq = model.braket.devices.find((d) => d.id === "Forte-Enterprise-1")!;
 
     const rig = calculateBraketCost(rigetti, 1024, 2);
     expect(rig.perTaskUsd).toBeCloseTo(0.7352, 6);

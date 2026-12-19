@@ -62,8 +62,10 @@ fi
 
 run_braket_decay() {
   "$PYTHON" -m experiments.scalability_regression \
+    --decay-only --no-plots \
     --tables experiments/dataset_out/braket-repetitions-v1 \
-    --out report/braket-decay \
+    --backend Cepheus-1-108Q \
+    --out report/braket-decay/Cepheus-1-108Q \
     --metrics \
       a.num_qubits \
       a.depth \
@@ -73,7 +75,18 @@ run_braket_decay() {
       a.BehavioralMetrics.program_communication \
       a.quantum_specific.entanglement_ratio
   "$PYTHON" dashboard/export_decay.py report/braket-decay/Cepheus-1-108Q/decay
-  "$PYTHON" dashboard/export_decay.py report/braket-decay/Forte-1/decay
+  "$PYTHON" -m experiments.scalability_regression \
+    --decay-only --no-plots \
+    --tables experiments/dataset_out/ionq-scaling-v1 \
+    --out report/braket-decay/Forte-Enterprise-1 \
+    --metrics \
+      a.num_qubits \
+      a.depth \
+      a.size \
+      a.ComplexityMetrics.gate_based_metrics.two_qubit_count \
+      a.StructuralMetrics.volume \
+      a.BehavioralMetrics.program_communication
+  "$PYTHON" dashboard/export_decay.py report/braket-decay/Forte-Enterprise-1/decay
 }
 
 run_step "Braket decay & scalability regression reports + dashboard decay export" \

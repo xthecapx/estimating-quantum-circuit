@@ -2,8 +2,10 @@
 # Refresh the dashboard after experiments/dataset_out gained new jobs.
 # Offline: no QPU jobs, no network, no IBM credentials.
 #
-#   scripts/refresh_dashboard.sh [--export] [--skip-ml] [--e2e] [--previous REV]
+#   bash scripts/refresh_dashboard.sh --ionq [--e2e]
+#   bash scripts/refresh_dashboard.sh [--export] [--skip-ml] [--e2e] [--previous REV]
 #
+#   --ionq           build from existing exports and frozen IonQ predictions only
 #   --export         first re-export experiments/dataset_out from the local records
 #   --skip-ml        skip model retraining (restamp, cost, comparison, playground, build only)
 #   --e2e            also run the Playwright browser tests
@@ -35,9 +37,10 @@ cd "$ROOT"
 PYTHON="$ROOT/.venv/bin/python"
 [[ -x "$PYTHON" ]] || { echo "ERROR: Python venv not found at $PYTHON" >&2; exit 1; }
 
-DO_EXPORT=0; SKIP_ML=0; DO_E2E=0; PREVIOUS_REV=""
+IONQ_ONLY=0; DO_EXPORT=0; SKIP_ML=0; DO_E2E=0; PREVIOUS_REV=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --ionq) IONQ_ONLY=1 ;;
     --export) DO_EXPORT=1 ;;
     --skip-ml) SKIP_ML=1 ;;
     --e2e) DO_E2E=1 ;;
@@ -46,6 +49,17 @@ while [[ $# -gt 0 ]]; do
   esac
   shift
 done
+
+if [[ "$IONQ_ONLY" -eq 1 ]]; then
+  if [[ "$DO_EXPORT" -eq 1 || "$SKIP_ML" -eq 1 || -n "$PREVIOUS_REV" ]]; then
+    echo "Use --ionq alone or with --e2e" >&2
+    exit 2
+  fi
+  [[ -s experiments/dataset_out/ionq-scaling-v1/dataset.csv ]] || {
+    echo "Run python scripts/run.py ionq export first" >&2
+    exit 1
+  }
+fi
 
 mkdir -p "$ROOT/logs"
 LOG_FILE="$ROOT/logs/refresh-dashboard-$(date +%Y%m%d-%H%M%S).log"
@@ -84,27 +98,49 @@ previous_export() {
   PREVIOUS_DIR="$dir/experiments/dataset_out"
 }
 
-if [[ "$DO_EXPORT" -eq 1 ]]; then
-  step "Export experiments/dataset_out from local records" \
-    "$PYTHON" -m experiments.dataset_export --out experiments/dataset_out
-fi
-
-restamp() {
-  previous_export
-  "$PYTHON" scripts/restamp_snapshots.py --previous "$PREVIOUS_DIR"
-}
-step "Verify the export only added rows; re-stamp estimation, decay, prospective snapshots" restamp
-
-if [[ "$SKIP_ML" -eq 1 ]]; then
-  log "Skipping model retraining (--skip-ml)"
+if [[ "$IONQ_ONLY" -eq 1 ]]; then
+  log "Using recovered IonQ jobs and existing snapshots. Skipping retraining."
 else
-  step "Retrain QAQS models (multi-provider) and rewrite training and validation snapshots" \
-    "$PYTHON" -m experiments.ml_estimation --include-braket
-fi
+  if [[ "$DO_EXPORT" -eq 1 ]]; then
+    step "Export experiments/dataset_out from local records" \
+      "$PYTHON" -m experiments.dataset_export --out experiments/dataset_out
+  fi
 
-step "Refit execution-cost model and snapshot" "$PYTHON" -m experiments.qaqs_cost
-step "Re-score saved models on the validation run (comparison snapshot)" "$PYTHON" -m experiments.qaqs_compare
-step "Export in-browser playground models" "$PYTHON" dashboard/export_playground.py
+  restamp() {
+    previous_export
+    "$PYTHON" scripts/restamp_snapshots.py --previous "$PREVIOUS_DIR"
+  }
+  step "Verify the export only added rows; re-stamp estimation, decay, prospective snapshots" restamp
+
+  if [[ "$SKIP_ML" -eq 1 ]]; then
+    log "Skipping model retraining (--skip-ml)"
+  else
+    step "Retrain QAQS models (multi-provider) and rewrite training and validation snapshots" \
+      "$PYTHON" -m experiments.ml_estimation --include-braket
+  fi
+
+  refresh_ionq_decay() {
+    "$PYTHON" -m experiments.scalability_regression \
+      --decay-only --no-plots \
+      --tables experiments/dataset_out/ionq-scaling-v1 \
+      --out report/braket-decay/Forte-Enterprise-1 \
+      --metrics \
+        a.num_qubits \
+        a.depth \
+        a.size \
+        a.ComplexityMetrics.gate_based_metrics.two_qubit_count \
+        a.StructuralMetrics.volume \
+        a.BehavioralMetrics.program_communication
+    "$PYTHON" dashboard/export_decay.py report/braket-decay/Forte-Enterprise-1/decay
+  }
+  if [[ -s experiments/dataset_out/ionq-scaling-v1/dataset.csv ]]; then
+    step "Refresh IonQ Forte-Enterprise-1 decay snapshot" refresh_ionq_decay
+  fi
+
+  step "Refit execution-cost model and snapshot" "$PYTHON" -m experiments.qaqs_cost
+  step "Re-score saved models on the validation run (comparison snapshot)" "$PYTHON" -m experiments.qaqs_compare
+  step "Export in-browser playground models" "$PYTHON" dashboard/export_playground.py
+fi
 step "Validate tables and write dashboard data" "$PYTHON" dashboard/build.py
 step "Dashboard typecheck, unit tests and production build" \
   bash -c 'cd dashboard && npm run check && npm test && npm run build'
@@ -114,15 +150,23 @@ if [[ "$DO_E2E" -eq 1 ]]; then
 fi
 
 echo ""
-log "Snapshots built against the new export:"
+log "Dashboard data and snapshots:"
 "$PYTHON" - <<'PY'
 import json
 index = json.load(open("dashboard/public/data/index.json"))
 print(f"  jobs: {len(index['jobs'])}")
+if study := index.get("ionqValidation"):
+    recovered = sum(p["group"] in {"new", "extrapolation"} for p in study["points"])
+    print(f"  IonQ Enterprise: {study['training']} training, {recovered}/{study['planned']} validation")
+    print(f"  IonQ Forte-1: {len(study['points']) - recovered} archived comparisons")
 for key in ("decayReports", "estimationReports", "findingsEstimationReports", "prospectiveReports",
             "costReports", "comparisonReports"):
     print(f"  {key}: {len(index[key])}")
 print(f"  playground: {bool(index['playgroundReports'])}")
 PY
 log "DONE in $((SECONDS - START_ALL))s. Log: $LOG_FILE"
-log "Review with git status, then commit dashboard/experiments, report/ml_estimation and the export together."
+if [[ "$IONQ_ONLY" -eq 1 ]]; then
+  log "Review the IonQ export and campaign files with git status."
+else
+  log "Review with git status, then commit dashboard/experiments, report/ml_estimation and the export together."
+fi

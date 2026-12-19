@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { IonqValidation } from "../../lib/data/types";
+  import IonqResults from "./IonqResults.svelte";
   import type { ProspectiveChoices } from "../../lib/state/dashboard";
   import { validationData } from "../../lib/data/load";
   import EChart from "../../lib/charts/EChart.svelte";
@@ -23,10 +25,12 @@
 
   let {
     reports,
+    ionq,
     choices,
     onchange,
   }: {
     reports: Record<string, string>;
+    ionq?: IonqValidation | null;
     choices: ProspectiveChoices;
     onchange: (v: ProspectiveChoices) => void;
   } = $props();
@@ -52,7 +56,7 @@
       modelsFor(c, data!.scores.filter(s => s.target === target && s.regime === regime)).map((scope) => ({
         chip: c,
         scope,
-        label: `${CHIP_LABELS[c.backend] ?? c.backend}\n${scope === c.backend ? "own model" : scope === "pooled" ? "pooled model" : scope === "provider_ibm" ? "IBM-only pool" : `${(CHIP_LABELS[scope] ?? scope).replace("IBM ", "")} model`}`,
+        label: `${CHIP_LABELS[c.backend] ?? c.backend}\n${scope === c.backend ? "own model" : scope === "pooled" ? "pooled model" : scope === "provider_ibm" ? "IBM-only pool" : scope === "Forte-Enterprise-1" ? "Enterprise model" : `${(CHIP_LABELS[scope] ?? scope).replace("IBM ", "")} model`}`,
         score: findScore(data!.scores, { backend: c.backend, scope, target, regime, group }),
       })),
     );
@@ -140,6 +144,10 @@
           label="Current prediction against observed value per circuit" style="aspect-ratio:1;width:100%" />
       </article>
     {:else}<p role="status">No held-out result for this chip and input set. Choose another input set.</p>{/if}
+
+    {#if ionq}
+      <IonqResults data={ionq} {target} />
+    {/if}
 
     <article class="card">
       <h3>Model comparison across chips</h3>

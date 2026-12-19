@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from experiments.ml_dataset import (
-    ALL_TARGETS, BRAKET_TRAINING_TABLE, DatasetBundle, add_chip_indicators,
+    ALL_TARGETS, BRAKET_TRAINING_TABLE, IONQ_TRAINING_TABLE, DatasetBundle, add_chip_indicators,
     headline_mask, load_ml_dataset,
 )
 from experiments.qaqs_models import evaluate_predictions, _clean_json
@@ -22,7 +22,19 @@ def score_development_holdouts(tables: Path, training: DatasetBundle, snapshots:
     if BRAKET_TRAINING_TABLE in training.inputs:
         braket = load_ml_dataset((tables / BRAKET_TRAINING_TABLE).parent, include_validation=True)
         inputs[BRAKET_TRAINING_TABLE] = braket.inputs["dataset.csv"]
-        frames.append(braket.frame.loc[braket.frame["meta.split"].isin(["test", "validation"])])
+        if IONQ_TRAINING_TABLE in training.inputs:
+            ionq = load_ml_dataset((tables / IONQ_TRAINING_TABLE).parent, include_validation=True)
+            inputs[IONQ_TRAINING_TABLE] = ionq.inputs["dataset.csv"]
+            # Rigetti held-out splits + all archived Forte-1 tasks (unseen chip) + Enterprise validation.
+            frames.append(
+                braket.frame.loc[
+                    braket.frame["meta.backend_name"].eq("Forte-1")
+                    | braket.frame["meta.split"].isin(["test", "validation"])
+                ]
+            )
+            frames.append(ionq.frame.loc[ionq.frame["meta.split"].eq("validation")])
+        else:
+            frames.append(braket.frame.loc[braket.frame["meta.split"].isin(["test", "validation"])])
     if inputs != training.inputs:
         raise ValueError("The measurement export changed after training")
     held = pd.concat(frames, ignore_index=True)
@@ -44,6 +56,8 @@ def score_development_holdouts(tables: Path, training: DatasetBundle, snapshots:
             "executedFrom": str(jobs["g.finished_at"].min()), "executedTo": str(jobs["g.finished_at"].max()),
             "trainingChips": sorted(training.frame["meta.backend_name"].unique()),
         })
+    trained_chips = set(training.frame["meta.backend_name"].unique())
+    provider_chip_counts = training.frame.groupby("meta.provider")["meta.backend_name"].nunique().to_dict()
     for scope, snapshot in snapshots.items():
         if snapshot["inputs"] != inputs:
             raise ValueError(f"Training snapshot and evaluation inputs differ for {scope}")
@@ -51,7 +65,16 @@ def score_development_holdouts(tables: Path, training: DatasetBundle, snapshots:
         if scope.startswith("provider_"):
             eligible = held[held["meta.provider"].isin(snapshot["providersIncluded"])]
         elif scope != "pooled":
-            eligible = held[held["meta.backend_name"].eq(scope)]
+            # A one-chip provider acts as its provider scope, so it also evaluates unseen chips from that provider.
+            provs = snapshot.get("providersIncluded", [])
+            sole_chip_provider = len(provs) == 1 and provider_chip_counts.get(provs[0], 0) == 1
+            if sole_chip_provider:
+                eligible = held[
+                    held["meta.backend_name"].eq(scope)
+                    | (held["meta.provider"].isin(provs) & ~held["meta.backend_name"].isin(trained_chips))
+                ]
+            else:
+                eligible = held[held["meta.backend_name"].eq(scope)]
         trained = training.frame[training.frame["meta.backend_name"].isin(snapshot["backendsIncluded"])]
         seen = set(trained["meta.config_id"])
         for key, target in snapshot["targets"].items():
@@ -82,7 +105,7 @@ def score_development_holdouts(tables: Path, training: DatasetBundle, snapshots:
                         "backend": chip, "scope": scope, "target": key, "regime": regime,
                         "qpu": "seen" if chip in snapshot["backendsIncluded"] else "unseen",
                         "model": info["model"],
-                        "transfer": "same_chip" if chip == scope else "pooled",
+                        "transfer": "same_chip" if chip == scope else ("same_provider" if scope != "pooled" else "pooled"),
                         "trainingR2": info.get("cvR2"), "trainingMae": info.get("cvMae"),
                     }
                     for name in ("all", "new", "anchor", "extrapolation"):

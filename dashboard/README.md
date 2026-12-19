@@ -101,6 +101,37 @@ Export reads local journals and their `artifacts/.../prepared.json` files; it do
 
 For collecting and recovering new QPU results, follow the [IBM Fez experiment plan](../docs/ibm_fez_dataset_plan.md) and the [campaign driver](../experiments/run_campaign.sh). Those operations have their own IBM credentials and usage requirements. They are separate from running the dashboard.
 
+### Refresh the IonQ scaling study
+
+From the repository root, activate the existing environment. Check validation once per invocation. This is the only command here that contacts AWS.
+
+```sh
+source .venv/bin/activate
+python scripts/run.py ionq recover --stage validation
+```
+
+Recovery exports completed rows. Once all four are complete, rebuild the CSV from local records and save the final scores and matched observations.
+
+```sh
+python scripts/run.py ionq export
+python scripts/run.py ionq score
+```
+
+Preview at any stage with the following commands. Open [Operating range](http://localhost:5173/#section=range&mode=details&a=QFT&b=Forte-Enterprise-1) for raw jobs or [Held-out results](http://localhost:5173/#section=validation&vt=success) for the IonQ transfer charts. Stop Vite with Ctrl+C.
+
+```sh
+python scripts/run.py dashboard
+npm run dev --prefix dashboard
+```
+
+For the production build, type checks, unit tests and browser checks, use the following command. Omit `--e2e` to skip Playwright.
+
+```sh
+bash scripts/refresh_dashboard.sh --ionq --e2e
+```
+
+The IonQ path reads `experiments/dataset_out/ionq-scaling-v1/dataset.csv` and the original Braket export. It verifies the hashes in `experiments/data/ionq-scaling-v1/`, matches archived jobs by task ARN and displays only recovered Enterprise measurements. The dashboard calculates errors directly from observations and frozen predictions. The separate `score` command writes analysis CSVs. The dashboard shows its usual 99% Wilson intervals for observed success. The analysis CSV uses 95%. The IonQ refresh preserves the original pooled model snapshots and skips training, re-stamping and IBM export. Keep the new export and frozen checkpoint together when publishing.
+
 ### Refresh model training, footprint and development validation
 
 After exporting the IBM tables and `braket-repetitions-v1/dataset.csv`, run these commands from the repository root with the project’s ML dependencies installed.

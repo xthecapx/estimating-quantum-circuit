@@ -272,6 +272,24 @@ def test_full_rehearsal(prepared, tmp_path, monkeypatch):
     )
     assert scores["absolute_error"].notna().all()
     assert scores.query('target == "success"')["success_interval_95_wilson"].notna().all()
+    # Exercise the static builder against the complete mock validation run.
+    from dashboard.build import load_tables
+
+    tables = root.parents[1] / "dataset_out"
+    (tables / "dataset.csv").write_text("meta.run_id\n")
+    (tables / "references.csv").write_text("run_id,accepted_json,ideal_json\n")
+    (tables / study.CAMPAIGN).mkdir()
+    shutil.copy(study.dataset_path(study.CAMPAIGN_DIR), tables / study.CAMPAIGN / "dataset.csv")
+    panel = load_tables(tables)["ionqValidation"]
+    assert panel["training"] == 25 and panel["planned"] == 4
+    assert len(panel["points"]) == 12
+    for point in panel["points"]:
+        measured = scores[scores.config == point["config"]].set_index("target")
+        assert point["observed"] == pytest.approx(measured.observed.to_dict())
+        assert point["predicted"] == pytest.approx(measured.predicted.to_dict())
+    assert "arn:aws" not in json.dumps(panel)
     (root / "predictions.json").write_text("{}")
+    with pytest.raises(ValueError, match="frozen training checkpoint"):
+        load_tables(tables)
     with pytest.raises(ValueError, match="Changed predictions"):
         validation.verify_predictions(root, campaign.records(root))

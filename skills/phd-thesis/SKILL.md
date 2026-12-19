@@ -66,11 +66,11 @@ The report and dashboard snapshots are regenerated from the export, so they win 
 
 The canonical copy is `estimating-quantum-circuit/skills/phd-thesis/`. Run `sh skills/phd-thesis/scripts/install.sh` to symlink it into `~/.claude/skills`, `~/.codex/skills`, and `~/.gemini/config/skills` (Antigravity). Any other agent can read this file directly. When a fact changes (new chip, provider, campaign, verdict, paper status), update the matching reference file and its snapshot date in the same change.
 
-## Current status (snapshot 2026-12-17)
+## Current status (snapshot 2026-12-19)
 
 - The final QAQS paper in `papers/h2-h3/main.tex` covers H1 through H4 together. The dissertation in `report/thesis/compendium/main.tex` introduces each of four articles. See the research map for the distinction.
-- Use `report/ml_estimation/multi_provider/` for the IBM, Rigetti and IonQ analysis and `report/ml_estimation/prospective/` for the frozen IBM predictions. IonQ is a pilot. Marrakesh appears only in prospective validation.
-- For H1, Kingston meets the criterion for HF and TVD. Both results are inconclusive on Fez and Cepheus. DSR falls short on all three.
+- Use `report/ml_estimation/multi_provider/` for the unified IBM, Rigetti, and IonQ analysis (`Forte-Enterprise-1` 25-job training replacing the old `Forte-1` pilot; `Forte-1` 10 jobs reserved as unseen within-provider transfer chip alongside `ibm_marrakesh`) and `report/ml_estimation/prospective/` for the frozen IBM predictions.
+- For H1, Kingston meets the unseen-circuit CV criterion for TVD (`0.866`, pass); Fez, Cepheus, and Forte-Enterprise-1 do not pass unseen-circuit CV. On held-out jobs, Fez, Kingston, and Marrakesh meet R² ≥ 0.80 on success/HF/TVD; `Forte-Enterprise-1` achieves MAE 4.5 pp on its 4 prospective runs (`n=4`, no R² CI).
 - For H2, scaling varies by paradigm. Compare the footprint, M2 alone and M2 with a learned residual. Check M2 coverage before comparing scores.
-- For H3, transfer within IBM varies by source chip. Success rate predictions failed when IBM or Rigetti was withheld.
+- For H3, within-provider transfer succeeds on IBM Marrakesh (R² 0.90, 95% CI [0.85, 0.94]) and achieves 4.2 pp MAE on unseen IonQ `Forte-1` (from `Forte-Enterprise-1`, 10 circuits, 2–10q, R² 0.40 [-0.32, 0.77]). Leave-one-provider-out fails for all three withheld providers (IBM, Rigetti, IonQ).
 - For H4, the matched success rate contrast is inconclusive on Fez and Kingston and positive on Cepheus. The current paired estimate uses the first draw, while the matched regime score averages five draws.

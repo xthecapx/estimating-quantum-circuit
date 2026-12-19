@@ -23,7 +23,7 @@
 
   const val = $derived(validationData.watch(validation.current));
   const cmp = $derived(comparisonData.watch(comparison["validation-v1"]));
-  const scopes = $derived(["ibm_fez", "ibm_kingston", "Cepheus-1-108Q", "provider_ibm", "pooled"]
+  const scopes = $derived(["ibm_fez", "ibm_kingston", "Cepheus-1-108Q", "Forte-Enterprise-1", "provider_ibm", "pooled"]
     .filter(id => estimation[id]));
   const training = $derived(derived(scopes.map(id => estimationData.watch(estimation[id], id)), entries => entries));
   const target = $derived(TARGET_ORDER.find(t => t === choices.target) ?? "success");
@@ -66,6 +66,10 @@
     backend: "ibm_marrakesh", scope: "provider_ibm", target, regime: "circuit_only", group: "all",
   }));
   const ibmTransfer = $derived(marrakesh?.qpu === "unseen" ? marrakesh : undefined);
+  const forte1 = $derived(findScore($val.data?.scores ?? [], {
+    backend: "Forte-1", scope: "Forte-Enterprise-1", target, regime: "circuit_only", group: "all",
+  }));
+  const ionqTransfer = $derived(forte1?.qpu === "unseen" ? forte1 : undefined);
   const ibm = $derived(report("provider_ibm"));
   const allJobs = $derived(ibm?.diagnostics?.subsets?.allJobs);
   const cmpData = $derived($cmp.data);
@@ -140,7 +144,7 @@
       {#if cv}
         <p>We repeat five-fold validation three times. Each fold selects its own footprint and model. The counts show jobs scored for this measure.</p>
       {:else}
-        <p>Each chip uses its own model when available. Marrakesh uses a model trained on Fez and Kingston. IonQ uses the pooled model with chip identity, with too few test configurations for an interval.</p>
+        <p>Each chip uses its own model when available. Marrakesh uses the shared IBM model trained on Fez and Kingston. IonQ Forte-1 uses the circuit-only model trained on Forte-Enterprise-1 (unseen-chip transfer across 2–10 qubits; device and execution date both changed).</p>
         <p>The original prospective study froze predictions before hardware measurements. These results evaluate the current fitted models on reserved jobs.</p>
       {/if}
       <button onclick={() => onnavigate("methodology")}>Read the methodology →</button>
@@ -184,24 +188,37 @@
             </div>
             {#if q.id === "H1"}
               {@const passed = cvRows.filter(r => evidence(r.score) === "Meets target")}
+              {@const ent = results.find(r => r.id === "Forte-Enterprise-1")}
+              {@const f1 = results.find(r => r.id === "Forte-1")}
               {#if cvRows.length}
                 <p>When entire configurations were held out, {passed.length ? passed.map(r => r.label).join(", ") : "no model"} met the target.</p>
               {/if}
-              <p>Rigetti · {evidence(chipScore("Cepheus-1-108Q"))}. IonQ · {evidence(chipScore("Forte-1"))}.</p>
+              <p>Rigetti · {evidence(chipScore("Cepheus-1-108Q"))}. IonQ Forte-Enterprise-1 · {#if ent?.score.r2 != null}R² {fmt(ent.score.r2)} · MAE {errorText(target, ent.score.mae)} ({ent.configs} held-out, no CI){:else}{evidence(ent?.score)}{/if}. IonQ Forte-1 (unseen) · {evidence(f1?.score)}{#if f1?.score.mae != null} (MAE {errorText(target, f1.score.mae)}){/if}.</p>
               <button onclick={() => openTraining(held?.scope ?? current?.id ?? "pooled")}>Inspect cross-validation →</button>
             {:else if q.id === "H2"}
+              {@const entNew = groupScore("Forte-Enterprise-1", "new")}
+              {@const entExt = groupScore("Forte-Enterprise-1", "extrapolation")}
               <p><strong>Beyond the training range</strong></p>
               {#each testedChips as id}
                 <p>{chipName(id)} · {evidence(groupScore(id,"extrapolation"))}</p>
               {/each}
+              {#if entNew || entExt}
+                <p>IonQ Forte-Enterprise-1 · {#if entNew}new MAE {errorText(target, entNew.mae)} ({entNew.configs} circuits){/if}{#if entNew && entExt} · {/if}{#if entExt}larger MAE {errorText(target, entExt.mae)} ({entExt.configs} circuit){/if}</p>
+              {/if}
               <button onclick={() => openTraining("provider_ibm","h2_h4")}>Explore scaling tests →</button>
             {:else if q.id === "H3"}
               {#if ibmTransfer}
                 <p>IBM Marrakesh · R² {fmt(ibmTransfer.r2)} · 95% CI {interval(ibmTransfer)}</p>
               {/if}
+              {#if ionqTransfer}
+                <p>IonQ Forte-1 (from Enterprise) · {#if ionqTransfer.r2 != null}R² {fmt(ionqTransfer.r2)} · 95% CI {interval(ionqTransfer)}{:else}{evidence(ionqTransfer)}{/if} · MAE {errorText(target, ionqTransfer.mae)} ({ionqTransfer.configs} circuits, 2–10q)</p>
+              {/if}
               <p>Transfer across providers · {accuracyVerdict(transfer)}</p>
               {#if ibmTransfer}
                 <button onclick={() => onnavigate("validation", {valTarget: target, valChip: "ibm_marrakesh", valScope: "provider_ibm", valRegime: "circuit_only"})}>View Marrakesh results →</button>
+              {/if}
+              {#if ionqTransfer}
+                <button onclick={() => onnavigate("validation", {valTarget: target, valChip: "Forte-1", valScope: "Forte-Enterprise-1", valRegime: "circuit_only"})}>View IonQ Forte-1 transfer →</button>
               {/if}
             {:else}
               {#if gain}
@@ -225,11 +242,11 @@
               <p><em>{q.text}</em></p>
               <p>We also left each provider out of training in turn and applied the same accuracy target. Hardware architectures differ across providers, and this test cannot isolate the effect of architecture.</p>
               {#each transfer as r}
-                <p>Withheld {r.heldOutProvider === "ibm" ? "IBM" : r.heldOutProvider === "rigetti" ? "Rigetti" : r.heldOutProvider} · R² {fmt(r.r2)} · 95% CI {interval(r)} · {r.nTest} jobs</p>
+                <p>Withheld {r.heldOutProvider === "ibm" ? "IBM" : r.heldOutProvider === "rigetti" ? "Rigetti" : r.heldOutProvider === "ionq" ? "IonQ" : r.heldOutProvider} · R² {fmt(r.r2)} · 95% CI {interval(r)} · {r.nTest} jobs</p>
               {/each}
               <button onclick={() => openTraining("pooled","h3")}>Inspect cross-provider tests →</button>
             {:else}
-              {#each ["provider_ibm","Cepheus-1-108Q"] as id}
+              {#each ["provider_ibm","Cepheus-1-108Q","Forte-Enterprise-1"] as id}
                 {@const pairs = report(id)?.h4Contrasts?.filter(c => c.b === "random_only") ?? []}
                 <p><strong>{CHIP_LABELS[id]}</strong>
                   {#each pairs as c}

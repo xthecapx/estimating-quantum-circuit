@@ -66,7 +66,7 @@
   const libraries = [
     { category: "Quantum & circuit metrics", name: "qiskit-qward (0.30.0)", role: "Extracts pre-runtime logical and compiled circuit metrics, quality targets (DSR, fidelity, success), and benchmark circuits." },
     { category: "Quantum & circuit metrics", name: "qiskit (2.6.2) · qiskit-ibm-runtime (0.52.0)", role: "Circuit construction, IBM ISA transpilation, hardware execution, and billed resource-unit (RU) usage logs." },
-    { category: "Quantum & circuit metrics", name: "qiskit-braket-provider (0.23.2) · amazon-braket-sdk (1.126.1)", role: "AWS Braket submission, device snapshots, and result collection for Rigetti Cepheus-1-108Q and IonQ Forte-1." },
+    { category: "Quantum & circuit metrics", name: "qiskit-braket-provider (0.23.2) · amazon-braket-sdk (1.126.1)", role: "AWS Braket submission, device snapshots, and result collection for Rigetti Cepheus-1-108Q, IonQ Forte-1 and IonQ Forte-Enterprise-1." },
     { category: "ML training & selection", name: "scikit-learn (1.9.1)", role: "Pipelines, SimpleImputer, StandardScaler, GroupKFold, Ridge/RidgeCV, DTR, RF, KNN, SVR, StackingRegressor, GradientBoostingRegressor, and permutation importance." },
     { category: "ML training & selection", name: "xgboost (3.2.0)", role: "Gradient-boosted tree regressor and out-of-fold contribution estimator for footprint feature ranking." },
     { category: "ML training & selection", name: "lightgbm (4.7.0)", role: "Gradient-boosted tree regressor, footprint top-k size ablation model, and cross-chip transfer regressor." },
@@ -177,10 +177,23 @@
         <div>
           <dt>Training scopes &amp; benchmarks</dt>
           <dd>
-            Fitted per chip (IBM Fez, IBM Kingston, Rigetti Cepheus-1-108Q; chips need ≥ 20 training jobs to fit a
-            chip-specific model, so 7-job IonQ Forte-1 trains inside the pool), as an <strong>IBM-only pool</strong>,
-            and as an <strong>all-QPU pooled</strong> model with chip-identity indicators. Circuits span Fourier
-            (QFT, PE), Oracle (Grover, BV), Entanglement (vTP, GHZ), Random Volumetric (H4 control), and Shor.
+            Models are fitted per chip for IBM Fez, IBM Kingston, Rigetti Cepheus-1-108Q, and IonQ Forte-Enterprise-1
+            (25 training runs spanning 2–36 qubits). We also fit an <strong>IBM-only pool</strong> and an
+            <strong>all-QPU pooled</strong> model with chip-identity indicators. IBM Marrakesh and IonQ Forte-1
+            (10 archived runs spanning 2–10 qubits) are excluded from training and reserved as unseen within-provider
+            transfer chips. Circuits span Fourier (QFT, PE), Oracle (Grover, BV), Entanglement (vTP, GHZ), Random
+            Volumetric (H4 control), and Shor.
+          </dd>
+        </div>
+        <div>
+          <dt>IonQ scaling and transfer</dt>
+          <dd>
+            IonQ Forte-Enterprise-1 replaces the earlier small Forte-1 training pilot so Forte-1 serves as an unseen
+            trapped-ion transfer chip, analogous to IBM Marrakesh. In addition to the unified multi-provider pipeline,
+            four prospective Enterprise validation circuits (12–36 qubits) and eight archived Forte-1 runs (five shared
+            training programs and three unseen configurations, 2–10 qubits) were pre-registered with frozen predictions
+            committed before Enterprise validation ran. Device and execution date both changed between Enterprise and
+            Forte-1.
           </dd>
         </div>
       </dl>

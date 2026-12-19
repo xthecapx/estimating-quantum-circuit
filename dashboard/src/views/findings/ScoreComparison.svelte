@@ -26,6 +26,11 @@
           <span class="dot" style:left={scale.position(r.score.r2) + "%"}></span>
         </span>
         <span><span class="mobile">R² </span><strong>{r.score.r2.toFixed(2)}</strong><small>{interval(r.score)}</small></span>
+      {:else if r.score.r2 != null}
+        <span class="axis" aria-hidden="true">
+          <span class="dot point-only" style:left={scale.position(r.score.r2) + "%"}></span>
+        </span>
+        <span><span class="mobile">R² </span><strong>{r.score.r2.toFixed(2)}</strong><small>Point est. (n &lt; 5, no CI)</small></span>
       {:else}
         <small class="no-ci">No confidence interval</small><span>MAE only</span>
       {/if}
@@ -35,7 +40,7 @@
       <span class="status" class:pass={status === "Meets target"} class:below={status === "Below target"}>{status}</span>
     </button>
   {/each}
-  <p class="key">The full 95% confidence interval must reach R² ≥ 0.80. {#if target === "success"}Errors are in percentage points (pp).{/if}</p>
+  <p class="key">The full 95% confidence interval must reach R² ≥ 0.80. Open dots mark chips with fewer than 5 held-out circuits (point estimate only; no 95% CI). {#if target === "success"}Errors are in percentage points (pp).{/if}</p>
 </div>
 
 <style>
@@ -56,6 +61,7 @@
   .axis::after { content:""; position:absolute; left:var(--mark); height:100%; border-left:1px dashed #a65e17; }
   .dot,.interval { position:absolute; z-index:1; background:#246cb9; border-radius:3px; height:3px; }
   .dot { width:11px; height:11px; border-radius:50%; transform:translateX(-50%); }
+  .dot.point-only { background:white; border:2.5px solid #246cb9; box-sizing:border-box; }
   .status { font-weight:600; font-size:.85rem; color:#566373; }
   .pass { color:#087363; }
   .below { color:#a5421b; }

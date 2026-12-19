@@ -7,6 +7,7 @@ on:
     paths:
       - 'dashboard/**'
       - 'experiments/dataset_out/**'
+      - 'experiments/data/ionq-scaling-v1/**'
       - 'post-quantum/**'
       - 'papers/quantum-security-ground-truth/artifacts/**'
       - 'papers/quantum-security-ground-truth/main.tex'
@@ -44,7 +45,7 @@ jobs:
           fingerprint() {
             git ls-tree HEAD -- .github/actions/build-app "$@" | git hash-object --stdin
           }
-          echo "dashboard=$(fingerprint dashboard experiments/dataset_out)" >> "$GITHUB_OUTPUT"
+          echo "dashboard=$(fingerprint dashboard experiments/dataset_out experiments/data/ionq-scaling-v1)" >> "$GITHUB_OUTPUT"
           paper=papers/quantum-security-ground-truth
           echo "paper=$(fingerprint post-quantum "$paper/artifacts" "$paper/main.tex" "$paper/main.pdf")" >> "$GITHUB_OUTPUT"
       - name: Restore dashboard

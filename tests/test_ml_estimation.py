@@ -190,6 +190,62 @@ def test_development_validation_uses_reserved_jobs_and_the_saved_model(tmp_path:
         assert row["mae"] == 0.75 - constant and row["r2"] is None
 
 
+def test_ionq_enterprise_replaces_forte1_in_training_and_scores_forte1_as_unseen(tmp_path: Path) -> None:
+    from sklearn.dummy import DummyRegressor
+    from experiments.development_validation import score_development_holdouts
+
+    tables = _synthetic_multichip_tables(tmp_path)
+    base_df = load_ml_dataset(tables).frame
+    braket = tables / "braket-repetitions-v1/dataset.csv"
+    braket.parent.mkdir()
+    br_jobs = base_df.iloc[:4].copy()
+    br_jobs["meta.provider"] = ["rigetti", "rigetti", "ionq", "ionq"]
+    br_jobs["meta.backend_name"] = ["Cepheus-1-108Q", "Cepheus-1-108Q", "Forte-1", "Forte-1"]
+    br_jobs["meta.campaign_id"] = ["rigetti-development-v1", "rigetti-development-v1", "ionq-development-v1", "ionq-development-v1"]
+    br_jobs["meta.job_id"] = ["rig-tr", "rig-te", "f1-tr", "f1-te"]
+    br_jobs["meta.split"] = ["train", "test", "train", "test"]
+    br_jobs.to_csv(braket, index=False)
+
+    ionq = tables / "ionq-scaling-v1/dataset.csv"
+    ionq.parent.mkdir()
+    iq_jobs = base_df.iloc[:2].copy()
+    iq_jobs["meta.provider"] = "ionq"
+    iq_jobs["meta.backend_name"] = "Forte-Enterprise-1"
+    iq_jobs["meta.campaign_id"] = ["ionq-enterprise-train-v1", "ionq-enterprise-validation-v1"]
+    iq_jobs["meta.job_id"] = ["ent-tr", "ent-val"]
+    iq_jobs["meta.split"] = ["train", "validation"]
+    iq_jobs.to_csv(ionq, index=False)
+
+    bundle = load_ml_dataset(
+        tables,
+        backends=["ibm_fez", "ibm_kingston", "Cepheus-1-108Q", "Forte-Enterprise-1"],
+        include_braket_training=True,
+    )
+    # Forte-1 must never enter training once ionq-scaling-v1 is present.
+    assert "Forte-1" not in set(bundle.frame["meta.backend_name"])
+    assert bundle.frame.loc[bundle.frame["meta.backend_name"] == "Forte-Enterprise-1", "meta.job_id"].tolist() == ["ent-tr"]
+
+    features = ["a.num_qubits"]
+    info = {"path": "ent.joblib", "features": features, "model": "Dummy"}
+    target = {"savedModels": {"circuit_only": info}}
+    snapshots = {"Forte-Enterprise-1": {
+        "inputs": bundle.inputs,
+        "backendsIncluded": ["Forte-Enterprise-1"],
+        "providersIncluded": ["ionq"],
+        "targets": {"success": target},
+    }}
+    pipeline = DummyRegressor(strategy="constant", constant=0.5)
+    pipeline.fit(bundle.frame[features], bundle.frame["f.fidelity.success_rate"])
+    joblib.dump({"pipeline": pipeline, "scope": "Forte-Enterprise-1", "target": "success",
+                 "regime": "circuit_only", "features": features}, tmp_path / info["path"])
+    payload = score_development_holdouts(tables, bundle, snapshots, tmp_path)
+    chips_by_name = {c["backend"]: c for c in payload["chips"]}
+    assert chips_by_name["Forte-1"]["qpu"] == "unseen" and chips_by_name["Forte-1"]["jobs"] == 2
+    assert chips_by_name["Forte-Enterprise-1"]["qpu"] == "seen" and chips_by_name["Forte-Enterprise-1"]["jobs"] == 1
+    transfer_rows = [s for s in payload["scores"] if s["backend"] == "Forte-1" and s["scope"] == "Forte-Enterprise-1" and s["group"] == "all"]
+    assert len(transfer_rows) == 1 and transfer_rows[0]["transfer"] == "same_provider" and transfer_rows[0]["qpu"] == "unseen"
+
+
 def test_multichip_loader_vif_and_end_to_end_pipeline(tmp_path: Path) -> None:
     """The whole pipeline runs on three providers with no chip or provider named in code."""
     tables = _synthetic_multichip_tables(tmp_path)
