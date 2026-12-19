@@ -1,7 +1,6 @@
 """No credentials or hardware. Exercise the actual Forte requests and recovery files."""
 
 from collections import Counter
-from datetime import datetime, timezone
 from decimal import Decimal
 import json
 import shutil
@@ -49,7 +48,7 @@ class FakeIonQ:
         assert bucket == "test-results"
 
     def device(self, arn):
-        assert arn in aws.IONQ_DEVICES
+        assert arn == aws.IONQ_ENTERPRISE_ARN
         props = {
             "paradigm": {"qubitCount": 36},
             "service": {"shotsRange": [100, 5000]},
@@ -68,6 +67,7 @@ class FakeIonQ:
         )
 
     def create(self, request):
+        assert request["deviceArn"] == aws.IONQ_ENTERPRISE_ARN
         assert "ionq" in request["deviceParameters"]
         arn = "arn:aws:braket:us-east-1:123456789012:quantum-task/" + request["clientToken"]
         assert arn not in self.requests
@@ -108,19 +108,17 @@ class FakeIonQ:
 
 def test_plan_and_roles():
     rows = campaign.plan()
-    assert Counter(r["stage"] for r in rows) == {"training": 20, "validation": 4, "enterprise": 5}
+    assert Counter(r["stage"] for r in rows) == {"training": 25, "validation": 4}
     assert campaign.estimate(rows) == Decimal("240.70")
     assert len(set(r["key"] for r in rows)) == 29
     assert all(r["shots"] == 100 and campaign_role(r["campaign_id"]) == r["split"] for r in rows)
     sets = {s: {r["config"] for r in rows if r["stage"] == s} for s in campaign.STAGES}
     assert not sets["training"] & sets["validation"]
-    assert sets["enterprise"] == sets["validation"] | {"GHZ24"}
-    assert sets["enterprise"] & sets["training"] == {"GHZ24"}
+    assert rows[0]["config"] == "BV11-ONES"
+    assert set(circuits.archive()) & sets["training"] == circuits.ANCHORS.keys()
+    assert not set(circuits.archive()) & sets["validation"]
     assert not set.union(*sets.values()) & study.IONQ_VAL
-    assert {r["device_arn"] for r in rows if r["split"] == "train"} == {aws.IONQ_ARN}
-    assert {r["device_arn"] for r in rows if r["stage"] == "enterprise"} == {
-        aws.IONQ_ENTERPRISE_ARN
-    }
+    assert {r["device_arn"] for r in rows} == {aws.IONQ_ENTERPRISE_ARN}
 
 
 def test_wrong_wide_reference_fails():
@@ -180,29 +178,32 @@ def test_preparation(prepared, monkeypatch):
         assert check["max_probability_error"] < 1e-8
         assert check["active_qubits"] == list(range(p["logical_features"]["num_qubits"]))
         assert set(check["counts"]) <= set(p["reference"])
-        assert len(p["success_set"]) == (3 if row["algorithm"] == "pe" else len(p["reference"]))
+        if row["group"] == "anchor":
+            _, old, original, _ = circuits.archive()[row["config"]]
+            assert aws.read_json(path / "action.json") == aws.read_json(old / "action.json")
+            assert p["success_set"] == original["success_set"]
+        else:
+            assert len(p["success_set"]) == (3 if row["algorithm"] == "pe" else len(p["reference"]))
     for stage in campaign.STAGES:
         assert any(len(p["clbit_to_qubit"]) == 36 for _, _, p, _ in campaign.select(entries, stage))
-    enterprise = campaign.select(entries, "enterprise")
-    widths = sorted(len(p["local_check"]["active_qubits"]) for _, _, p, _ in enterprise)
-    assert widths == [12, 18, 24, 30, 36]
+    assert sorted(
+        p["logical_features"]["num_qubits"] for r, _, p, _ in entries if r["group"] == "anchor"
+    ) == [2, 3, 5, 6, 10]
+    assert sorted(
+        p["logical_features"]["num_qubits"] for r, _, p, _ in campaign.select(entries, "validation")
+    ) == [12, 18, 30, 36]
 
 
 def test_full_rehearsal(prepared, tmp_path, monkeypatch):
     shutil.copytree(prepared.parents[1], tmp_path / "experiments")
     root = tmp_path / "experiments" / "data" / campaign.CAMPAIGN
     client = FakeIonQ(campaign.records(root))
-    monkeypatch.setattr(campaign, "START", datetime(2100, 1, 1, tzinfo=timezone.utc))
-    with pytest.raises(ValueError, match="disabled"):
-        campaign.submit(root, client, "training", "240.70")
-    monkeypatch.setattr(campaign, "START", datetime(2000, 1, 1, tzinfo=timezone.utc))
     with pytest.raises(ValueError, match="240.70"):
         campaign.submit(root, client, "training", "199.20")
     with pytest.raises(ValueError, match="Finish training"):
         validation.freeze(root, campaign.records(root))
-    for stage in ("validation", "enterprise"):
-        with pytest.raises(ValueError, match="Freeze predictions"):
-            campaign.submit(root, client, stage, "240.70")
+    with pytest.raises(ValueError, match="Freeze predictions"):
+        campaign.submit(root, client, "validation", "240.70")
     client.status = "OFFLINE"
     assert campaign.submit(root, client, "training", "240.70") == {"ionq"}
     assert not client.requests
@@ -221,13 +222,21 @@ def test_full_rehearsal(prepared, tmp_path, monkeypatch):
     run("training", first=True)
     assert len(client.requests) == 1
     run("training")
-    assert len(client.requests) == 20
+    assert len(client.requests) == 25
+    incomplete = campaign.records(root)
+    incomplete[0][-1]["status"] = "failed"
+    with pytest.raises(ValueError, match="All 25"):
+        validation.freeze(root, incomplete)
 
     def mock_fit(folder, bundle, features):
-        assert len(bundle.frame) == 27
+        assert len(bundle.frame) == 25
         assert set(bundle.frame["meta.split"]) == {"train"}
-        assert set(bundle.frame["meta.backend_name"]) == {"Forte-1"}
-        assert len(features) == 5
+        assert set(bundle.frame["meta.backend_name"]) == {"Forte-Enterprise-1"}
+        assert set(features.index) == set(circuits.archive()) | set(circuits.VALIDATION.values())
+        assert not set(bundle.frame["meta.config_id"]) & set(circuits.UNSEEN)
+        folds = pd.read_csv(folder / "folds.csv", index_col=0)
+        assert folds.shape == (25, 3)
+        assert all(folds[c].value_counts().tolist() == [5] * 5 for c in folds)
         return {}, pd.DataFrame(0.5, index=features.index, columns=list(TARGETS))
 
     monkeypatch.setattr(validation, "fit_predict", mock_fit)
@@ -235,21 +244,32 @@ def test_full_rehearsal(prepared, tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="already frozen"):
         campaign.main(["freeze-predictions"])
     with pytest.raises(ValueError, match="Commit"):
-        run("enterprise")
+        run("validation")
     commit = SimpleNamespace(returncode=0, stdout=(root / "predictions.json").read_bytes())
     monkeypatch.setattr(validation, "subprocess", SimpleNamespace(run=lambda *a, **kw: commit))
-    run("enterprise")
     run("validation")
     frame = campaign.export(root)
     assert len(frame) == len(client.requests) == 29
     assert frame["meta.job_id"].is_unique
     scores = validation.score(root, campaign.records(root))
-    assert len(scores) == 9 * len(TARGETS)
+    assert len(scores) == 12 * len(TARGETS)
+    assert set(frame["meta.backend_name"]) == {"Forte-Enterprise-1"}
+    assert set(scores.query("evaluation == 'prospective'")["config"]) == set(
+        circuits.VALIDATION.values()
+    )
+    transfer = scores.query("evaluation == 'retrospective'")
+    assert set(transfer.device) == {"Forte-1"}
+    assert set(transfer.query("group == 'seen_config'")["config"]) == set(circuits.ANCHORS)
+    assert set(transfer.query("group == 'unseen_config'")["config"]) == set(circuits.UNSEEN)
     pairs = pd.read_csv(root / "matched_pairs.csv")
-    assert len(pairs) == 4 * len(TARGETS)
-    assert set(pairs["config"]) == set(circuits.MATCHED.values())
-    assert set(pairs["qubits"]) == {12, 18, 30, 36}
-    assert set(scores.loc[scores["group"] == "anchor", "qubits"]) == {24}
+    assert len(pairs) == 5 * len(TARGETS)
+    assert set(pairs["config"]) == set(circuits.ANCHORS)
+    assert set(pairs["qubits"]) == {2, 3, 5, 6, 10}
+    assert set(pairs.enterprise_task_arn) <= set(frame["meta.job_id"])
+    assert not set(pairs.forte_task_arn) & set(frame["meta.job_id"])
+    assert pairs.enterprise_minus_forte_observed.to_numpy() == pytest.approx(
+        (pairs.enterprise_training_observed - pairs.forte_observed).to_numpy()
+    )
     assert scores["absolute_error"].notna().all()
     assert scores.query('target == "success"')["success_interval_95_wilson"].notna().all()
     (root / "predictions.json").write_text("{}")

@@ -37,7 +37,7 @@ To run the dashboard locally from the committed tables, follow the [dashboard qu
 ## Collect new measurements
 
 - **IBM Quantum.** Choose a backend, date, and profile from the [experiment catalog](docs/EXPERIMENTS.md). Preview the workload offline, for example with `python scripts/run.py ibm validate --date 2026-11-10 --backend ibm_fez --profile full`. For a new collection, use a fresh campaign identity. For recovery, reuse the original identity and saved job IDs.
-- **IonQ width sweep and unseen-chip validation.** Start with `python scripts/run.py ionq validate` for the offline checks. The [December execution guide](docs/ionq_scaling.md) covers bucket verification, Forte-1 training, frozen predictions, matched Forte-Enterprise-1 runs and recovery.
+- **IonQ width sweep and unseen-chip validation.** Start with `python scripts/run.py ionq validate` for the offline checks. The [December execution guide](docs/ionq_scaling.md) covers bucket verification, Forte-Enterprise-1 training, frozen predictions, retrospective Forte-1 evaluation and recovery.
 - **Original Amazon Braket study.** Use `python scripts/run.py braket --help` for the earlier Rigetti and IonQ campaign. For the standalone Rigetti comparison, follow the [pilot runbook](docs/aws_rigetti_pilot.md).
 
 ## Publish the website on GitHub Pages

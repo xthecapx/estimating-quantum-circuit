@@ -1,0 +1,44 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "1c5ba5a6-eccc-448e-af62-6709a811efc9",
+    "HTTPStatusCode": 200,
+    "HTTPHeaders": {
+      "x-amzn-requestid": "1c5ba5a6-eccc-448e-af62-6709a811efc9",
+      "x-xss-protection": "1; mode=block",
+      "access-control-allow-origin": "*",
+      "strict-transport-security": "max-age=47304000; includeSubDomains",
+      "access-control-allow-headers": "*,authorization,date,x-amz-date,x-amz-security-token,x-amz-target,content-type,x-amz-content-sha256,x-amz-user-agent,x-amzn-platform-id,x-amzn-trace-id",
+      "x-frame-options": "DENY",
+      "content-security-policy": "upgrade-insecure-requests; default-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none';",
+      "x-amz-apigw-id": "IooFNEYNoAMEGpA=",
+      "cache-control": "no-store, no-cache",
+      "x-content-type-options": "nosniff",
+      "access-control-allow-methods": "OPTIONS,GET,PUT,POST,DELETE",
+      "access-control-expose-headers": "x-amzn-errortype,x-amzn-requestid,x-amzn-errormessage,x-amzn-trace-id,x-amz-apigw-id,date",
+      "x-amzn-trace-id": "Root=1-6b2686ed-8ce4241408a89a15daf67a3d",
+      "pragma": "no-cache",
+      "content-type": "application/json",
+      "content-length": "1038",
+      "connection": "keep-alive",
+      "date": "Sat, 19 Dec 2026 13:30:20 GMT"
+    },
+    "MaxAttemptsReached": true,
+    "RetryAttempts": 0
+  },
+  "quantumTaskArn": "arn:aws:braket:us-east-1:265556963705:quantum-task/4ba4ed37-d2c7-4129-954f-fe1fae10fa7f",
+  "status": "COMPLETED",
+  "deviceArn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1",
+  "deviceParameters": "{\"braketSchemaHeader\": {\"name\": \"braket.device_schema.ionq.ionq_device_parameters\", \"version\": \"1\"}, \"paradigmParameters\": {\"braketSchemaHeader\": {\"name\": \"braket.device_schema.gate_model_parameters\", \"version\": \"1\"}, \"qubitCount\": 12, \"disableQubitRewiring\": false}}",
+  "shots": 100,
+  "outputS3Bucket": "amazon-braket-us-east-1-265556963705",
+  "outputS3Directory": "qward/ionq-scaling-v1/94108aed-7216-4e65-bc7c-6106f548a318/4ba4ed37-d2c7-4129-954f-fe1fae10fa7f",
+  "createdAt": "2026-12-19T13:25:27.178000+00:00",
+  "endedAt": "2026-12-19T13:29:20.155000+00:00",
+  "tags": {
+    "qward-config": "PE-T11",
+    "qward-run-id": "94108aed-7216-4e65-bc7c-6106f548a318"
+  },
+  "actionMetadata": {
+    "actionType": "braket.ir.openqasm.program"
+  }
+}

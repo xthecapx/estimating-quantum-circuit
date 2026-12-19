@@ -1,0 +1,13 @@
+{
+  "deviceArn": "arn:aws:braket:us-east-1::device/qpu/ionq/Forte-Enterprise-1",
+  "action": "{\"braketSchemaHeader\": {\"name\": \"braket.ir.openqasm.program\", \"version\": \"1\"}, \"inputs\": {}, \"source\": \"OPENQASM 3.0;\\nbit[27] b;\\nqubit[28] q;\\nh q[0];\\nh q[1];\\nh q[2];\\nh q[3];\\nh q[4];\\nh q[5];\\nh q[6];\\nh q[7];\\nh q[8];\\nh q[9];\\nh q[10];\\nh q[11];\\nh q[12];\\nh q[13];\\nh q[14];\\nh q[15];\\nh q[16];\\nh q[17];\\nh q[18];\\nh q[19];\\nh q[20];\\nh q[21];\\nh q[22];\\nh q[23];\\nh q[24];\\nh q[25];\\nh q[26];\\nry(-1.5707963267948966) q[27];\\ncnot q[0], q[27];\\nh q[0];\\ncnot q[1], q[27];\\nh q[1];\\ncnot q[2], q[27];\\nh q[2];\\ncnot q[3], q[27];\\nh q[3];\\ncnot q[4], q[27];\\nh q[4];\\ncnot q[5], q[27];\\nh q[5];\\ncnot q[6], q[27];\\nh q[6];\\ncnot q[7], q[27];\\nh q[7];\\ncnot q[8], q[27];\\nh q[8];\\ncnot q[9], q[27];\\nh q[9];\\ncnot q[10], q[27];\\nh q[10];\\ncnot q[11], q[27];\\nh q[11];\\ncnot q[12], q[27];\\nh q[12];\\ncnot q[13], q[27];\\nh q[13];\\ncnot q[14], q[27];\\nh q[14];\\ncnot q[15], q[27];\\nh q[15];\\ncnot q[16], q[27];\\nh q[16];\\ncnot q[17], q[27];\\nh q[17];\\ncnot q[18], q[27];\\nh q[18];\\ncnot q[19], q[27];\\nh q[19];\\ncnot q[20], q[27];\\nh q[20];\\ncnot q[21], q[27];\\nh q[21];\\ncnot q[22], q[27];\\nh q[22];\\ncnot q[23], q[27];\\nh q[23];\\ncnot q[24], q[27];\\nh q[24];\\ncnot q[25], q[27];\\nh q[25];\\ncnot q[26], q[27];\\nh q[26];\\nb[0] = measure q[0];\\nb[1] = measure q[1];\\nb[2] = measure q[2];\\nb[3] = measure q[3];\\nb[4] = measure q[4];\\nb[5] = measure q[5];\\nb[6] = measure q[6];\\nb[7] = measure q[7];\\nb[8] = measure q[8];\\nb[9] = measure q[9];\\nb[10] = measure q[10];\\nb[11] = measure q[11];\\nb[12] = measure q[12];\\nb[13] = measure q[13];\\nb[14] = measure q[14];\\nb[15] = measure q[15];\\nb[16] = measure q[16];\\nb[17] = measure q[17];\\nb[18] = measure q[18];\\nb[19] = measure q[19];\\nb[20] = measure q[20];\\nb[21] = measure q[21];\\nb[22] = measure q[22];\\nb[23] = measure q[23];\\nb[24] = measure q[24];\\nb[25] = measure q[25];\\nb[26] = measure q[26];\"}",
+  "deviceParameters": "{\"braketSchemaHeader\": {\"name\": \"braket.device_schema.ionq.ionq_device_parameters\", \"version\": \"1\"}, \"paradigmParameters\": {\"braketSchemaHeader\": {\"name\": \"braket.device_schema.gate_model_parameters\", \"version\": \"1\"}, \"qubitCount\": 28, \"disableQubitRewiring\": false}}",
+  "shots": 100,
+  "outputS3Bucket": "amazon-braket-us-east-1-265556963705",
+  "outputS3KeyPrefix": "qward/ionq-scaling-v1/4b7b1f57-4c84-4bea-bef9-ee313b0c0c7b",
+  "clientToken": "4b7b1f57-4c84-4bea-bef9-ee313b0c0c7b",
+  "tags": {
+    "qward-run-id": "4b7b1f57-4c84-4bea-bef9-ee313b0c0c7b",
+    "qward-config": "BV27-ONES"
+  }
+}

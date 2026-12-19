@@ -1,0 +1,75 @@
+{
+  "counts": {
+    "00100000000000000": 81,
+    "00100100000000001": 1,
+    "01100000000000000": 1,
+    "00010000000000000": 3,
+    "11100000000000000": 1,
+    "10001000000000000": 1,
+    "00011100000000000": 1,
+    "00100100000000000": 1,
+    "00101000000000000": 1,
+    "00100000000000001": 3,
+    "00000000000000000": 1,
+    "00011110000000000": 1,
+    "00100001000000000": 1,
+    "01000000000000000": 1,
+    "00100110000000000": 1,
+    "10010000000000010": 1
+  },
+  "shots": 100,
+  "success_rate": 0.84,
+  "success_interval_95_wilson": [
+    0.7557973061072976,
+    0.8990471151119521
+  ],
+  "targets": {
+    "available": true,
+    "shots": 100,
+    "fidelity": {
+      "available": true,
+      "shots": 100,
+      "unique_outcomes": 16,
+      "success_rate": 0.84,
+      "dsr": 0.806452,
+      "peak_mismatch": false,
+      "hellinger_fidelity": 0.81,
+      "tvd": 0.19,
+      "tvd_fidelity": 0.81,
+      "chance_baseline": 2.3e-05,
+      "chance_corrected_success": 0.839996,
+      "coarse_tvd": 0.636667,
+      "coarse_tvd_similarity": 0.363333,
+      "coarse_hellinger_distance": 0.616753,
+      "coarse_hellinger_fidelity": 0.383923
+    },
+    "histogram_assessment": {
+      "available": true,
+      "schema_version": "1.3",
+      "shots": 100,
+      "alpha": 0.01,
+      "tvd": 0.19,
+      "tvd_interval": [
+        0.10081733026169759,
+        0.30983788774670096
+      ],
+      "success_rate": 0.81,
+      "success_interval": [
+        0.690162112253299,
+        0.8991826697383024
+      ],
+      "model_status": "not_applicable",
+      "rank_status": "verified",
+      "normalized_entropy": 0.08314587867028876,
+      "gap_standard_error": 0.048124837662063866,
+      "rank_pvalue": 1.0221367431741194e-20,
+      "prediction_residual": null,
+      "prediction_snapshot_hash": null,
+      "interval_method": "exact_clopper_pearson_deterministic_target",
+      "m2_model_status": "not_applicable"
+    }
+  },
+  "task_arn": "arn:aws:braket:us-east-1:265556963705:quantum-task/a5e68ee5-6c84-4855-be9e-746eeaeb7a6e",
+  "recovered_at": "2026-12-19T13:30:28.743140+00:00",
+  "raw_result_sha256": "54e9619daccacf4b135d27a944b0e1baa6cff2201dede1b3d76a4301a9955f25"
+}

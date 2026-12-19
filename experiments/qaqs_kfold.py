@@ -155,6 +155,8 @@ def assign_config_folds(
     n_splits: int = 5,
     n_repeats: int = 3,
     seed: int = 11,
+    *,
+    balance: bool = False,
 ) -> pd.DataFrame:
     """Return a table ``config_id -> fold`` for each repeat (columns ``r0``, ``r1``, ...).
 
@@ -162,6 +164,8 @@ def assign_config_folds(
     median two-qubit gate count and dealt out in blocks of ``n_splits``, with a fresh
     random fold order inside every block. Each fold therefore spans small and large
     circuits of every algorithm. Built from the whole dataset so every scope shares it.
+    With balance=True, partial blocks fill the smallest folds first, breaking ties
+    randomly. The default preserves the original experiment assignments.
     """
     size_col = "b.two_qubit_gates" if "b.two_qubit_gates" in frame.columns else "a.num_qubits"
     cfg = (
@@ -175,11 +179,17 @@ def assign_config_folds(
     out = pd.DataFrame({"meta.config_id": cfg["meta.config_id"].astype(str)})
     for r in range(n_repeats):
         fold = pd.Series(-1, index=cfg.index, dtype=int)
+        loads = np.zeros(n_splits, dtype=int)
         for _, grp in cfg.groupby("algorithm"):
             ordered = grp.sort_values(["size", "meta.config_id"]).index.to_numpy()
             for start in range(0, len(ordered), n_splits):
                 block = ordered[start : start + n_splits]
-                fold.loc[block] = rng.permutation(n_splits)[: len(block)]
+                order = rng.permutation(n_splits)
+                if balance:
+                    order = order[np.argsort(loads[order], kind="stable")]
+                dealt = order[: len(block)]
+                fold.loc[block] = dealt
+                loads[dealt] += 1
         out[f"r{r}"] = fold.to_numpy()
     return out.set_index("meta.config_id")
 

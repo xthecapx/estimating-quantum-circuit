@@ -102,9 +102,6 @@ def translate(circuit, optimization_level=3, seed=11):
     No physical layout is chosen locally. Rigetti performs hardware compilation
     and rewiring. The intermediate Qiskit circuit is explicitly not native ISA.
     """
-    from braket.circuits.serialization import IRType
-    from qiskit_braket_provider.providers.adapter import to_braket
-
     measurement_map(circuit)
     compiled = transpile(
         circuit,
@@ -115,6 +112,14 @@ def translate(circuit, optimization_level=3, seed=11):
     # Retain barriers during optimization, as IBM does. In particular, removing
     # them first can cancel an entire random-volumetric mirror experiment.
     compiled.data = [i for i in compiled.data if i.operation.name != "barrier"]
+    return serialize_compiled(compiled, seed)
+
+
+def serialize_compiled(compiled, seed=11):
+    """Serialize a portable circuit without repeating Qiskit optimization."""
+    from braket.circuits.serialization import IRType
+    from qiskit_braket_provider.providers.adapter import to_braket
+
     # Optimization can remove terminal SWAPs by permuting measurements. Freeze
     # the submitted mapping, not the original circuit's qubit numbering.
     mapping = measurement_map(compiled)
@@ -190,10 +195,14 @@ def compile_circuit(
     shots,
     include_quantum_specific,
     verify,
+    *,
+    compiled=None,
 ):
     """Use the same compiler, bit order and QWARD features across Braket studies."""
     logical_mapping = measurement_map(logical)
-    compiled, braket_circuit, action = translate(logical)
+    compiled, braket_circuit, action = (
+        translate(logical) if compiled is None else serialize_compiled(compiled)
+    )
     mapping = measurement_map(compiled)
     local_check = verify(braket_circuit, action, mapping, reference, shots)
     payload = {

@@ -1,4 +1,4 @@
-"""Fit QAQS on Forte-1 alone and freeze predictions for both validation stages."""
+"""Fit QAQS on Enterprise alone. Separate prospective and retrospective predictions."""
 
 from datetime import datetime
 import math
@@ -9,45 +9,37 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from experiments import aws_campaign as aws, braket_study as study
+from experiments import aws_campaign as aws, braket_study as study, ionq_circuits as circuits
 from experiments.ml_dataset import TARGETS, load_ml_dataset, _align_submitted_circuit_features
 from experiments.qaqs_kfold import MIN_TRAIN_ROWS, assign_config_folds, _nested_fold
 from experiments.qaqs_models import _save_regime_model, _usable_columns, build_models
 
+SCOPE = aws.IONQ_ENTERPRISE_ARN.rsplit("/", 1)[1]
+
 
 def training_data(root, entries):
     train = [e for e in entries if e[0]["split"] == "train"]
-    if any(j["status"] not in {"completed", "failed", "cancelled"} for _, _, _, j in train):
-        raise ValueError("Finish training recovery before freezing predictions")
-    prior = pd.read_csv(study.dataset_path(study.CAMPAIGN_DIR), low_memory=False)
-    prior = prior.loc[prior["meta.split"].eq("train") & prior["meta.backend_name"].eq("Forte-1")]
-    expected = {
-        r["config"] for r in study.plan() if r["vendor"] == "ionq" and r["split"] == "train"
-    }
-    if set(prior["meta.config_id"]) != expected:
-        raise ValueError("Unexpected historical Forte-1 training set")
-    current = [
-        study.dataset_row(r, path, p, j) for r, path, p, j in train if j["status"] == "completed"
-    ]
-    frame = pd.concat([prior, pd.DataFrame(current)], ignore_index=True)
+    if len(train) != 25 or any(j["status"] != "completed" for _, _, _, j in train):
+        raise ValueError("Finish training recovery. All 25 Enterprise results are required")
+    frame = pd.DataFrame([study.dataset_row(*e) for e in train])
     if (
         not frame["meta.job_id"].is_unique
         or not frame["meta.config_id"].is_unique
-        or not frame["g.device_arn"].eq(aws.IONQ_ARN).all()
+        or not frame["g.device_arn"].eq(aws.IONQ_ENTERPRISE_ARN).all()
         or not frame["meta.split"].eq("train").all()
     ):
-        raise ValueError("Expected unique training tasks from Forte-1 only")
+        raise ValueError("Expected unique training tasks from Forte-Enterprise-1 only")
     seen = set(frame["meta.config_id"])
-    for row, *_ in entries:
-        if row["split"] == "validation" and (row["config"] in seen) != (row["group"] == "anchor"):
-            raise ValueError("Only the Enterprise anchor must have been seen in training")
+    held = {row["config"] for row, *_ in entries if row["split"] == "validation"}
+    if seen & (held | set(circuits.UNSEEN)) or not circuits.ANCHORS.keys() <= seen:
+        raise ValueError("Only the five archived anchors may overlap Enterprise training")
     folder = root / "training"
     folder.mkdir(exist_ok=True)
     frame.to_csv(folder / "dataset.csv", index=False)
     bundle = load_ml_dataset(folder)
     if len(bundle.frame) != len(frame):
         raise ValueError("Training file contains a non-training campaign")
-    folds = assign_config_folds(bundle.frame)
+    folds = assign_config_folds(bundle.frame, balance=True)
     folds.to_csv(folder / "folds.csv")
     for target, (column, _, _) in TARGETS.items():
         usable = bundle.frame.loc[np.isfinite(bundle.frame[column]), "meta.config_id"]
@@ -68,7 +60,7 @@ def fit_predict(folder, bundle, features):
     """Run the QAQS deployment procedure on training data. No outer CV score is claimed."""
     models, predictions = {}, {}
     for target, (column, _, _) in TARGETS.items():
-        print(f"Fitting Forte-1 circuit-only model for {target}", flush=True)
+        print(f"Fitting {SCOPE} circuit-only model for {target}", flush=True)
         train = bundle.frame.loc[np.isfinite(bundle.frame[column])].copy()
         pool = _usable_columns(train, bundle.circuit_features, min_non_null=0.60)
         # Limit the fold routine's warning filter to this fit.
@@ -85,7 +77,7 @@ def fit_predict(folder, bundle, features):
         pipeline = build_models(random_state=11)[name].set_params(**choice["params"])
         info = _save_regime_model(
             folder / "models",
-            "Forte-1",
+            SCOPE,
             target,
             column,
             "circuit_only",
@@ -118,11 +110,20 @@ def freeze(root, entries):
         raise ValueError("Predictions already frozen. Keep the existing file.")
     held = [e for e in entries if e[0]["split"] == "validation"]
     if any(j["status"] != "prepared" for _, _, _, j in held):
-        raise ValueError("Both validation stages must still be unsubmitted")
+        raise ValueError("Enterprise validation must still be unsubmitted")
     bundle = training_data(root, entries)
-    # Evaluate each distinct program once. Circuit-only predictions must be identical on both chips.
+    history = circuits.archive()
+    # Use current QWARD features for both chips. Anchors already have an
+    # identical Enterprise input. Recompute the other three from saved QPY.
+    inputs = {r["config"]: p for r, _, p, _ in entries}
+    for config in circuits.UNSEEN:
+        row, _, p, _ = history[config]
+        inputs[config] = circuits.replay_program(
+            history[config], row["algorithm"], config, p["shots"]
+        )[-1]
+    held.extend(history.values())
     features = pd.DataFrame.from_dict(
-        {r["config"]: study.circuit_columns(p) for r, _, p, _ in held}, orient="index"
+        {r["config"]: study.circuit_columns(inputs[r["config"]]) for r, *_ in held}, orient="index"
     )
     features = _align_submitted_circuit_features(features)
     features["a.quantum_specific_present"] = features["a.quantum_specific.available"].astype(float)
@@ -134,7 +135,7 @@ def freeze(root, entries):
             "frozen_at": aws.now(),
             "manifest_sha256": aws.file_hash(root / "manifest.json"),
             "training_sha256": bundle.manifest_hash,
-            "scope": "Forte-1",
+            "scope": SCOPE,
             "regime": "circuit_only",
             "package_versions": aws.package_versions(
                 ("scikit-learn", "xgboost", "lightgbm", "shap", "joblib", "pandas", "numpy")
@@ -145,20 +146,23 @@ def freeze(root, entries):
     )
     aws.write_json(root / "prediction_hash.json", aws.file_hash(path))
     verify_predictions(root, entries)
-    print(f"Commit the predictions before submitting either validation stage: {path}")
+    print(f"Commit the predictions before submitting Enterprise validation: {path}")
 
 
 def verify_predictions(root, entries, *, require_commit=False):
     path = root / "predictions.json"
     if not path.exists():
-        raise ValueError("Freeze predictions before either validation stage")
+        raise ValueError("Freeze predictions before Enterprise validation")
     frozen = aws.read_json(path)
     held = {r["key"]: j for r, _, _, j in entries if r["split"] == "validation"}
+    archived = circuits.archive_identity(circuits.archive())
     if (
         aws.read_json(root / "prediction_hash.json") != aws.file_hash(path)
         or frozen["manifest_sha256"] != aws.file_hash(root / "manifest.json")
         or frozen["training_sha256"] != aws.file_hash(root / "training" / "dataset.csv")
-        or set(frozen["predictions"]) != set(held)
+        or frozen["scope"] != SCOPE
+        or archived != aws.read_json(root / "manifest.json")["archive"]
+        or set(frozen["predictions"]) != held.keys() | archived.keys()
     ):
         raise ValueError("Changed predictions, manifest or training data")
     for key, values in frozen["predictions"].items():
@@ -166,7 +170,7 @@ def verify_predictions(root, entries, *, require_commit=False):
             math.isfinite(v) and 0 <= v <= 1 for v in values.values()
         ):
             raise ValueError(f"Invalid prediction for {key}")
-        started = held[key].get("submission_started_at")
+        started = held.get(key, {}).get("submission_started_at")
         if started and datetime.fromisoformat(started) <= datetime.fromisoformat(
             frozen["frozen_at"]
         ):
@@ -182,23 +186,35 @@ def verify_predictions(root, entries, *, require_commit=False):
 
 def score(root, entries):
     predictions = verify_predictions(root, entries)
-    rows = []
-    for row, path, p, j in entries:
-        if row["split"] != "validation":
-            continue
+    history = circuits.archive()
+    training = {r["config"]: (r, d, p, j) for r, d, p, j in entries if r["split"] == "train"}
+    prospective = [e for e in entries if e[0]["split"] == "validation"]
+    rows, pairs = [], []
+    for row, path, p, j in [*prospective, *history.values()]:
         if j["status"] != "completed":
             print(f"Excluded {row['key']}: {j['status']}")
             continue
+        config = row["config"]
+        historical = p["device_arn"] == aws.IONQ_ARN
         observed = study.dataset_row(row, path, p, j)
+        qubits = p["logical_features"]["num_qubits"]
+        group = row["group"]
+        paired = None
+        if historical:
+            group = "unseen_config"
+            if config in circuits.ANCHORS:
+                group = "seen_config"
+                paired = study.dataset_row(*training[config])
         for target, (column, _, _) in TARGETS.items():
             prediction = predictions[row["key"]][target]
             actual = observed[column]
             rows.append(
                 dict(
                     device=observed["meta.backend_name"],
-                    config=row["config"],
-                    qubits=len(p["local_check"]["active_qubits"]),
-                    group=row["group"],
+                    evaluation="retrospective" if historical else "prospective",
+                    config=config,
+                    qubits=qubits,
+                    group=group,
                     key=row["key"],
                     task_arn=j["task_arn"],
                     target=target,
@@ -210,27 +226,28 @@ def score(root, entries):
                     ),
                 )
             )
-    if not rows:
-        raise ValueError("No recovered validation tasks")
+            if paired is not None:
+                # Enterprise is in-sample, so compare measurements only.
+                pairs.append(
+                    dict(
+                        config=config,
+                        qubits=qubits,
+                        target=target,
+                        forte_task_arn=j["task_arn"],
+                        enterprise_task_arn=paired["meta.job_id"],
+                        forte_observed=actual,
+                        enterprise_training_observed=paired[column],
+                        enterprise_minus_forte_observed=paired[column] - actual,
+                    )
+                )
     scores = pd.DataFrame(rows).sort_values(["device", "qubits", "target"])
     scores.to_csv(root / "scores.csv", index=False)
-    # Compare the same four programs, excluding the Enterprise-only anchor.
-    keys = ["config", "qubits", "target", "predicted"]
-    columns = [*keys, "observed", "absolute_error"]
-    paired = scores.loc[scores.device == "Forte-1", columns].merge(
-        scores.loc[scores.device == "Forte-Enterprise-1", columns],
-        on=keys,
-        suffixes=("_forte", "_enterprise"),
-        validate="one_to_one",
+    pd.DataFrame(pairs).sort_values(["qubits", "target"]).to_csv(
+        root / "matched_pairs.csv", index=False
     )
-    paired["enterprise_minus_forte_error"] = (
-        paired["absolute_error_enterprise"] - paired["absolute_error_forte"]
+    print(
+        scores.groupby(["evaluation", "group", "target"])["absolute_error"].agg(["count", "mean"])
     )
-    paired.to_csv(root / "matched_pairs.csv", index=False)
-    if not paired.empty:
-        print(
-            paired.groupby("target")[["absolute_error_forte", "absolute_error_enterprise"]].mean()
-        )
-        print(root / "matched_pairs.csv")
+    print(root / "matched_pairs.csv")
     print(root / "scores.csv")
     return scores

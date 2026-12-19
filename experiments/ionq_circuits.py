@@ -2,10 +2,10 @@
 
 import math
 
-from qiskit import QuantumCircuit, qasm3
+from qiskit import QuantumCircuit, qasm3, qpy
 from qiskit_aer import AerSimulator
 
-from experiments import aws_pilot_data as data
+from experiments import aws_campaign as aws, aws_pilot_data as data, braket_study as study
 from experiments.bv.bv_configs import BVExperimentConfig
 from experiments.campaign_matrix import load_runner
 from experiments.ghz.ghz_configs import GHZExperimentConfig
@@ -23,9 +23,10 @@ TRAIN = {
     "grover": ("PAR6-S2-10", "PAR12-S2-10", "PAR18-S2-10"),
     "rv": ("RV12-D2", "RV24-D2", "RV36-D1"),
 }
-# Four matched programs plus the training anchor span 12–36 in six-qubit steps.
-MATCHED = {"ghz": "GHZ30", "bv": "BV11-ALT", "qft": "SR18", "rv": "RV36-D2"}
-ANCHOR = ("ghz", "GHZ24")
+VALIDATION = {"ghz": "GHZ30", "bv": "BV11-ALT", "qft": "SR18", "rv": "RV36-D2"}
+# Reuse the submitted programs, never the measurements, for Enterprise training.
+ANCHORS = {"RV2-D2": "rv", "S3-1": "grover", "RV5-D10": "rv", "SR6": "qft", "GHZ10": "ghz"}
+UNSEEN = ("H3-2", "SR4", "RV4-D8")
 METRICS = {
     "QiskitMetrics",
     "ComplexityMetrics",
@@ -37,7 +38,7 @@ METRICS = {
 
 def circuit_inputs(algorithm, config_id):
     """Return the actual logical program, parameters, ideal labels and accepted labels."""
-    if config_id not in TRAIN[algorithm] and MATCHED.get(algorithm) != config_id:
+    if config_id not in TRAIN[algorithm] and VALIDATION.get(algorithm) != config_id:
         raise ValueError(f"Unscheduled IonQ circuit: {algorithm}/{config_id}")
     runner = load_runner(algorithm)
     if algorithm == "grover":
@@ -154,19 +155,106 @@ def verify_sparse(braket_circuit, action, mapping, reference, shots):
     }
 
 
-def build_circuit(algorithm, config_id, shots, *, include_quantum_specific=True):
-    logical, config, reference, accepted = circuit_inputs(algorithm, config_id)
+def archive():
+    """Identify the eight completed Forte-1 tasks without reading observed targets."""
+    manifest = aws.read_json(study.CAMPAIGN_DIR / "manifest.json")
+    selected = dict.fromkeys(ANCHORS, "train") | dict.fromkeys(UNSEEN, "test")
+    entries = {}
+    for row in study.plan():
+        config = row["config"]
+        if row["vendor"] != "ionq" or selected.get(config) != row["split"]:
+            continue
+        path = study.task_directory(study.CAMPAIGN_DIR, row)
+        p, j = aws.load(path)
+        if (
+            config in entries
+            or j["prepared_hash"] != manifest["hashes"][row["key"]]
+            or p["collection"] != row
+            or p["config_id"] != config
+            or p["device_arn"] != aws.IONQ_ARN
+            or p["shots"] != 100
+            or j["status"] != "completed"
+            or aws.file_hash(path / "result.json") != j["result_hash"]
+        ):
+            raise ValueError(f"Invalid archived Forte-1 task: {path}")
+        entries[config] = (row, path, p, j)
+    if entries.keys() != selected.keys() or len(
+        {j["task_arn"] for *_, j in entries.values()}
+    ) != len(selected):
+        raise ValueError("Incomplete or duplicated Forte-1 transfer set")
+    return entries
+
+
+def archive_identity(entries):
+    return {
+        row["key"]: dict(
+            config=config,
+            original_split=row["split"],
+            group="seen_config" if config in ANCHORS else "unseen_config",
+            task_arn=j["task_arn"],
+            prepared_hash=j["prepared_hash"],
+            result_hash=j["result_hash"],
+        )
+        for config, (row, _, _, j) in entries.items()
+    }
+
+
+def replay_program(entry, algorithm, config_id, shots):
+    row, path, p, _ = entry
+    if algorithm != row["algorithm"] or shots != p["shots"]:
+        raise ValueError(f"Unexpected replay settings for {config_id}")
+    with (path / "logical.qpy").open("rb") as source:
+        (logical,) = qpy.load(source)
+    with (path / "submitted.qpy").open("rb") as source:
+        (submitted,) = qpy.load(source)
     built = data.compile_circuit(
         algorithm,
-        load_runner(algorithm).algorithm_name,
-        config,
+        p["algorithm_name"],
+        p["config"],
         logical,
-        reference,
-        accepted,
+        p["reference"],
+        p["success_set"],
         shots,
-        include_quantum_specific,
-        verify_sparse,
+        False,
+        data.verify_locally,
+        compiled=submitted,
     )
+    _, _, action, payload = built
+    if (
+        action != aws.read_json(path / "action.json")
+        or payload["clbit_to_qubit"] != p["clbit_to_qubit"]
+    ):
+        raise ValueError(f"Archived OpenQASM or measurement order changed for {config_id}")
+    active = {
+        submitted.find_bit(q).index
+        for op in submitted.data
+        if op.operation.name != "measure"
+        for q in op.qubits
+    }
+    if active != set(range(logical.num_qubits)):
+        raise ValueError(f"Inactive wires in {config_id}")
+    payload["local_check"].update(
+        active_qubits=sorted(active), gates=submitted.size() - len(p["clbit_to_qubit"])
+    )
+    return built
+
+
+def build_circuit(algorithm, config_id, shots, *, include_quantum_specific=True):
+    if config_id in ANCHORS:
+        built = replay_program(archive()[config_id], algorithm, config_id, shots)
+    else:
+        logical, config, reference, accepted = circuit_inputs(algorithm, config_id)
+        built = data.compile_circuit(
+            algorithm,
+            load_runner(algorithm).algorithm_name,
+            config,
+            logical,
+            reference,
+            accepted,
+            shots,
+            include_quantum_specific,
+            verify_sparse,
+        )
     payload = built[-1]
     for group in ("logical_features", "submitted_qiskit_features"):
         if not METRICS.issubset(payload[group].get("qward_metrics", {})):

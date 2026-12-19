@@ -1,9 +1,7 @@
-"""December Forte width sweep and prospective transfer to the unseen Enterprise QPU."""
+"""Forte-Enterprise-1 scaling with retrospective transfer to archived Forte-1 runs."""
 
 import argparse
-from datetime import datetime, timezone
 from decimal import Decimal
-from functools import cache
 import json
 from pathlib import Path
 import random
@@ -18,29 +16,26 @@ from experiments.campaign_matrix import PAPERS
 
 CAMPAIGN = "ionq-scaling-v1"
 ROOT = PAPERS / "data" / CAMPAIGN
-STAGES = ("training", "validation", "enterprise")
-START = datetime(2026, 12, 18, 22, tzinfo=timezone.utc)
+STAGES = ("training", "validation")
 SHOTS = 100
 
 
 def plan():
     training = [(a, c) for a, configs in circuits.TRAIN.items() for c in configs]
-    random.Random(34).shuffle(training)  # First is BV11-ONES, exercises partial measurement.
-    held = list(circuits.MATCHED.items())
+    training.extend((a, c) for c, a in circuits.ANCHORS.items())
+    random.Random(34).shuffle(training)
+    probe = ("bv", "BV11-ONES")
+    training.remove(probe)
+    training.insert(0, probe)
+    held = list(circuits.VALIDATION.items())
     random.Random(11).shuffle(held)
     rows = []
-    for window, (stage, cases) in enumerate(
-        zip(STAGES, (training, held, held + [circuits.ANCHOR])), 1
-    ):
-        enterprise = stage == "enterprise"
-        device = aws.IONQ_ENTERPRISE_ARN if enterprise else aws.IONQ_ARN
+    for window, (stage, cases) in enumerate(zip(STAGES, (training, held)), 1):
         split = "train" if stage == "training" else "validation"
-        campaign_id = (
-            f"ionq-scaling-{split}-v1" if not enterprise else "ionq-enterprise-validation-v1"
-        )
+        campaign_id = f"ionq-enterprise-{split}-v1"
         for algorithm, config in cases:
             group = "development" if split == "train" else "new"
-            if enterprise and (algorithm, config) == circuits.ANCHOR:
+            if config in circuits.ANCHORS:
                 group = "anchor"
             elif split == "validation" and config == "SR18":
                 group = "extrapolation"
@@ -49,7 +44,7 @@ def plan():
                     key=f"{stage}-{config}-r1",
                     stage=stage,
                     vendor="ionq",
-                    device_arn=device,
+                    device_arn=aws.IONQ_ENTERPRISE_ARN,
                     campaign_id=campaign_id,
                     window=window,
                     algorithm=algorithm,
@@ -68,10 +63,13 @@ def estimate(rows):
 
 
 def records(root):
-    """Verify both device identities and require the five pairs to match exactly."""
+    """Verify the Enterprise requests and the fixed Forte-1 transfer set."""
     entries = list(study.frozen_records(root, plan(), CAMPAIGN))
-    bucket = aws.read_json(root / "manifest.json")["bucket"]
-    programs = {}
+    manifest = aws.read_json(root / "manifest.json")
+    bucket = manifest["bucket"]
+    history = circuits.archive()
+    if manifest["archive"] != circuits.archive_identity(history):
+        raise ValueError("Archived Forte-1 tasks changed")
     for row, path, p, _ in entries:
         request = aws.read_json(path / "request.json")
         if (
@@ -83,16 +81,12 @@ def records(root):
             or json.loads(request["action"]) != aws.read_json(path / "action.json")
         ):
             raise ValueError(f"Incorrect frozen request: {path}")
-        signature = (
-            p["logical_circuit_hash"],
-            p["artifact_hashes"]["action.json"],
-            p["reference"],
-            p["success_set"],
-            p["clbit_to_qubit"],
-        )
-        if row["stage"] == "enterprise" and programs[row["config"]] != signature:
-            raise ValueError(f"Different programs across devices: {row['config']}")
-        programs[row["config"]] = signature
+        if row["config"] in circuits.ANCHORS:
+            _, old_path, original, _ = history[row["config"]]
+            if json.loads(request["action"]) != aws.read_json(old_path / "action.json") or any(
+                p[k] != original[k] for k in ("reference", "success_set", "clbit_to_qubit")
+            ):
+                raise ValueError(f"Different programs across devices: {row['config']}")
     return entries
 
 
@@ -108,14 +102,13 @@ def prepare(root, bucket, *, report=None):
         else:
             rows = plan()
             hashes = {}
-            # Reuse the exact compiled action across devices, including floating point angles.
-            build = cache(circuits.build_circuit)
+            archive = circuits.archive_identity(circuits.archive())
             with warnings.catch_warnings():
                 warnings.filterwarnings("ignore", message="Device does not support global phase")
                 for row in rows:
                     print("Preparing", row["key"], flush=True)
                     journal = study.prepare_task(
-                        root, row, bucket, campaign=CAMPAIGN, circuit_builder=build
+                        root, row, bucket, campaign=CAMPAIGN, circuit_builder=circuits.build_circuit
                     )
                     if journal["status"] != "prepared":
                         raise ValueError("Cannot recreate a manifest after submission")
@@ -124,6 +117,7 @@ def prepare(root, bucket, *, report=None):
                 manifest,
                 {
                     "design": CAMPAIGN,
+                    "archive": archive,
                     "bucket": bucket,
                     "rows": rows,
                     "hashes": hashes,
@@ -183,8 +177,6 @@ def select(entries, stage):
 
 def submit(root, client, stage, available, first=False):
     """Guard the paid path independently of preflight and recovery."""
-    if datetime.now(timezone.utc) < START:
-        raise ValueError(f"Paid submission is disabled before {START.isoformat()}")
     budget = Decimal(str(available))
     if not budget.is_finite() or budget < estimate(plan()):
         raise ValueError(f"The entire new schedule needs USD {estimate(plan())} at campaign start")
@@ -232,6 +224,9 @@ def main(argv=None):
         rows = plan()
         print(pd.DataFrame(rows)[["key", "device_arn", "group", "shots"]].to_string(index=False))
         print(f"{len(rows)} tasks, USD {estimate(rows):.2f}")
+        print("Archived Forte-1, USD 0.00")
+        print("Seen configurations:", ", ".join(circuits.ANCHORS))
+        print("Unseen configurations:", ", ".join(circuits.UNSEEN))
     elif args.command == "validate":
         validate(ROOT)
     elif args.command == "prepare":

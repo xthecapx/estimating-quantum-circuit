@@ -95,7 +95,7 @@ The loader validates part sizes against the manifest. Run from the repository ro
 
 The December 16, 2026 export in `experiments/dataset_out/braket-repetitions-v1/dataset.csv` includes 216 Rigetti tasks (148 training, 24 test, 44 validation) and ten Forte-1 tasks (seven training, three test). Filter by `meta.split` for Braket. Development campaigns include held-out tests.
 
-The planned `ionq-scaling-v1` sweep has its own manifest and export. Use `docs/ionq_scaling.md` for preparation and recovery. The prospective fit uses only the seven historical and up to 20 new Forte-1 training results. All five Forte-Enterprise-1 tasks and four matched Forte-1 tasks are validation. Keep the previous small IonQ predictions frozen.
+The planned `ionq-scaling-v1` sweep has its own manifest and export. Use `docs/ionq_scaling.md` for preparation and recovery. The 2026-12-19 revision fits only the 25 new Forte-Enterprise-1 training results and reserves four Enterprise runs for prospective validation. Eight archived Forte-1 tasks support retrospective transfer only. Report the five matched training configurations and three unseen configurations separately. Keep the previous small IonQ predictions frozen.
 
 ## Other data in this repository
 
